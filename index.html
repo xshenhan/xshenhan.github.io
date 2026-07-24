@@ -7,19 +7,24 @@
     <meta name="description" content="Xiaoshen Han - Computer Science student at Shanghai Jiao Tong University, researching robot learning, manipulation, and sim-to-real.">
     <meta name="keywords" content="Xiaoshen Han, SJTU, robot learning, manipulation, sim-to-real">
     <meta name="author" content="Xiaoshen Han">
-    <link rel="stylesheet" href="stylesheets/styles.css?v=20260713n">
+    <link rel="stylesheet" href="stylesheets/styles.css?v=20260724">
   </head>
   <body>
-    <nav class="site-nav" aria-label="Primary navigation">
+    <nav class="site-nav" aria-label="Primary navigation" data-i18n-aria="nav.primary">
       <div class="site-nav-inner">
         <a class="site-nav-brand" href="#top">Xiaoshen Han</a>
-        <div class="site-nav-links">
-          <a class="site-nav-home" href="#top">Home</a>
-          <a href="#news">News</a>
-          <a href="#education">Education</a>
-          <a href="#experience">Experience</a>
-          <a href="#research">Publications</a>
-          <a href="./hxscv_all.pdf">CV</a>
+        <div class="site-nav-menu">
+          <div class="site-nav-links">
+            <a class="site-nav-home" href="#top" data-i18n="nav.home">Home</a>
+            <a href="#news" data-i18n="nav.news">News</a>
+            <a href="#education" data-i18n="nav.education">Education</a>
+            <a href="#experience" data-i18n="nav.experience">Experience</a>
+            <a href="#research" data-i18n="nav.publications">Publications</a>
+            <a href="./hxscv_all.pdf" data-i18n="common.cv">CV</a>
+          </div>
+          <button class="language-switch" type="button" aria-label="Switch to Chinese" title="Switch to Chinese" aria-pressed="false">
+            中文
+          </button>
         </div>
       </div>
     </nav>
@@ -28,61 +33,61 @@
       <header class="profile">
         <div class="profile-heading">
           <h1><a href="https://xshenhan.github.io">Xiaoshen Han</a></h1>
-          <p class="profile-role">
+          <p class="profile-role" data-i18n="profile.role">
             Ph.D. Student<br>
             <a href="https://apex.sjtu.edu.cn/">Apex Lab</a>, <a href="https://en.sjtu.edu.cn/">SJTU</a>
           </p>
           <p class="profile-email">
             <a href="mailto:hxs001@sjtu.edu.cn">hxs001@sjtu.edu.cn</a>
           </p>
-          <nav class="profile-links" aria-label="Profile links">
+          <nav class="profile-links" aria-label="Profile links" data-i18n-aria="profile.links">
             <a href="https://github.com/xshenhan">GitHub</a>
-            <a href="https://scholar.google.com/citations?hl=en&amp;user=Mo8I5WMAAAAJ">Google Scholar</a>
+            <a href="https://scholar.google.com/citations?hl=en&amp;user=Mo8I5WMAAAAJ" data-i18n="profile.scholar">Google Scholar</a>
             <a href="https://x.com/xshenhan">X / Twitter</a>
-            <a href="./hxscv_all.pdf">CV</a>
+            <a href="./hxscv_all.pdf" data-i18n="common.cv">CV</a>
           </nav>
         </div>
 
         <figure class="profile-photo">
-          <img src="images/self.jpg?v=20260713" alt="Xiaoshen Han">
+          <img src="images/self.jpg?v=20260713" alt="Xiaoshen Han" data-i18n-alt="profile.photo">
         </figure>
 
         <div class="profile-biography">
-          <h2 id="biography">Biography</h2>
-          <p>
-            I am an incoming Ph.D. student at <a href="https://apex.sjtu.edu.cn/">Apex Lab</a>, <a href="https://en.sjtu.edu.cn/">Shanghai Jiao Tong University</a>, advised by Professor <a href="http://wnzhang.net/">Weinan Zhang</a>. I am currently an undergraduate research intern at <a href="https://robotics.xiaomi.com/">Xiaomi Robotics</a>. Previously, I was an undergraduate student in the IEEE Honored Class at SJTU and worked at <a href="https://kempnerinstitute.harvard.edu/">Harvard's Kempner Institute</a> under Professor <a href="https://yilundu.github.io/">Yilun Du</a>, <a href="https://seed.bytedance.com/en/">ByteDance Seed</a>, and <a href="https://www.shlab.org.cn/">Shanghai AI Laboratory</a>. My research interests include robotics, manipulation, imitation learning, action representations, and sim-to-real. Feel free to reach out via email.
+          <h2 id="biography" data-i18n="profile.biographyHeading">Biography</h2>
+          <p data-i18n="profile.biography">
+            I am an incoming Ph.D. student at <a href="https://apex.sjtu.edu.cn/">Apex Lab</a>, <a href="https://en.sjtu.edu.cn/">Shanghai Jiao Tong University</a>, advised by Professor <a href="http://wnzhang.net/">Weinan Zhang</a>. I am currently a research intern at <a href="https://robotics.xiaomi.com/">Xiaomi Robotics</a>. Previously, I was an undergraduate student in the IEEE Honored Class at SJTU and worked at <a href="https://kempnerinstitute.harvard.edu/">Harvard's Kempner Institute</a> under Professor <a href="https://yilundu.github.io/">Yilun Du</a>, <a href="https://seed.bytedance.com/en/">ByteDance Seed</a>, and <a href="https://www.shlab.org.cn/">Shanghai AI Laboratory</a>. My research interests include robotics, manipulation, imitation learning, action representations, and sim-to-real. Feel free to reach out via email.
           </p>
         </div>
       </header>
 
       <section class="content-section" aria-labelledby="news">
         <div class="section-heading">
-          <h2 id="news">News</h2>
+          <h2 id="news" data-i18n="nav.news">News</h2>
         </div>
 
         <div class="news-list">
           <article class="news-item">
-            <time datetime="2026-07">Jul. 2026</time>
-            <p>Released <a href="https://b-spline-policy.github.io/">B-spline Policy</a>, a continuous action representation for accelerating robot manipulation policies.</p>
+            <time datetime="2026-07" data-i18n="date.2026-07">Jul. 2026</time>
+            <p data-i18n="news.bspline">Released <a href="https://b-spline-policy.github.io/">B-spline Policy</a>, a continuous action representation for accelerating robot manipulation policies.</p>
           </article>
           <article class="news-item">
-            <time datetime="2026-06">Jun. 2026</time>
-            <p>Attended <a href="https://2026.ieee-icra.org/">ICRA 2026</a> in Vienna, Austria.</p>
+            <time datetime="2026-06" data-i18n="date.2026-06">Jun. 2026</time>
+            <p data-i18n="news.icra">Attended <a href="https://2026.ieee-icra.org/">ICRA 2026</a> in Vienna, Austria.</p>
           </article>
           <article class="news-item">
-            <time datetime="2026-04">Apr. 2026</time>
-            <p><a href="https://ordered-action-tokenization.github.io/">OAT: Ordered Action Tokenization</a> was accepted to RSS 2026.</p>
+            <time datetime="2026-04" data-i18n="date.2026-04">Apr. 2026</time>
+            <p data-i18n="news.oat"><a href="https://ordered-action-tokenization.github.io/">OAT: Ordered Action Tokenization</a> was accepted to RSS 2026.</p>
           </article>
           <article class="news-item">
-            <time datetime="2026-01">Jan. 2026</time>
-            <p><a href="https://re3sim.github.io/">RE<sup>3</sup>SIM</a> was accepted to ICRA 2026, and <a href="https://manipulation-as-in-simulation.github.io/">Manipulation as in Simulation</a> was accepted to ICLR 2026.</p>
+            <time datetime="2026-01" data-i18n="date.2026-01">Jan. 2026</time>
+            <p data-i18n="news.re3sim"><a href="https://re3sim.github.io/">RE<sup>3</sup>SIM</a> was accepted to ICRA 2026, and <a href="https://manipulation-as-in-simulation.github.io/">Manipulation as in Simulation</a> was accepted to ICLR 2026.</p>
           </article>
         </div>
       </section>
 
       <section class="content-section" aria-labelledby="education">
         <div class="section-heading">
-          <h2 id="education">Education</h2>
+          <h2 id="education" data-i18n="nav.education">Education</h2>
         </div>
 
         <div class="timeline-list">
@@ -91,15 +96,15 @@
               <img src="images/logos/sjtu.png" alt="" width="48" height="48">
             </span>
             <div class="timeline-main">
-              <h3><a href="https://en.sjtu.edu.cn/">Shanghai Jiao Tong University</a></h3>
-              <p class="timeline-location">Shanghai, China</p>
-              <p class="timeline-role">B.S. in Computer Science, IEEE Honored Class</p>
+              <h3 data-i18n="org.sjtu"><a href="https://en.sjtu.edu.cn/">Shanghai Jiao Tong University</a></h3>
+              <p class="timeline-location" data-i18n="location.shanghai">Shanghai, China</p>
+              <p class="timeline-role" data-i18n="education.bsRole">B.S. in Computer Science, IEEE Honored Class</p>
               <ul class="timeline-details">
-                <li>Average score: 93.15/100; ranked 8/98.</li>
-                <li>Received A/A+ grades in 32 of 43 courses.</li>
+                <li data-i18n="education.score">Average score: 93.15/100; ranked 8/98.</li>
+                <li data-i18n="education.grades">Received A/A+ grades in 32 of 43 courses.</li>
               </ul>
             </div>
-            <p class="timeline-date"><time datetime="2022-09">Sept. 2022</time> – <time datetime="2026-06">Jun. 2026</time></p>
+            <p class="timeline-date" data-i18n="date.bs"><time datetime="2022-09">Sept. 2022</time> – <time datetime="2026-06">Jun. 2026</time></p>
           </article>
 
           <article class="timeline-item">
@@ -107,15 +112,15 @@
               <img src="images/logos/kempner.jpg" alt="" width="48" height="48">
             </span>
             <div class="timeline-main">
-              <h3><a href="https://kempnerinstitute.harvard.edu/">Kempner Institute, Harvard University</a></h3>
-              <p class="timeline-location">Cambridge, U.S.</p>
-              <p class="timeline-role">Undergraduate Research Assistant</p>
+              <h3 data-i18n="org.kempner"><a href="https://kempnerinstitute.harvard.edu/">Kempner Institute, Harvard University</a></h3>
+              <p class="timeline-location" data-i18n="location.cambridge">Cambridge, U.S.</p>
+              <p class="timeline-role" data-i18n="role.undergraduateResearchAssistant">Undergraduate Research Assistant</p>
               <ul class="timeline-details">
-                <li>Advised by <a href="https://yilundu.github.io/">Prof. Yilun Du</a>.</li>
-                <li>Research focus: fast manipulation and action representation.</li>
+                <li data-i18n="advisor.yilunDu">Advised by <a href="https://yilundu.github.io/">Prof. Yilun Du</a>.</li>
+                <li data-i18n="focus.fastManipulation">Research focus: fast manipulation and action representation.</li>
               </ul>
             </div>
-            <p class="timeline-date"><time datetime="2025-07">Jul. 2025</time> – <time datetime="2026-03">Mar. 2026</time></p>
+            <p class="timeline-date" data-i18n="date.kempner"><time datetime="2025-07">Jul. 2025</time> – <time datetime="2026-03">Mar. 2026</time></p>
           </article>
 
           <article class="timeline-item">
@@ -123,22 +128,22 @@
               <img src="images/logos/sjtu.png" alt="" width="48" height="48">
             </span>
             <div class="timeline-main">
-              <h3><a href="https://en.sjtu.edu.cn/">Shanghai Jiao Tong University</a></h3>
-              <p class="timeline-location">Shanghai, China</p>
-              <p class="timeline-role">Incoming Ph.D. Student, Apex Data &amp; Knowledge Management Lab</p>
+              <h3 data-i18n="org.sjtu"><a href="https://en.sjtu.edu.cn/">Shanghai Jiao Tong University</a></h3>
+              <p class="timeline-location" data-i18n="location.shanghai">Shanghai, China</p>
+              <p class="timeline-role" data-i18n="education.phdRole">Incoming Ph.D. Student, Apex Data &amp; Knowledge Management Lab</p>
               <ul class="timeline-details">
-                <li>Advised by <a href="http://wnzhang.net/">Prof. Weinan Zhang</a>.</li>
-                <li>Research focus: robotics, manipulation, and imitation learning.</li>
+                <li data-i18n="advisor.weinanZhang">Advised by <a href="http://wnzhang.net/">Prof. Weinan Zhang</a>.</li>
+                <li data-i18n="focus.robotics">Research focus: robotics, manipulation, and imitation learning.</li>
               </ul>
             </div>
-            <p class="timeline-date"><time datetime="2026-09">Sept. 2026</time> – Present</p>
+            <p class="timeline-date" data-i18n="date.phd"><time datetime="2026-09">Sept. 2026</time> – Present</p>
           </article>
         </div>
       </section>
 
       <section class="content-section" aria-labelledby="experience">
         <div class="section-heading">
-          <h2 id="experience">Experience</h2>
+          <h2 id="experience" data-i18n="nav.experience">Experience</h2>
         </div>
 
         <div class="timeline-list">
@@ -147,14 +152,14 @@
               <img src="images/logos/xiaomi.png" alt="" width="48" height="48">
             </span>
             <div class="timeline-main">
-              <h3><a href="https://robotics.xiaomi.com/">Xiaomi Robotics</a></h3>
-              <p class="timeline-location">Beijing, China</p>
-              <p class="timeline-role">Undergraduate Research Intern</p>
+              <h3 data-i18n="org.xiaomi"><a href="https://robotics.xiaomi.com/">Xiaomi Robotics</a></h3>
+              <p class="timeline-location" data-i18n="location.beijing">Beijing, China</p>
+              <p class="timeline-role" data-i18n="role.researchIntern">Research Intern</p>
               <ul class="timeline-details">
-                <li>Research focus: manipulation.</li>
+                <li data-i18n="focus.manipulation">Research focus: manipulation.</li>
               </ul>
             </div>
-            <p class="timeline-date"><time datetime="2026-03">Mar. 2026</time> – Present</p>
+            <p class="timeline-date" data-i18n="date.xiaomi"><time datetime="2026-03">Mar. 2026</time> – Present</p>
           </article>
 
           <article class="timeline-item">
@@ -162,15 +167,15 @@
               <img src="images/logos/seed.png" alt="" width="48" height="48">
             </span>
             <div class="timeline-main">
-              <h3><a href="https://seed.bytedance.com/en/">Seed Robotics, ByteDance</a></h3>
-              <p class="timeline-location">Beijing, China</p>
-              <p class="timeline-role">Undergraduate Research Intern</p>
+              <h3 data-i18n="org.seed"><a href="https://seed.bytedance.com/en/">Seed Robotics, ByteDance</a></h3>
+              <p class="timeline-location" data-i18n="location.beijing">Beijing, China</p>
+              <p class="timeline-role" data-i18n="role.undergraduateResearchIntern">Undergraduate Research Intern</p>
               <ul class="timeline-details">
-                <li>Advised by <a href="https://minghuanliu.com/">Dr. Minghuan Liu</a>.</li>
-                <li>Research focus: sim-to-real and manipulation.</li>
+                <li data-i18n="advisor.minghuanLiu">Advised by <a href="https://minghuanliu.com/">Dr. Minghuan Liu</a>.</li>
+                <li data-i18n="focus.simToReal">Research focus: sim-to-real and manipulation.</li>
               </ul>
             </div>
-            <p class="timeline-date"><time datetime="2025-03">Mar. 2025</time> – <time datetime="2025-07">Jul. 2025</time></p>
+            <p class="timeline-date" data-i18n="date.seed"><time datetime="2025-03">Mar. 2025</time> – <time datetime="2025-07">Jul. 2025</time></p>
           </article>
 
           <article class="timeline-item">
@@ -178,15 +183,15 @@
               <img src="images/logos/openrobotlab.png" alt="" width="48" height="48">
             </span>
             <div class="timeline-main">
-              <h3><a href="https://github.com/InternRobotics">OpenRobotLab, Shanghai AI Laboratory</a></h3>
-              <p class="timeline-location">Shanghai, China</p>
-              <p class="timeline-role">Undergraduate Research Intern</p>
+              <h3 data-i18n="org.openRobotLab"><a href="https://github.com/InternRobotics">OpenRobotLab, Shanghai AI Laboratory</a></h3>
+              <p class="timeline-location" data-i18n="location.shanghai">Shanghai, China</p>
+              <p class="timeline-role" data-i18n="role.undergraduateResearchIntern">Undergraduate Research Intern</p>
               <ul class="timeline-details">
-                <li>Advised by <a href="https://oceanpang.github.io/">Dr. Jiangmiao Pang</a>.</li>
-                <li>Research focus: real-to-sim-to-real and manipulation.</li>
+                <li data-i18n="advisor.jiangmiaoPang">Advised by <a href="https://oceanpang.github.io/">Dr. Jiangmiao Pang</a>.</li>
+                <li data-i18n="focus.realToSimToReal">Research focus: real-to-sim-to-real and manipulation.</li>
               </ul>
             </div>
-            <p class="timeline-date"><time datetime="2024-07">Jul. 2024</time> – <time datetime="2025-01">Jan. 2025</time></p>
+            <p class="timeline-date" data-i18n="date.openRobotLab"><time datetime="2024-07">Jul. 2024</time> – <time datetime="2025-01">Jan. 2025</time></p>
           </article>
 
           <article class="timeline-item">
@@ -194,29 +199,29 @@
               <img src="images/logos/apex.png" alt="" width="48" height="48">
             </span>
             <div class="timeline-main">
-              <h3><a href="https://apex.sjtu.edu.cn/">Apex Data &amp; Knowledge Management Lab, Shanghai Jiao Tong University</a></h3>
-              <p class="timeline-location">Shanghai, China</p>
-              <p class="timeline-role">Undergraduate Research Assistant</p>
+              <h3 data-i18n="org.apex"><a href="https://apex.sjtu.edu.cn/">Apex Data &amp; Knowledge Management Lab, Shanghai Jiao Tong University</a></h3>
+              <p class="timeline-location" data-i18n="location.shanghai">Shanghai, China</p>
+              <p class="timeline-role" data-i18n="role.undergraduateResearchAssistant">Undergraduate Research Assistant</p>
               <ul class="timeline-details">
-                <li>Advised by <a href="http://wnzhang.net/">Prof. Weinan Zhang</a>.</li>
-                <li>Research focus: offline reinforcement learning and diffusion models for RL.</li>
+                <li data-i18n="advisor.weinanZhang">Advised by <a href="http://wnzhang.net/">Prof. Weinan Zhang</a>.</li>
+                <li data-i18n="focus.offlineRl">Research focus: offline reinforcement learning and diffusion models for RL.</li>
               </ul>
             </div>
-            <p class="timeline-date"><time datetime="2023-07">Jul. 2023</time> – Present</p>
+            <p class="timeline-date" data-i18n="date.apex"><time datetime="2023-07">Jul. 2023</time> – Present</p>
           </article>
         </div>
       </section>
 
       <section class="content-section" aria-labelledby="research">
         <div class="section-heading">
-          <h2 id="research">Selected Research</h2>
-          <a class="section-link" href="https://scholar.google.com/citations?hl=en&amp;user=Mo8I5WMAAAAJ">Full publication list</a>
+          <h2 id="research" data-i18n="research.heading">Selected Research</h2>
+          <a class="section-link" href="https://scholar.google.com/citations?hl=en&amp;user=Mo8I5WMAAAAJ" data-i18n="research.fullList">Full publication list</a>
         </div>
-        <p class="section-note">* denotes equal contribution</p>
+        <p class="section-note" data-i18n="research.equalContribution">* denotes equal contribution</p>
 
         <div class="publication-list">
           <article class="publication">
-            <a class="publication-media" href="https://b-spline-policy.github.io/" aria-label="Open the B-spline Policy project page">
+            <a class="publication-media" href="https://b-spline-policy.github.io/" aria-label="Open the B-spline Policy project page" data-i18n-aria="research.openBspline">
               <video autoplay muted loop playsinline preload="metadata" aria-hidden="true">
                 <source src="images/projects/bspline.mp4" type="video/mp4">
               </video>
@@ -226,15 +231,15 @@
               <p class="publication-authors"><strong>Xiaoshen Han<sup>*</sup></strong>, <a href="https://haoyu-x.github.io/">Haoyu Xiong</a><sup>*</sup>, <a href="https://haonan16.github.io/">Haonan Chen</a>, <a href="https://chaoqi-liu.com/">Chaoqi Liu</a>, <a href="https://people.csail.mit.edu/torralba/">Antonio Torralba</a>, <a href="https://www.cs.utexas.edu/~yukez/">Yuke Zhu</a>, <a href="https://yilundu.github.io/">Yilun Du</a></p>
               <p class="publication-meta"><strong>2026</strong></p>
               <p class="publication-links">
-                <a href="https://arxiv.org/abs/2607.09648">Paper</a>
-                <a href="https://b-spline-policy.github.io/">Project</a>
-                <a href="https://github.com/B-spline-policy/bspline-policy">Code</a>
+                <a href="https://arxiv.org/abs/2607.09648" data-i18n="research.paper">Paper</a>
+                <a href="https://b-spline-policy.github.io/" data-i18n="research.project">Project</a>
+                <a href="https://github.com/B-spline-policy/bspline-policy" data-i18n="research.code">Code</a>
               </p>
             </div>
           </article>
 
           <article class="publication">
-            <a class="publication-media" href="https://ordered-action-tokenization.github.io/" aria-label="Open the OAT project page">
+            <a class="publication-media" href="https://ordered-action-tokenization.github.io/" aria-label="Open the OAT project page" data-i18n-aria="research.openOat">
               <video autoplay muted loop playsinline preload="metadata" aria-hidden="true">
                 <source src="images/projects/oat.mp4?v=20260713b" type="video/mp4">
               </video>
@@ -244,15 +249,15 @@
               <p class="publication-authors"><a href="https://chaoqi-liu.com/">Chaoqi Liu</a>, <strong>Xiaoshen Han</strong>, <a href="https://gao-jiawei.com/">Jiawei Gao</a>, <a href="https://zhaoyue-zephyrus.github.io/">Yue Zhao</a>, <a href="https://haonan16.github.io/">Haonan Chen</a>, <a href="https://yilundu.github.io/">Yilun Du</a></p>
               <p class="publication-meta"><strong>RSS 2026</strong></p>
               <p class="publication-links">
-                <a href="https://chaoqi-liu.com/projects/ordered_action_tokenization/oat_paper.pdf">Paper</a>
-                <a href="https://ordered-action-tokenization.github.io/">Project</a>
-                <a href="https://github.com/Chaoqi-LIU/oat">Code</a>
+                <a href="https://chaoqi-liu.com/projects/ordered_action_tokenization/oat_paper.pdf" data-i18n="research.paper">Paper</a>
+                <a href="https://ordered-action-tokenization.github.io/" data-i18n="research.project">Project</a>
+                <a href="https://github.com/Chaoqi-LIU/oat" data-i18n="research.code">Code</a>
               </p>
             </div>
           </article>
 
           <article class="publication">
-            <a class="publication-media" href="https://manipulation-as-in-simulation.github.io/" aria-label="Open the Manipulation as in Simulation project page">
+            <a class="publication-media" href="https://manipulation-as-in-simulation.github.io/" aria-label="Open the Manipulation as in Simulation project page" data-i18n-aria="research.openManipulation">
               <video autoplay muted loop playsinline preload="metadata" aria-hidden="true">
                 <source src="images/projects/manip-as-sim.mp4?v=20260713b" type="video/mp4">
               </video>
@@ -260,17 +265,17 @@
             <div class="publication-body">
               <h3>Manipulation as in Simulation: Enabling Accurate Geometry Perception in Robots</h3>
               <p class="publication-authors"><a href="https://minghuanliu.com/">Minghuan Liu</a><sup>*</sup>, <a href="https://zbzhu99.github.io/">Zhengbang Zhu</a><sup>*</sup>, <strong>Xiaoshen Han<sup>*</sup></strong>, Peng Hu<sup>*</sup>, <a href="https://haotongl.github.io/">Haotong Lin</a>, <a href="https://lixinyao11.github.io/">Xinyao Li</a>, <a href="https://timerchen.github.io/">Jingxiao Chen</a>, <a href="https://simanxu.github.io/">Jiafeng Xu</a>, <a href="https://yangyichu.github.io/">Yichu Yang</a>, <a href="https://scholar.google.com/citations?user=0ar3JNYAAAAJ&amp;hl=en">Yunfeng Lin</a>, <a href="https://scholar.google.com/citations?user=laOWyTQAAAAJ&amp;hl=zh-CN">Xinghang Li</a>, <a href="https://scholar.google.com/citations?user=-84M1m0AAAAJ&amp;hl=en">Yong Yu</a>, <a href="http://wnzhang.net/">Weinan Zhang</a>, <a href="https://www.taokong.org/">Tao Kong</a>, <a href="https://bingykang.github.io/">Bingyi Kang</a></p>
-              <p class="publication-meta"><strong>ICLR 2026</strong><br><span>Tech Report</span></p>
+              <p class="publication-meta"><strong>ICLR 2026</strong><br><span data-i18n="research.techReport">Tech Report</span></p>
               <p class="publication-links">
-                <a href="https://arxiv.org/abs/2509.02530">Paper</a>
-                <a href="https://manipulation-as-in-simulation.github.io/">Project</a>
-                <a href="https://github.com/ByteDance-Seed/manip-as-in-sim-suite">Code</a>
+                <a href="https://arxiv.org/abs/2509.02530" data-i18n="research.paper">Paper</a>
+                <a href="https://manipulation-as-in-simulation.github.io/" data-i18n="research.project">Project</a>
+                <a href="https://github.com/ByteDance-Seed/manip-as-in-sim-suite" data-i18n="research.code">Code</a>
               </p>
             </div>
           </article>
 
           <article class="publication">
-            <a class="publication-media" href="https://re3sim.github.io/" aria-label="Open the RE3SIM project page">
+            <a class="publication-media" href="https://re3sim.github.io/" aria-label="Open the RE3SIM project page" data-i18n-aria="research.openRe3sim">
               <video autoplay muted loop playsinline preload="metadata" aria-hidden="true">
                 <source src="images/projects/re3sim.mp4" type="video/mp4">
               </video>
@@ -280,9 +285,9 @@
               <p class="publication-authors"><strong>Xiaoshen Han<sup>*</sup></strong>, <a href="https://openreview.net/profile?id=%7EJunqiu_Yu3">Junqiu Yu</a><sup>*</sup>, <a href="https://minghuanliu.com/">Minghuan Liu</a>, <a href="https://yilunchen.com/">Yilun Chen</a>, <a href="https://shawlyu.github.io/">Xiaoyang Lyu</a>, <a href="https://scholar.google.com/citations?user=leXXHKwAAAAJ&amp;hl=zh-CN">Yang Tian</a>, Bolun Wang, <a href="http://wnzhang.net/">Weinan Zhang</a>, <a href="https://oceanpang.github.io/">Jiangmiao Pang</a></p>
               <p class="publication-meta"><strong>ICRA 2026</strong></p>
               <p class="publication-links">
-                <a href="https://re3sim.github.io/re3sim.pdf">Paper</a>
-                <a href="https://re3sim.github.io/">Project</a>
-                <a href="https://github.com/InternRobotics/Re3Sim">Code</a>
+                <a href="https://re3sim.github.io/re3sim.pdf" data-i18n="research.paper">Paper</a>
+                <a href="https://re3sim.github.io/" data-i18n="research.project">Project</a>
+                <a href="https://github.com/InternRobotics/Re3Sim" data-i18n="research.code">Code</a>
               </p>
             </div>
           </article>
@@ -291,18 +296,19 @@
 
       <section class="content-section" aria-labelledby="teaching-assistant">
         <div class="section-heading">
-          <h2 id="teaching-assistant">Teaching Assistant</h2>
+          <h2 id="teaching-assistant" data-i18n="teaching.heading">Teaching Assistant</h2>
         </div>
-        <p><a href="https://github.com/ichengfan/itc">CS1602: Introduction to Computation</a> <span class="muted">2023</span></p>
+        <p><a href="https://github.com/ichengfan/itc" data-i18n="teaching.course">CS1602: Introduction to Computation</a> <span class="muted">2023</span></p>
       </section>
 
       <footer>
-        <p>Hosted on GitHub Pages.</p>
-        <div class="visitor-globe" aria-label="Visitor statistics from around the world">
+        <p data-i18n="footer.hosted">Hosted on GitHub Pages.</p>
+        <div class="visitor-globe" aria-label="Visitor statistics from around the world" data-i18n-aria="footer.visitorAria">
+          <span class="visitor-globe-label" data-i18n="footer.visitors">Visitors worldwide</span>
+          <script src="javascripts/i18n.js?v=20260724"></script>
           <div class="visitor-globe-frame">
             <script type="text/javascript" id="mapmyvisitors" src="https://mapmyvisitors.com/globe.js?d=pCGDI4H2YBwfwe81Q-WiqDIGQpQcxL9w2TsWuXpsu6M"></script>
           </div>
-          <span class="visitor-globe-label">Visitors worldwide</span>
         </div>
       </footer>
     </main>

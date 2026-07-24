@@ -25,6 +25,10 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+html[lang="zh-CN"] body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", sans-serif;
+}
+
 a {
   color: var(--link);
   text-decoration: none;
@@ -128,6 +132,13 @@ strong {
   color: var(--link-hover);
 }
 
+.site-nav-menu {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 22px;
+}
+
 .site-nav-links {
   display: flex;
   align-items: center;
@@ -148,6 +159,36 @@ strong {
 
 .site-nav-home {
   display: none;
+}
+
+.language-switch {
+  display: inline-flex;
+  min-width: 48px;
+  height: 30px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+  border: 1px solid #cfd8dd;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--text);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.language-switch:hover {
+  border-color: #a9bdc6;
+  color: var(--link);
+}
+
+.language-switch:focus-visible {
+  border-color: currentColor;
+  outline: 2px solid var(--link);
+  outline-offset: 3px;
 }
 
 .site-shell {
@@ -459,6 +500,7 @@ footer p {
 .visitor-globe-frame {
   position: relative;
   display: grid;
+  order: 1;
   width: 112px;
   height: 112px;
   place-items: center;
@@ -474,6 +516,7 @@ footer p {
 }
 
 .visitor-globe-label {
+  order: 2;
   font-size: 0.72rem;
   line-height: 1.3;
 }
@@ -492,28 +535,46 @@ footer p {
     width: 100%;
     height: 52px;
     padding: 0 12px;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .site-nav-inner::-webkit-scrollbar {
-    display: none;
+    overflow: hidden;
   }
 
   .site-nav-brand {
     display: none;
   }
 
-  .site-nav-links {
+  .site-nav-menu {
     width: 100%;
-    min-width: max-content;
-    justify-content: space-between;
     gap: 10px;
+  }
+
+  .site-nav-links {
+    min-width: 0;
+    flex: 1 1 auto;
+    justify-content: flex-start;
+    gap: 16px;
+    overflow-x: auto;
+    padding: 4px 3px;
     font-size: 0.8rem;
+    scrollbar-width: none;
+  }
+
+  .site-nav-links::-webkit-scrollbar {
+    display: none;
+  }
+
+  .site-nav-links a {
+    flex: 0 0 auto;
   }
 
   .site-nav-home {
     display: inline;
+  }
+
+  .language-switch {
+    min-width: 44px;
+    height: 28px;
+    padding: 0 8px;
+    font-size: 0.76rem;
   }
 
   .profile {
