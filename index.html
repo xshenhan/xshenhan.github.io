@@ -7,7 +7,9 @@
     <meta name="description" content="Xiaoshen Han - Computer Science student at Shanghai Jiao Tong University, researching robot learning, manipulation, and sim-to-real.">
     <meta name="keywords" content="Xiaoshen Han, SJTU, robot learning, manipulation, sim-to-real">
     <meta name="author" content="Xiaoshen Han">
-    <link rel="stylesheet" href="stylesheets/styles.css?v=20260724">
+    <link rel="canonical" href="https://xshan.site/">
+    <link rel="stylesheet" href="stylesheets/styles.1dfb2814f13c.css">
+    <script src="javascripts/media.95899738fd83.js" defer></script>
   </head>
   <body>
     <nav class="site-nav" aria-label="Primary navigation" data-i18n-aria="nav.primary">
@@ -29,7 +31,7 @@
     <main id="top" class="site-shell">
       <header class="profile">
         <div class="profile-heading">
-          <h1><a href="https://xshenhan.github.io">Xiaoshen Han</a></h1>
+          <h1><a href="/">Xiaoshen Han</a></h1>
           <p class="profile-role" data-i18n="profile.role">
             Ph.D. Student<br>
             <a href="https://apex.sjtu.edu.cn/">Apex Lab</a>, <a href="https://en.sjtu.edu.cn/">SJTU</a>
@@ -46,7 +48,10 @@
         </div>
 
         <figure class="profile-photo">
-          <img src="images/self.jpg?v=20260713" alt="Xiaoshen Han" data-i18n-alt="profile.photo">
+          <picture>
+            <source type="image/webp" srcset="images/self-300.5de4035c333d.webp 300w, images/self-600.173018e57cce.webp 600w" sizes="(max-width: 328px) calc(100vw - 28px), (max-width: 760px) 300px, 250px">
+            <img src="images/self-600.cc86f56ee843.jpg" alt="Xiaoshen Han" data-i18n-alt="profile.photo" width="600" height="800" loading="eager" fetchpriority="high" decoding="async">
+          </picture>
         </figure>
 
         <div class="profile-biography">
@@ -222,11 +227,15 @@
 
         <div class="publication-list">
           <article class="publication">
-            <a class="publication-media" href="https://b-spline-policy.github.io/" aria-label="Open the B-spline Policy project page" data-i18n-aria="research.openBspline">
-              <video autoplay muted loop playsinline preload="metadata" aria-hidden="true">
-                <source src="images/projects/bspline.mp4" type="video/mp4">
-              </video>
-            </a>
+            <div class="publication-preview">
+              <a class="publication-media" href="https://b-spline-policy.github.io/" aria-label="Open the B-spline Policy project page" data-i18n-aria="research.openBspline">
+                <video muted loop playsinline preload="none" poster="images/projects/bspline-poster.6e0664b5700b.jpg" aria-hidden="true" data-preview>
+                  <source data-src="https://media.xshan.site/images/projects/bspline.ae23c6bcc4b9.mp4" type="video/mp4">
+                </video>
+              </a>
+              <button class="preview-toggle" type="button" hidden aria-pressed="false">Play preview</button>
+              <noscript><a class="preview-fallback" href="https://media.xshan.site/images/projects/bspline.ae23c6bcc4b9.mp4">Watch video preview</a></noscript>
+            </div>
             <div class="publication-body">
               <h3>B-spline Policy: Accelerating Manipulation Policies via B-spline Action Representations</h3>
               <p class="publication-authors"><strong>Xiaoshen Han<sup>*</sup></strong>, <a href="https://haoyu-x.github.io/">Haoyu Xiong</a><sup>*</sup>, <a href="https://haonan16.github.io/">Haonan Chen</a>, <a href="https://chaoqi-liu.com/">Chaoqi Liu</a>, <a href="https://people.csail.mit.edu/torralba/">Antonio Torralba</a>, <a href="https://www.cs.utexas.edu/~yukez/">Yuke Zhu</a>, <a href="https://yilundu.github.io/">Yilun Du</a></p>
@@ -240,11 +249,15 @@
           </article>
 
           <article class="publication">
-            <a class="publication-media" href="https://ordered-action-tokenization.github.io/" aria-label="Open the OAT project page" data-i18n-aria="research.openOat">
-              <video autoplay muted loop playsinline preload="metadata" aria-hidden="true">
-                <source src="images/projects/oat.mp4?v=20260713b" type="video/mp4">
-              </video>
-            </a>
+            <div class="publication-preview">
+              <a class="publication-media" href="https://ordered-action-tokenization.github.io/" aria-label="Open the OAT project page" data-i18n-aria="research.openOat">
+                <video muted loop playsinline preload="none" poster="images/projects/oat-poster.fb0db731678a.jpg" aria-hidden="true" data-preview>
+                  <source data-src="https://media.xshan.site/images/projects/oat.6248825d5df0.mp4" type="video/mp4">
+                </video>
+              </a>
+              <button class="preview-toggle" type="button" hidden aria-pressed="false">Play preview</button>
+              <noscript><a class="preview-fallback" href="https://media.xshan.site/images/projects/oat.6248825d5df0.mp4">Watch video preview</a></noscript>
+            </div>
             <div class="publication-body">
               <h3>OAT: Ordered Action Tokenization</h3>
               <p class="publication-authors"><a href="https://chaoqi-liu.com/">Chaoqi Liu</a>, <strong>Xiaoshen Han</strong>, <a href="https://gao-jiawei.com/">Jiawei Gao</a>, <a href="https://zhaoyue-zephyrus.github.io/">Yue Zhao</a>, <a href="https://haonan16.github.io/">Haonan Chen</a>, <a href="https://yilundu.github.io/">Yilun Du</a></p>
@@ -258,11 +271,15 @@
           </article>
 
           <article class="publication">
-            <a class="publication-media" href="https://manipulation-as-in-simulation.github.io/" aria-label="Open the Manipulation as in Simulation project page" data-i18n-aria="research.openManipulation">
-              <video autoplay muted loop playsinline preload="metadata" aria-hidden="true">
-                <source src="images/projects/manip-as-sim.mp4?v=20260713b" type="video/mp4">
-              </video>
-            </a>
+            <div class="publication-preview">
+              <a class="publication-media" href="https://manipulation-as-in-simulation.github.io/" aria-label="Open the Manipulation as in Simulation project page" data-i18n-aria="research.openManipulation">
+                <video muted loop playsinline preload="none" poster="images/projects/manip-as-sim-poster.571ef37b930c.jpg" aria-hidden="true" data-preview>
+                  <source data-src="https://media.xshan.site/images/projects/manip-as-sim.e3013fe2e28c.mp4" type="video/mp4">
+                </video>
+              </a>
+              <button class="preview-toggle" type="button" hidden aria-pressed="false">Play preview</button>
+              <noscript><a class="preview-fallback" href="https://media.xshan.site/images/projects/manip-as-sim.e3013fe2e28c.mp4">Watch video preview</a></noscript>
+            </div>
             <div class="publication-body">
               <h3>Manipulation as in Simulation: Enabling Accurate Geometry Perception in Robots</h3>
               <p class="publication-authors"><a href="https://minghuanliu.com/">Minghuan Liu</a><sup>*</sup>, <a href="https://zbzhu99.github.io/">Zhengbang Zhu</a><sup>*</sup>, <strong>Xiaoshen Han<sup>*</sup></strong>, Peng Hu<sup>*</sup>, <a href="https://haotongl.github.io/">Haotong Lin</a>, <a href="https://lixinyao11.github.io/">Xinyao Li</a>, <a href="https://timerchen.github.io/">Jingxiao Chen</a>, <a href="https://simanxu.github.io/">Jiafeng Xu</a>, <a href="https://yangyichu.github.io/">Yichu Yang</a>, <a href="https://scholar.google.com/citations?user=0ar3JNYAAAAJ&amp;hl=en">Yunfeng Lin</a>, <a href="https://scholar.google.com/citations?user=laOWyTQAAAAJ&amp;hl=zh-CN">Xinghang Li</a>, <a href="https://scholar.google.com/citations?user=-84M1m0AAAAJ&amp;hl=en">Yong Yu</a>, <a href="http://wnzhang.net/">Weinan Zhang</a>, <a href="https://www.taokong.org/">Tao Kong</a>, <a href="https://bingykang.github.io/">Bingyi Kang</a></p>
@@ -276,11 +293,15 @@
           </article>
 
           <article class="publication">
-            <a class="publication-media" href="https://re3sim.github.io/" aria-label="Open the RE3SIM project page" data-i18n-aria="research.openRe3sim">
-              <video autoplay muted loop playsinline preload="metadata" aria-hidden="true">
-                <source src="images/projects/re3sim.mp4" type="video/mp4">
-              </video>
-            </a>
+            <div class="publication-preview">
+              <a class="publication-media" href="https://re3sim.github.io/" aria-label="Open the RE3SIM project page" data-i18n-aria="research.openRe3sim">
+                <video muted loop playsinline preload="none" poster="images/projects/re3sim-poster.88b847496723.jpg" aria-hidden="true" data-preview>
+                  <source data-src="https://media.xshan.site/images/projects/re3sim.81d09d0c2fe2.mp4" type="video/mp4">
+                </video>
+              </a>
+              <button class="preview-toggle" type="button" hidden aria-pressed="false">Play preview</button>
+              <noscript><a class="preview-fallback" href="https://media.xshan.site/images/projects/re3sim.81d09d0c2fe2.mp4">Watch video preview</a></noscript>
+            </div>
             <div class="publication-body">
               <h3>RE<sup>3</sup>SIM: Generating High-Fidelity Simulation Data via 3D-Photorealistic Real-to-Sim for Robotic Manipulation</h3>
               <p class="publication-authors"><strong>Xiaoshen Han<sup>*</sup></strong>, <a href="https://openreview.net/profile?id=%7EJunqiu_Yu3">Junqiu Yu</a><sup>*</sup>, <a href="https://minghuanliu.com/">Minghuan Liu</a>, <a href="https://yilunchen.com/">Yilun Chen</a>, <a href="https://shawlyu.github.io/">Xiaoyang Lyu</a>, <a href="https://scholar.google.com/citations?user=leXXHKwAAAAJ&amp;hl=zh-CN">Yang Tian</a>, Bolun Wang, <a href="http://wnzhang.net/">Weinan Zhang</a>, <a href="https://oceanpang.github.io/">Jiangmiao Pang</a></p>
@@ -307,8 +328,11 @@
         <div class="visitor-globe" aria-label="Visitor statistics from around the world" data-i18n-aria="footer.visitorAria">
           <span class="visitor-globe-label" data-i18n="footer.visitors">Visitors worldwide</span>
           <div class="visitor-globe-frame">
-            <script type="text/javascript" id="mapmyvisitors" src="https://mapmyvisitors.com/globe.js?d=pCGDI4H2YBwfwe81Q-WiqDIGQpQcxL9w2TsWuXpsu6M"></script>
+            <button class="globe-load" type="button" hidden>Load globe</button>
+            <noscript><span>Enable JavaScript to load the globe.</span></noscript>
           </div>
+          <span class="globe-status" role="status"></span>
+          <a class="globe-fallback" href="https://mapmyvisitors.com/" target="_blank" rel="noopener noreferrer">Visitor map service</a>
         </div>
       </footer>
     </main>
