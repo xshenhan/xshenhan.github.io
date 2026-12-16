@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <title>02 · Problem Formulation</title>
-  <link rel="stylesheet" href="../assets/slide.css?v=20261216e" />
+  <link rel="stylesheet" href="../assets/slide.css?v=20261216f" />
   <style>
     .tri-wrap {
       display: flex;
@@ -74,13 +74,13 @@
 
           <div class="stack" style="gap: 26px;" id="tensionList">
             <div class="point" data-idx="0">
-              <div class="point__t">低延迟与动作连贯的矛盾</div>
-              <p class="point__d">预测窗口过短会导致动作漂移（<span class="stat-inline">G=4 帧</span> 时 FID 升至 <span class="stat-inline">0.224</span>、R-Prec 降至 <span class="stat-inline">33.4%</span>）；历史过短则无法判断“走—弯腰捡物—再走”等非周期动作的当前阶段。</p>
+              <div class="point__t">低延迟与精确控制的矛盾</div>
+              <p class="point__d">高精度空间控制常依赖测试时优化（MaskControl 延迟达 <span class="stat-inline">68.65 s</span>）或外挂 RL 策略；若将扩散直接压至 <span class="stat-inline">1–2 步</span>，关节位置误差升至 <span class="stat-inline">1.04 m</span>。</p>
             </div>
 
             <div class="point" data-idx="1">
-              <div class="point__t">低延迟与精确控制的矛盾</div>
-              <p class="point__d">高精度空间控制常依赖测试时优化（MaskControl 延迟达 <span class="stat-inline">68.65 s</span>）或外挂 RL 策略；若将扩散直接压至 <span class="stat-inline">1–2 步</span>，关节位置误差升至 <span class="stat-inline">1.04 m</span>。</p>
+              <div class="point__t">低延迟与动作连贯的矛盾</div>
+              <p class="point__d">预测窗口过短会导致动作漂移（<span class="stat-inline">G=4 帧</span> 时 FID 升至 <span class="stat-inline">0.224</span>、R-Prec 降至 <span class="stat-inline">33.4%</span>）；历史过短则无法判断“走—弯腰捡物—再走”等非周期动作的当前阶段。</p>
             </div>
 
             <div class="point" data-idx="2">
@@ -95,14 +95,14 @@
       <span class="pg">02 / 12</span>
     </section>
   </div>
-  <script src="../assets/slide-runtime.js?v=20261216e"></script>
+  <script src="../assets/slide-runtime.js?v=20261216f"></script>
   <script>
     (function () {
       function pt(vx, vy, s) { return [230 + (vx - 230) * s, 186 + (vy - 186) * s]; }
       var order = ["offline", "short", "latent", "ardy"];
       var modes = {
-        offline: { s: [0.16, 0.92, 0.95], c: "#B25E09", f: "rgba(178,94,9,0.13)", focus: 1, t: "MaskControl、Kimodo 并行生成整段序列并结合优化，连贯性与精度高，但推理慢，无法在线交互。" },
-        short:   { s: [0.86, 0.44, 0.46], c: "#C92A2A", f: "rgba(201,42,42,0.12)", focus: 0, t: "DiP、DartControl 推理快，但历史 ≤1s、未来 ≤2s，难以处理长语义与窗口外远期目标。" },
+        offline: { s: [0.16, 0.92, 0.95], c: "#B25E09", f: "rgba(178,94,9,0.13)", focus: 0, t: "MaskControl、Kimodo 并行生成整段序列并结合优化，连贯性与精度高，但推理慢，无法在线交互。" },
+        short:   { s: [0.86, 0.44, 0.46], c: "#C92A2A", f: "rgba(201,42,42,0.12)", focus: 1, t: "DiP、DartControl 推理快，但历史 ≤1s、未来 ≤2s，难以处理长语义与窗口外远期目标。" },
         latent:  { s: [0.86, 0.88, 0.16], c: "#6E6E73", f: "rgba(110,110,115,0.13)", focus: 2, t: "MotionStreamer 采用因果潜空间和长历史，兼顾流式速度与长语义，但不支持空间运动学约束。" },
         ardy:    { s: [0.86, 0.88, 0.90], c: "#0071E3", f: "rgba(0,113,227,0.14)", focus: -1, t: "ARDY 结合混合表征、两阶段去噪、8s/10s 上下文与缓冲重规划，同时支持流式生成、在线文本与长程控制。" }
       };

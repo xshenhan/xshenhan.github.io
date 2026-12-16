@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <title>10 · Multi-Condition Conflict Analysis</title>
-  <link rel="stylesheet" href="../assets/slide.css?v=20261216e" />
+  <link rel="stylesheet" href="../assets/slide.css?v=20261216f" />
   <style>
     .sc-prompt {
       font-size: 15.5px;
@@ -85,8 +85,8 @@
         <div class="cols-2">
           <div class="stack" style="gap: 16px;">
             <div class="seg" id="cfSeg" style="align-self:flex-start;">
-              <button class="is-active" data-c="speed">速度冲突</button>
-              <button data-c="pose">姿态冲突</button>
+              <button class="is-active" data-c="pose">姿态冲突</button>
+              <button data-c="speed">速度冲突</button>
               <button data-c="dir">方向冲突</button>
             </div>
 
@@ -144,10 +144,10 @@
       <span class="pg">10 / 12</span>
     </section>
   </div>
-  <script src="../assets/slide-runtime.js?v=20261216e"></script>
+  <script src="../assets/slide-runtime.js?v=20261216f"></script>
   <script>
     (function () {
-      var order = ["speed", "pose", "dir"];
+      var order = ["pose", "speed", "dir"];
       var data = {
         speed: {
           tier: 2,
@@ -171,7 +171,7 @@
       var btns = document.querySelectorAll("#cfSeg button");
       var tiers = document.querySelectorAll("#tierList .tier-row");
       function renderByIdx(idx) {
-        var k = order[idx] || "speed";
+        var k = order[idx] || "pose";
         btns.forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-c") === k); });
         var promptEl = document.getElementById("cfPrompt");
         promptEl.textContent = data[k].p;
