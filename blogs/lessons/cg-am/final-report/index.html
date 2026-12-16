@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ARDY [SIGGRAPH 2026] — Paper Reading</title>
-  <link rel="stylesheet" href="assets/deck.css?v=20261216f" />
+  <link rel="stylesheet" href="assets/deck.css?v=20261216g" />
   <style>
     .notes-panel {
       position: fixed;
@@ -74,7 +74,7 @@
       <div id="notesBody"></div>
     </div>
 
-    <nav class="deck-bar" aria-label="Slide controls">
+    <nav class="deck-bar" id="deckBar" aria-label="Slide controls">
       <button class="deck-btn" id="prevBtn" title="上一页 (←)">←</button>
       <div class="deck-meta">
         <span class="deck-section-pill" id="sectionPill">Title</span>
@@ -83,7 +83,8 @@
         <button class="step-pill" id="stepPill" title="触发下一步动画 (↓ / Space)">↓ 1/4</button>
       </div>
       <button class="deck-btn" id="nextBtn" title="下一页 (→)">→</button>
-      <button class="deck-btn" id="notesBtn" title="讲稿备注 (N)">讲稿</button>
+      <button class="deck-btn" id="presenterBtn" title="双屏演讲者模式 (P)">演讲者</button>
+      <button class="deck-btn" id="notesBtn" title="当前窗口讲稿 (N)">讲稿</button>
       <button class="deck-btn" id="overviewBtn" title="目录总览 (O)">目录</button>
       <button class="deck-btn" id="fullscreenBtn" title="全屏演示 (F)">全屏</button>
     </nav>
@@ -91,19 +92,26 @@
     <aside class="deck-overview" id="overviewDrawer" aria-label="Slide overview">
       <div class="deck-overview__head">
         <h2>ARDY · Slide Outline (12)</h2>
-        <span class="deck-overview__hint">↓ / ↑ / Space 触发页内动画并翻页 · ← / → 快速切页 · N 讲稿 · O 目录 · F 全屏</span>
+        <span class="deck-overview__hint">↓ / ↑ / Space 步进动画并翻页 · ← / → 切页 · P 演讲者模式 · N 讲稿 · O 目录 · F 全屏</span>
       </div>
       <div class="deck-overview__grid" id="overviewGrid"></div>
     </aside>
   </div>
 
-  <script src="slides/manifest.js?v=20261216f"></script>
+  <script src="slides/manifest.js?v=20261216g"></script>
   <script>
     (function () {
+      var VER = "20261216g";
       var slides = window.DECK_MANIFEST.slides;
       var current = 0;
+      var currentStep = 0;
+      var currentTotalSteps = 1;
+      var senderId = "aud-" + Math.random().toString(36).slice(2);
+      var presenterWin = null;
+      var channel = ("BroadcastChannel" in window) ? new BroadcastChannel("ardy-deck-sync") : null;
 
       var frame = document.getElementById("slideFrame");
+      var deckBar = document.getElementById("deckBar");
       var progressBar = document.getElementById("progressBar");
       var sectionPill = document.getElementById("sectionPill");
       var slideCounter = document.getElementById("slideCounter");
@@ -111,6 +119,7 @@
       var stepPill = document.getElementById("stepPill");
       var prevBtn = document.getElementById("prevBtn");
       var nextBtn = document.getElementById("nextBtn");
+      var presenterBtn = document.getElementById("presenterBtn");
       var notesBtn = document.getElementById("notesBtn");
       var notesPanel = document.getElementById("notesPanel");
       var notesBody = document.getElementById("notesBody");
@@ -120,6 +129,117 @@
       var overviewGrid = document.getElementById("overviewGrid");
 
       function pad(n) { return n < 10 ? "0" + n : String(n); }
+
+      /* Auto-hide floating control bar unless mouse hovers bottom/bar or a panel is open */
+      var hoveringBar = false;
+      var hoveringBottom = false;
+      var hideTimer = null;
+
+      function updateBarVisibility() {
+        var keepOpen = hoveringBar || hoveringBottom ||
+          overviewDrawer.classList.contains("is-open") ||
+          notesPanel.classList.contains("is-open");
+        if (keepOpen) {
+          clearTimeout(hideTimer);
+          deckBar.classList.add("is-visible");
+        } else {
+          clearTimeout(hideTimer);
+          hideTimer = setTimeout(function () {
+            if (!hoveringBar && !hoveringBottom &&
+                !overviewDrawer.classList.contains("is-open") &&
+                !notesPanel.classList.contains("is-open")) {
+              deckBar.classList.remove("is-visible");
+            }
+          }, 420);
+        }
+      }
+
+      /* Brief initial peek so user knows controls exist, then auto-hide cleanly */
+      deckBar.classList.add("is-visible");
+      hideTimer = setTimeout(function () {
+        if (!hoveringBar && !hoveringBottom) deckBar.classList.remove("is-visible");
+      }, 1800);
+
+      deckBar.addEventListener("mouseenter", function () { hoveringBar = true; updateBarVisibility(); });
+      deckBar.addEventListener("mouseleave", function () { hoveringBar = false; updateBarVisibility(); });
+
+      window.addEventListener("mousemove", function (e) {
+        var near = (window.innerHeight - e.clientY) <= 84;
+        if (near !== hoveringBottom) {
+          hoveringBottom = near;
+          updateBarVisibility();
+        }
+      });
+      document.addEventListener("mouseleave", function () {
+        hoveringBottom = false;
+        hoveringBar = false;
+        updateBarVisibility();
+      });
+
+      /* Sync state with Presenter Window */
+      function broadcastState() {
+        var payload = {
+          type: "sync-state",
+          sender: senderId,
+          slide: current,
+          step: currentStep,
+          totalSteps: currentTotalSteps
+        };
+        if (channel) {
+          try { channel.postMessage(payload); } catch (e) {}
+        }
+        if (presenterWin && !presenterWin.closed) {
+          try { presenterWin.postMessage(payload, "*"); } catch (e) {}
+        }
+        try {
+          localStorage.setItem("ardy-deck-sync", JSON.stringify(payload));
+        } catch (e) {}
+      }
+
+      function applyRemoteState(msg) {
+        if (!msg || msg.sender === senderId) return;
+        if (msg.type === "sync-hello") {
+          broadcastState();
+          return;
+        }
+        if (msg.type !== "sync-state") return;
+        if (msg.slide !== current) {
+          goTo(msg.slide, true, msg.step, false);
+        } else if (typeof msg.step === "number" && msg.step !== currentStep) {
+          currentStep = msg.step;
+          if (frame.contentWindow) {
+            frame.contentWindow.postMessage({ type: "deck-set-step", step: msg.step }, "*");
+          }
+          updateStepPill();
+        }
+      }
+
+      if (channel) {
+        channel.onmessage = function (e) { applyRemoteState(e.data); };
+      }
+      window.addEventListener("storage", function (e) {
+        if (e.key === "ardy-deck-sync" && e.newValue) {
+          try { applyRemoteState(JSON.parse(e.newValue)); } catch (err) {}
+        }
+      });
+
+      function openPresenter() {
+        var url = "presenter.html?v=" + VER + "#" + (current + 1);
+        presenterWin = window.open(url, "ardy-presenter", "width=1240,height=780");
+        if (presenterWin) {
+          presenterWin.focus();
+          setTimeout(broadcastState, 400);
+        }
+      }
+
+      function updateStepPill() {
+        if (currentTotalSteps > 1) {
+          stepPill.textContent = "↓ " + (currentStep + 1) + "/" + currentTotalSteps;
+          stepPill.classList.add("is-visible");
+        } else {
+          stepPill.classList.remove("is-visible");
+        }
+      }
 
       function renderOverview() {
         overviewGrid.innerHTML = "";
@@ -134,7 +254,7 @@
             '<div class="overview-card__title">' + s.title + '</div>' +
             '<div class="overview-card__claim">' + s.claim + '</div>';
           card.addEventListener("click", function () {
-            goTo(idx);
+            goTo(idx, true, 0, true);
             toggleOverview(false);
           });
           overviewGrid.appendChild(card);
@@ -146,12 +266,14 @@
         overviewDrawer.classList.toggle("is-open", open);
         overviewBtn.classList.toggle("deck-btn--active", open);
         if (open) renderOverview();
+        updateBarVisibility();
       }
 
       function toggleNotes(force) {
         var open = typeof force === "boolean" ? force : !notesPanel.classList.contains("is-open");
         notesPanel.classList.toggle("is-open", open);
         notesBtn.classList.toggle("deck-btn--active", open);
+        updateBarVisibility();
       }
 
       function toggleFullscreen() {
@@ -168,14 +290,18 @@
         }
       }
 
-      function goTo(index, updateHash, landAtEnd) {
+      function goTo(index, updateHash, targetStep, shouldBroadcast) {
         if (index < 0) index = 0;
         if (index >= slides.length) index = slides.length - 1;
         current = index;
+        currentStep = (targetStep === "end") ? 0 : (typeof targetStep === "number" ? targetStep : 0);
+        currentTotalSteps = 1;
         var s = slides[current];
         stepPill.classList.remove("is-visible");
-        var VER = "20261216f";
-        frame.src = s.file + "?v=" + VER + (landAtEnd ? "&step=end" : "");
+        var q = "?v=" + VER;
+        if (targetStep === "end") q += "&step=end";
+        else if (typeof targetStep === "number" && targetStep > 0) q += "&step=" + targetStep;
+        frame.src = s.file + q;
         sectionPill.textContent = s.section;
         slideCounter.textContent = pad(current + 1) + " / " + pad(slides.length);
         slideTitle.textContent = s.title;
@@ -187,6 +313,7 @@
         if (updateHash !== false) {
           history.replaceState(null, "", "#" + (current + 1));
         }
+        if (shouldBroadcast !== false) broadcastState();
       }
 
       function parseHash() {
@@ -202,6 +329,7 @@
         if (key === "Escape") { toggleOverview(false); toggleNotes(false); return; }
         if (key === "o" || key === "O") { toggleOverview(); return; }
         if (key === "n" || key === "N") { toggleNotes(); return; }
+        if (key === "p" || key === "P") { openPresenter(); return; }
         if (key === "f" || key === "F") { toggleFullscreen(); return; }
         if (overviewDrawer.classList.contains("is-open")) return;
 
@@ -210,19 +338,20 @@
         } else if (key === "ArrowUp" || key === "PageUp") {
           sendStep(-1);
         } else if (key === "ArrowRight") {
-          goTo(current + 1);
+          goTo(current + 1, true, 0, true);
         } else if (key === "ArrowLeft") {
-          goTo(current - 1);
+          goTo(current - 1, true, 0, true);
         } else if (key === "Home") {
-          goTo(0);
+          goTo(0, true, 0, true);
         } else if (key === "End") {
-          goTo(slides.length - 1);
+          goTo(slides.length - 1, true, 0, true);
         }
       }
 
-      prevBtn.addEventListener("click", function () { goTo(current - 1); });
-      nextBtn.addEventListener("click", function () { goTo(current + 1); });
+      prevBtn.addEventListener("click", function () { goTo(current - 1, true, 0, true); });
+      nextBtn.addEventListener("click", function () { goTo(current + 1, true, 0, true); });
       stepPill.addEventListener("click", function () { sendStep(1); });
+      presenterBtn.addEventListener("click", openPresenter);
       notesBtn.addEventListener("click", function () { toggleNotes(); });
       overviewBtn.addEventListener("click", function () { toggleOverview(); });
       fullscreenBtn.addEventListener("click", toggleFullscreen);
@@ -236,26 +365,29 @@
 
       window.addEventListener("message", function (e) {
         if (!e.data) return;
-        if (e.data.type === "deck-key") {
+        if (e.data.type === "sync-state" || e.data.type === "sync-hello") {
+          applyRemoteState(e.data);
+        } else if (e.data.type === "deck-hover-bottom") {
+          hoveringBottom = !!e.data.active;
+          updateBarVisibility();
+        } else if (e.data.type === "deck-key") {
           handleKey(e.data.key);
         } else if (e.data.type === "deck-nav") {
           if (e.data.dir > 0 && current < slides.length - 1) {
-            goTo(current + 1, true, false);
+            goTo(current + 1, true, 0, true);
           } else if (e.data.dir < 0 && current > 0) {
-            goTo(current - 1, true, !!e.data.fromStep);
+            goTo(current - 1, true, e.data.fromStep ? "end" : 0, true);
           }
         } else if (e.data.type === "slide-steps") {
-          if (e.data.total > 1) {
-            stepPill.textContent = "↓ " + (e.data.step + 1) + "/" + e.data.total;
-            stepPill.classList.add("is-visible");
-          } else {
-            stepPill.classList.remove("is-visible");
-          }
+          currentStep = e.data.step;
+          currentTotalSteps = e.data.total;
+          updateStepPill();
+          if (!e.data.silent) broadcastState();
         }
       });
 
-      window.addEventListener("hashchange", function () { goTo(parseHash(), false); });
-      goTo(parseHash(), false);
+      window.addEventListener("hashchange", function () { goTo(parseHash(), false, 0, true); });
+      goTo(parseHash(), false, 0, false);
     })();
   </script>
 </body>

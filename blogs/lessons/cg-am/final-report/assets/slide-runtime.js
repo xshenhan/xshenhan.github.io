@@ -1,4 +1,4 @@
-/* Shared slide runtime: 1280x720 scaling + unified step/animation controller + keyboard bridge */
+/* Shared slide runtime: 1280x720 scaling + unified step/animation controller + keyboard & hover bridge */
 (function () {
   function scaleSlide() {
     var slide = document.querySelector(".slide");
@@ -17,30 +17,36 @@
     onStep: null
   };
 
-  function notifyParent() {
+  function getQueryParam(name) {
+    var m = new RegExp("[?&]" + name + "=([^&]+)").exec(location.search);
+    return m ? decodeURIComponent(m[1]) : null;
+  }
+
+  function notifyParent(silent) {
     if (window.parent && window.parent !== window) {
       window.parent.postMessage({
         type: "slide-steps",
         step: state.step,
-        total: state.total
+        total: state.total,
+        silent: !!silent
       }, "*");
     }
   }
 
-  function applyStep(idx) {
+  function applyStep(idx, silent) {
     if (idx < 0) idx = 0;
     if (idx >= state.total) idx = state.total - 1;
     state.step = idx;
     if (typeof state.onStep === "function") {
       state.onStep(state.step);
     }
-    notifyParent();
+    notifyParent(silent);
   }
 
   function stepBy(dir) {
     var next = state.step + dir;
     if (next >= 0 && next < state.total) {
-      applyStep(next);
+      applyStep(next, false);
       return true;
     }
     if (window.parent && window.parent !== window) {
@@ -49,28 +55,29 @@
     return false;
   }
 
-  /* Public API for individual slides */
   window.SLIDE_STEPS = {
     register: function (total, onStep) {
       state.total = Math.max(1, total | 0);
       state.onStep = onStep;
-      var wantEnd = location.search.indexOf("step=end") !== -1;
-      applyStep(wantEnd ? state.total - 1 : 0);
+      var qStep = getQueryParam("step");
+      var init = 0;
+      if (qStep === "end") init = state.total - 1;
+      else if (qStep !== null && !isNaN(parseInt(qStep, 10))) init = parseInt(qStep, 10);
+      applyStep(init, true);
     },
     set: function (idx) {
-      applyStep(idx);
+      applyStep(idx, false);
     },
     get: function () {
       return state.step;
     }
   };
 
-  /* Auto-register declarative [data-reveal="N"] elements if slide doesn't call register() */
   window.addEventListener("DOMContentLoaded", function () {
     if (state.onStep) return;
     var nodes = Array.prototype.slice.call(document.querySelectorAll("[data-reveal]"));
     if (nodes.length === 0) {
-      notifyParent();
+      notifyParent(true);
       return;
     }
     var maxStep = 0;
@@ -86,13 +93,34 @@
     });
   });
 
-  /* Receive step commands from parent shell */
+  /* Receive commands from parent shell (step relative or jump to exact step from presenter sync) */
   window.addEventListener("message", function (e) {
-    if (!e.data || e.data.type !== "deck-step") return;
-    stepBy(e.data.dir);
+    if (!e.data) return;
+    if (e.data.type === "deck-step") {
+      stepBy(e.data.dir);
+    } else if (e.data.type === "deck-set-step") {
+      applyStep(e.data.step, true);
+    }
   });
 
-  /* Handle keyboard events when focus is inside the slide iframe */
+  /* Forward bottom-edge mouse hover to parent shell so auto-hide control bar wakes smoothly */
+  var lastNearBottom = false;
+  window.addEventListener("mousemove", function (e) {
+    if (!window.parent || window.parent === window) return;
+    var near = (window.innerHeight - e.clientY) <= 84;
+    if (near !== lastNearBottom) {
+      lastNearBottom = near;
+      window.parent.postMessage({ type: "deck-hover-bottom", active: near }, "*");
+    }
+  });
+  document.addEventListener("mouseleave", function () {
+    if (lastNearBottom && window.parent && window.parent !== window) {
+      lastNearBottom = false;
+      window.parent.postMessage({ type: "deck-hover-bottom", active: false }, "*");
+    }
+  });
+
+  /* Forward keyboard navigation when focus is inside iframe */
   window.addEventListener("keydown", function (e) {
     if (e.target && e.target.tagName === "INPUT" && e.target.type === "range") {
       if (e.key === "ArrowLeft" || e.key === "ArrowRight") return;
@@ -107,7 +135,7 @@
       stepBy(-1);
       return;
     }
-    var shellKeys = ["ArrowRight", "ArrowLeft", "Home", "End", "o", "O", "f", "F", "n", "N", "Escape"];
+    var shellKeys = ["ArrowRight", "ArrowLeft", "Home", "End", "o", "O", "f", "F", "n", "N", "p", "P", "Escape"];
     if (shellKeys.indexOf(e.key) !== -1 && window.parent && window.parent !== window) {
       e.preventDefault();
       window.parent.postMessage({ type: "deck-key", key: e.key }, "*");
