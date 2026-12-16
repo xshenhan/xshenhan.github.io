@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>09 · Accuracy & Trajectory Evaluation</title>
+  <link rel="stylesheet" href="../assets/slide.css?v=20261216a" />
+  <style>
+    .ev-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .ev-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .tbl-layout {
+      display: grid;
+      grid-template-columns: 1.55fr 0.85fr;
+      gap: 34px;
+      align-items: center;
+    }
+    .booktabs.compact thead th { padding: 9px 9px; font-size: 12.5px; }
+    .booktabs.compact tbody td { padding: 8.5px 9px; font-size: 13.5px; }
+    .traj-layout {
+      display: grid;
+      grid-template-columns: 1.18fr 1fr;
+      gap: 34px;
+      align-items: center;
+    }
+    .traj-img-box {
+      background: #FFFFFF;
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 12px 14px 10px;
+      text-align: center;
+    }
+    .traj-img-box img {
+      max-width: 100%;
+      max-height: 292px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+    .ev-foot-note {
+      margin-top: 14px;
+      margin-bottom: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--hairline);
+      font-size: 14.5px;
+      color: var(--ink-2);
+      line-height: 1.5;
+    }
+    .ev-foot-note strong { color: var(--ink); }
+  </style>
+</head>
+<body>
+  <div class="slide-viewport">
+    <section class="slide">
+      <header class="hd" style="margin-bottom:18px;">
+        <div class="hd__kicker">6.1–6.2 Accuracy &amp; Trajectory Evaluation (CALVIN)</div>
+        <h1 class="hd__title">CALVIN 长时程任务准确率与轨迹误差评测</h1>
+      </header>
+
+      <div class="bd">
+        <div class="ev-head">
+          <div class="seg" id="evSeg">
+            <button class="is-active" data-k="seen">Seen 场景 (Tab. 1)</button>
+            <button data-k="unseen">Unseen 场景 (Tab. 2)</button>
+            <button data-k="traj">轨迹误差与追踪实例 (Fig. 12–13)</button>
+          </div>
+          <span class="mono" style="font-size:12.5px; color:var(--muted);">34 类操作任务 · 22,994 训练演示 · 1,000 条 5 步连续测试序列</span>
+        </div>
+
+        <div class="ev-stage" id="evStage"></div>
+        <div class="ev-foot-note" id="evNote"></div>
+      </div>
+
+      <span class="cite-foot">Sec. 6.2 · Tables 1–2 &amp; Fig. 12–13 · 对比重训 RoboFlamingo 基线；Corki-SW 与 Corki-5 算法一致，准确率相同</span>
+      <span class="pg">09 / 12</span>
+    </section>
+  </div>
+  <script src="../assets/slide-runtime.js?v=20261216a"></script>
+  <script>
+    (function () {
+      var seenRows = [
+        ["RoboFlamingo (基线)", "89.5%", "71.9%", "55.6%", "43.4%", "31.2%", "2.916", false],
+        ["Corki-1", "89.1%", "75.3%", "59.2%", "47.1%", "37.1%", "3.078", false],
+        ["Corki-3", "89.4%", "75.7%", "62.6%", "52.9%", "42.8%", "3.234", false],
+        ["Corki-5", "92.3%", "80.0%", "67.4%", "56.6%", "45.8%", "3.421", true],
+        ["Corki-7", "89.1%", "73.8%", "59.5%", "48.7%", "38.1%", "3.092", false],
+        ["Corki-9", "88.0%", "72.0%", "56.4%", "46.3%", "35.6%", "2.983", false],
+        ["Corki-ADAP", "93.5%", "77.7%", "61.4%", "49.1%", "38.3%", "3.200", true]
+      ];
+      var unseenRows = [
+        ["RoboFlamingo (基线)", "82.4%", "61.9%", "46.6%", "33.1%", "23.5%", "2.480", false],
+        ["Corki-1", "86.0%", "68.0%", "52.6%", "40.3%", "30.0%", "2.769", false],
+        ["Corki-3", "83.2%", "65.6%", "50.7%", "37.2%", "27.5%", "2.642", false],
+        ["Corki-5", "85.9%", "68.4%", "54.3%", "42.2%", "31.6%", "2.824", true],
+        ["Corki-7", "83.8%", "65.5%", "50.5%", "40.6%", "31.9%", "2.723", false],
+        ["Corki-9", "79.4%", "59.5%", "44.0%", "33.7%", "24.7%", "2.413", false],
+        ["Corki-ADAP", "85.7%", "69.4%", "54.1%", "41.9%", "31.6%", "2.827", true]
+      ];
+
+      function buildTable(rows, sideHtml) {
+        var trs = rows.map(function (r) {
+          var cls = r[7] ? ' class="is-ours"' : '';
+          return '<tr' + cls + '><td>' + r[0] + '</td><td class="r">' + r[1] + '</td><td class="r">' + r[2] + '</td><td class="r">' + r[3] + '</td><td class="r">' + r[4] + '</td><td class="r">' + r[5] + '</td><td class="r">' + r[6] + '</td></tr>';
+        }).join("");
+        return '<div class="tbl-layout">' +
+          '<table class="booktabs compact"><thead><tr><th>模型变体</th><th class="r">1 步</th><th class="r">2 步</th><th class="r">3 步</th><th class="r">4 步</th><th class="r">5 步</th><th class="r">Avg Len ↑</th></tr></thead><tbody>' + trs + '</tbody></table>' +
+          '<div class="stack" style="gap:18px;">' + sideHtml + '</div></div>';
+      }
+
+      function buildTraj() {
+        var rmse = [
+          { n: "RoboFlamingo", v: 1.509, c: "#86868B" },
+          { n: "Corki-1",      v: 1.282, c: "#60A5FA" },
+          { n: "Corki-3",      v: 0.995, c: "#0071E3" },
+          { n: "Corki-5",      v: 1.120, c: "#0071E3" },
+          { n: "Corki-7",      v: 1.100, c: "#0071E3" },
+          { n: "Corki-9",      v: 1.129, c: "#60A5FA" },
+          { n: "Corki-ADAP",   v: 1.167, c: "#16794A" }
+        ];
+        var bars = [];
+        bars.push('<text x="0" y="18" font-size="14" font-weight="700" fill="#1D1D1F">平均轨迹误差 RMSE（↓，均值下降 25.0%）</text>');
+        rmse.forEach(function (d, i) {
+          var y = 34 + i * 38;
+          var w = (d.v / 1.65) * 355;
+          bars.push('<text x="0" y="' + (y + 18) + '" font-size="13" font-weight="' + (i === 0 || i === 3 || i === 6 ? "700" : "500") + '" fill="#1D1D1F">' + d.n + '</text>');
+          bars.push('<rect x="115" y="' + (y + 3) + '" width="' + w.toFixed(1) + '" height="22" rx="5" fill="' + d.c + '"/>');
+          bars.push('<text x="' + (115 + w + 8).toFixed(1) + '" y="' + (y + 18) + '" font-size="12.5" font-family="SF Mono, Menlo, monospace" font-weight="700" fill="' + d.c + '">' + d.v.toFixed(3) + '</text>');
+        });
+        return '<div class="traj-layout">' +
+          '<div style="background:var(--tint); border-radius:14px; padding:18px 20px;">' +
+            '<svg viewBox="0 0 540 302" style="width:100%; height:292px; display:block;">' + bars.join("") + '</svg>' +
+          '</div>' +
+          '<div class="traj-img-box">' +
+            '<img src="../media/trajx.png" alt="X-dim trajectory tracking vs baseline" />' +
+            '<div style="margin-top:6px; font-size:12px; color:var(--muted);">Fig. 13(a) · 测试集 X 轴轨迹对比：基线在 t=40 偏离目标，Corki-5 贴合真值</div>' +
+          '</div>' +
+        '</div>';
+      }
+
+      var views = {
+        seen: {
+          html: buildTable(seenRows,
+            '<div><div class="big-num big-num--accent">+17.3%</div><div style="font-size:14px; color:var(--muted); margin-top:4px;">Corki-5 平均任务长度提升（2.916 → 3.421）</div></div>' +
+            '<div class="point point--accent"><div class="point__t">步长 T 呈先升后降规律</div><div class="point__d">T 过小退化为离散微操监督；T 过大（T=9）降低视觉闭环频率，T=5 在 Seen 场景达峰值（5 步连成率 <strong>45.8%</strong> vs 31.2%）。</div></div>' +
+            '<div class="point"><div class="point__t">Corki-ADAP 单步最高 93.5%</div><div class="point__d">自适应路点截断无需为不同步长重复训练模型，Seen 综合表现位于 Corki-5 与 Corki-7 之间。</div></div>'
+          ),
+          note: "<strong>Seen 场景结论</strong>：全部 Corki 变体均超过基线，平均任务成功率提升 <strong>8.6%</strong>、平均长度提升 <strong>0.3</strong>；连续轨迹监督直接对齐原始演示数据形式，避免 30 Hz 离散切片损失。"
+        },
+        unseen: {
+          html: buildTable(unseenRows,
+            '<div><div class="big-num big-num--accent">+13.9%</div><div style="font-size:14px; color:var(--muted); margin-top:4px;">Corki-ADAP 未知场景平均任务长度居首（2.48 → 2.827）</div></div>' +
+            '<div class="point point--accent"><div class="point__t">自适应截断在未知环境泛化最优</div><div class="point__d">面对训练未见过的新任务布局，Corki-ADAP 在高曲率与夹爪切换处即时重规划，平均长度超越全部定长变体。</div></div>' +
+            '<div class="point"><div class="point__t">定长过长（Corki-9）在未知场景退化</div><div class="point__d">Corki-9 长期开环执行易错过环境变化，Avg Len 降至 2.413（略低于基线 2.480），印证自适应截断的必要性。</div></div>'
+          ),
+          note: "<strong>Unseen 场景结论</strong>：除 Corki-9 外全部变体优于基线（平均成功率 +<strong>8.1%</strong>、平均长度 +<strong>0.2</strong>）；Corki-ADAP 在未知任务上同时获得最高泛化精度与 <strong>5.9×</strong> 加速。"
+        },
+        traj: {
+          html: buildTraj(),
+          note: "<strong>轨迹与成功率关系</strong>：Corki 将平均轨迹误差（RMSE）降低 <strong>25.0%</strong>，但误差最低的 Corki-3（0.995）任务成功率低于 Corki-5（1.120）——因任务成败除末端轨迹外还高度依赖<strong>夹爪开合时机</strong>。"
+        }
+      };
+
+      var order = ["seen", "unseen", "traj"];
+      var btns = document.querySelectorAll("#evSeg button");
+      var stage = document.getElementById("evStage");
+      var note = document.getElementById("evNote");
+      var didInit = false;
+
+      function renderByIdx(idx) {
+        var k = order[idx] || "seen";
+        btns.forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-k") === k); });
+        stage.innerHTML = views[k].html;
+        note.innerHTML = views[k].note;
+        if (didInit) {
+          stage.classList.remove("anim-fade");
+          void stage.offsetWidth;
+          stage.classList.add("anim-fade");
+        }
+        didInit = true;
+      }
+
+      btns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          window.SLIDE_STEPS.set(order.indexOf(b.getAttribute("data-k")));
+        });
+      });
+      window.SLIDE_STEPS.register(order.length, renderByIdx);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>02 · Background & Motivation</title>
+  <link rel="stylesheet" href="../assets/slide.css?v=20261216a" />
+  <style>
+    .m-wrap {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 44px;
+      flex: 1;
+      min-height: 0;
+      align-items: center;
+    }
+    .bar-stage {
+      background: var(--tint);
+      border-radius: 14px;
+      padding: 20px 22px 18px;
+      margin-top: 14px;
+    }
+    .m-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .m-item {
+      padding: 10px 0 10px 16px;
+      border-left: 3px solid var(--hairline-strong);
+      opacity: 0.42;
+      transition: opacity 220ms ease, border-color 220ms ease;
+      cursor: pointer;
+    }
+    .m-item.is-hi {
+      opacity: 1;
+      border-left-color: var(--accent);
+    }
+    .m-item__k {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+    .m-item__v {
+      font-size: 14.5px;
+      color: var(--ink-2);
+      line-height: 1.52;
+    }
+    .zero-box {
+      margin-top: 14px;
+      padding: 12px 16px;
+      background: #FFFFFF;
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .zero-box__num {
+      font-family: var(--font-mono);
+      font-size: 26px;
+      font-weight: 750;
+      color: var(--danger);
+      white-space: nowrap;
+    }
+    .zero-box__txt {
+      font-size: 13.5px;
+      color: var(--ink-2);
+      line-height: 1.45;
+    }
+    rect.seg-bar {
+      transition: opacity 220ms ease, filter 220ms ease;
+    }
+  </style>
+</head>
+<body>
+  <div class="slide-viewport">
+    <section class="slide">
+      <header class="hd" style="margin-bottom:22px;">
+        <div class="hd__kicker">1–2. Background &amp; Motivation</div>
+        <h1 class="hd__title">逐帧串行执行流水线的实时性瓶颈</h1>
+        <p class="hd__sub">RoboFlamingo（3B VLM + V100 + Panda 7-DoF i7-6770HQ + Wi-Fi）单帧端到端延迟最高达 249.4 ms</p>
+      </header>
+
+      <div class="bd">
+        <div class="m-wrap">
+          <div>
+            <div class="seg" id="mSeg">
+              <button class="is-active" data-k="llm">LLM 推理 (72.7%)</button>
+              <button data-k="comm">数据通信 (17.4%)</button>
+              <button data-k="ctrl">机器人控制 (9.9%)</button>
+            </div>
+
+            <div class="bar-stage">
+              <svg viewBox="0 0 560 198" style="width:100%; height:196px; display:block;">
+                <!-- Latency breakdown -->
+                <text x="0" y="18" font-size="13.5" font-weight="700" fill="#1D1D1F">单帧延迟分解（最高 249.4 ms）</text>
+                <text x="560" y="18" text-anchor="end" font-size="12" font-family="SF Mono, Menlo, monospace" fill="#6E6E73">100%</text>
+
+                <rect id="l-llm" class="seg-bar" x="0" y="30" width="407" height="36" rx="6" fill="#0071E3"/>
+                <text x="203" y="53" text-anchor="middle" font-size="13.5" font-weight="700" fill="#FFFFFF">LLM 推理 72.7%</text>
+
+                <rect id="l-comm" class="seg-bar" x="411" y="30" width="95" height="36" rx="6" fill="#5E5CE6"/>
+                <text x="458" y="53" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">17.4%</text>
+
+                <rect id="l-ctrl" class="seg-bar" x="510" y="30" width="50" height="36" rx="6" fill="#B25E09"/>
+                <text x="535" y="53" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">9.9%</text>
+
+                <!-- Energy breakdown -->
+                <text x="0" y="106" font-size="13.5" font-weight="700" fill="#1D1D1F">单帧计算能耗分解（E = ∫ P(t)dt）</text>
+                <text x="560" y="106" text-anchor="end" font-size="12" font-family="SF Mono, Menlo, monospace" fill="#6E6E73">控制+通信 4.2%</text>
+
+                <rect id="e-llm" class="seg-bar" x="0" y="118" width="533" height="36" rx="6" fill="#0071E3"/>
+                <text x="266" y="141" text-anchor="middle" font-size="13.5" font-weight="700" fill="#FFFFFF">LLM 推理 95.8%</text>
+
+                <rect id="e-rest" class="seg-bar" x="537" y="118" width="23" height="36" rx="5" fill="#86868B"/>
+
+                <!-- Legend -->
+                <rect x="0" y="176" width="11" height="11" rx="3" fill="#0071E3"/>
+                <text x="17" y="186" font-size="12" fill="#424245">LLM 推理 (V100)</text>
+                <rect x="148" y="176" width="11" height="11" rx="3" fill="#5E5CE6"/>
+                <text x="165" y="186" font-size="12" fill="#424245">Wi-Fi 图像回传</text>
+                <rect x="292" y="176" width="11" height="11" rx="3" fill="#B25E09"/>
+                <text x="309" y="186" font-size="12" fill="#424245">力矩控制 (i7-6770HQ)</text>
+              </svg>
+
+              <div class="zero-box">
+                <div class="zero-box__num">22.1 Hz</div>
+                <div class="zero-box__txt">
+                  <strong>即使 LLM 延迟归零</strong>，仅靠板载 CPU 控制（占剩余时间 <strong>39.7%</strong>）与通信仍不足 30 Hz；换用桌面 i7-13700 仍难稳定满足 100 Hz 平滑控制需求。
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="m-list">
+            <div class="m-item is-hi" data-k="llm">
+              <div class="m-item__k">1. LLM 逐帧推理主导延迟与能耗</div>
+              <div class="m-item__v">每步仅预测 1 帧 7-DoF 增量动作，却需在云端 V100 反复执行 3B VLM 推理，占总延迟 <strong>72.7%</strong> 与计算能耗 <strong>95.8%</strong>。</div>
+            </div>
+
+            <div class="m-item" data-k="comm">
+              <div class="m-item__k">2. 串行阻塞导致通信延迟直接叠加</div>
+              <div class="m-item__v">机械臂执行完单帧动作后才采集并经 Wi-Fi 回传新图像，通信占 <strong>17.4%</strong> 延迟且与推理、控制完全串行累加。</div>
+            </div>
+
+            <div class="m-item" data-k="ctrl">
+              <div class="m-item__k">3. 降频后软件控制成为新的实时瓶颈</div>
+              <div class="m-item__v">基线控制迁就前端仅跑 30 Hz（占 9.9%）；提升至平滑轨迹所需频率后占 <strong>13.9%</strong>，算法降频后必须依赖专用控制加速器。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <span class="cite-foot">Sec. 2.2 · Fig. 2 · Eq. (1): (Δx, Δy, Δz, Δα, Δβ, Δγ, g) = LLM(F<sub>t−11</sub>, ..., F<sub>t</sub>, i)</span>
+      <span class="pg">02 / 12</span>
+    </section>
+  </div>
+  <script src="../assets/slide-runtime.js?v=20261216a"></script>
+  <script>
+    (function () {
+      var order = ["llm", "comm", "ctrl"];
+      var btns = document.querySelectorAll("#mSeg button");
+      var items = document.querySelectorAll(".m-item");
+      var bars = {
+        llm: ["l-llm", "e-llm"],
+        comm: ["l-comm", "e-rest"],
+        ctrl: ["l-ctrl", "e-rest"]
+      };
+      var allBars = ["l-llm", "l-comm", "l-ctrl", "e-llm", "e-rest"];
+
+      function renderByIdx(idx) {
+        var k = order[idx] || "llm";
+        btns.forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-k") === k); });
+        items.forEach(function (it) { it.classList.toggle("is-hi", it.getAttribute("data-k") === k); });
+        allBars.forEach(function (id) {
+          var el = document.getElementById(id);
+          if (!el) return;
+          var active = bars[k].indexOf(id) !== -1;
+          el.style.opacity = active ? "1" : "0.28";
+        });
+      }
+
+      btns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          window.SLIDE_STEPS.set(order.indexOf(b.getAttribute("data-k")));
+        });
+      });
+      items.forEach(function (it) {
+        it.addEventListener("click", function () {
+          window.SLIDE_STEPS.set(order.indexOf(it.getAttribute("data-k")));
+        });
+      });
+      window.SLIDE_STEPS.register(order.length, renderByIdx);
+    })();
+  </script>
+</body>
+</html>

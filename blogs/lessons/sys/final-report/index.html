@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DaDu-Corki · Paper Reading Slides</title>
+  <link rel="stylesheet" href="assets/deck.css?v=20261216a" />
+  <style>
+    .notes-panel {
+      position: fixed;
+      left: 50%;
+      bottom: 64px;
+      transform: translateX(-50%);
+      width: min(860px, calc(100vw - 40px));
+      background: rgba(29, 29, 31, 0.92);
+      color: #F5F5F7;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 14px;
+      padding: 14px 20px;
+      font-size: 13.5px;
+      line-height: 1.62;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
+      z-index: 55;
+      display: none;
+    }
+    .notes-panel.is-open { display: block; }
+    .notes-panel__hd {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #86B7FF;
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .step-pill {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--shell-accent);
+      background: rgba(0, 113, 227, 0.09);
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      border: 0;
+      transition: background 140ms ease;
+    }
+    .step-pill:hover { background: rgba(0, 113, 227, 0.16); }
+    .step-pill.is-visible { display: inline-flex; }
+  </style>
+</head>
+<body>
+  <div class="deck-app">
+    <div class="deck-progress" aria-hidden="true">
+      <div class="deck-progress__bar" id="progressBar"></div>
+    </div>
+
+    <main class="deck-stage-wrap">
+      <div class="deck-stage">
+        <iframe id="slideFrame" class="deck-frame" title="Slide viewport" src=""></iframe>
+      </div>
+    </main>
+
+    <div class="notes-panel" id="notesPanel" aria-live="polite">
+      <div class="notes-panel__hd">
+        <span>Speaker Notes</span>
+        <span style="color:#A1A1A6; font-weight:500;">按 N 关闭</span>
+      </div>
+      <div id="notesBody"></div>
+    </div>
+
+    <nav class="deck-bar" id="deckBar" aria-label="Slide controls">
+      <button class="deck-btn" id="prevBtn" title="上一页 (←)">←</button>
+      <div class="deck-meta">
+        <span class="deck-section-pill" id="sectionPill">Title</span>
+        <span class="deck-counter" id="slideCounter">01 / 12</span>
+        <span class="deck-title" id="slideTitle">DaDu-Corki</span>
+        <button class="step-pill" id="stepPill" title="触发下一步动画 (↓ / Space)">↓ 1/3</button>
+      </div>
+      <button class="deck-btn" id="nextBtn" title="下一页 (→)">→</button>
+      <button class="deck-btn" id="presenterBtn" title="双屏演讲者模式 (P)">演讲者</button>
+      <button class="deck-btn" id="notesBtn" title="当前窗口讲稿 (N)">讲稿</button>
+      <button class="deck-btn" id="overviewBtn" title="目录总览 (O)">目录</button>
+      <button class="deck-btn" id="fullscreenBtn" title="全屏演示 (F)">全屏</button>
+    </nav>
+
+    <aside class="deck-overview" id="overviewDrawer" aria-label="Slide overview">
+      <div class="deck-overview__head">
+        <h2>Slide Outline · DaDu-Corki (ISCA '25)</h2>
+        <span class="deck-overview__hint">↓ / ↑ / Space 步进动画并翻页 · ← / → 切页 · P 演讲者模式 · N 讲稿 · O 目录 · F 全屏</span>
+      </div>
+      <div class="deck-overview__grid" id="overviewGrid"></div>
+    </aside>
+  </div>
+
+  <script src="slides/manifest.js?v=20261216a"></script>
+  <script>
+    (function () {
+      var VER = "20261216a";
+      var SYNC_KEY = "corki-deck-sync";
+      var slides = window.DECK_MANIFEST.slides;
+      var current = 0;
+      var currentStep = 0;
+      var currentTotalSteps = 1;
+      var senderId = "aud-" + Math.random().toString(36).slice(2);
+      var presenterWin = null;
+      var channel = ("BroadcastChannel" in window) ? new BroadcastChannel(SYNC_KEY) : null;
+
+      var frame = document.getElementById("slideFrame");
+      var deckBar = document.getElementById("deckBar");
+      var progressBar = document.getElementById("progressBar");
+      var sectionPill = document.getElementById("sectionPill");
+      var slideCounter = document.getElementById("slideCounter");
+      var slideTitle = document.getElementById("slideTitle");
+      var stepPill = document.getElementById("stepPill");
+      var prevBtn = document.getElementById("prevBtn");
+      var nextBtn = document.getElementById("nextBtn");
+      var presenterBtn = document.getElementById("presenterBtn");
+      var notesBtn = document.getElementById("notesBtn");
+      var notesPanel = document.getElementById("notesPanel");
+      var notesBody = document.getElementById("notesBody");
+      var overviewBtn = document.getElementById("overviewBtn");
+      var fullscreenBtn = document.getElementById("fullscreenBtn");
+      var overviewDrawer = document.getElementById("overviewDrawer");
+      var overviewGrid = document.getElementById("overviewGrid");
+
+      function pad(n) { return n < 10 ? "0" + n : String(n); }
+
+      var hoveringBar = false;
+      var hoveringBottom = false;
+      var hideTimer = null;
+
+      function updateBarVisibility() {
+        var keepOpen = hoveringBar || hoveringBottom ||
+          overviewDrawer.classList.contains("is-open") ||
+          notesPanel.classList.contains("is-open");
+        if (keepOpen) {
+          clearTimeout(hideTimer);
+          deckBar.classList.add("is-visible");
+        } else {
+          clearTimeout(hideTimer);
+          hideTimer = setTimeout(function () {
+            if (!hoveringBar && !hoveringBottom &&
+                !overviewDrawer.classList.contains("is-open") &&
+                !notesPanel.classList.contains("is-open")) {
+              deckBar.classList.remove("is-visible");
+            }
+          }, 420);
+        }
+      }
+
+      deckBar.classList.add("is-visible");
+      hideTimer = setTimeout(function () {
+        if (!hoveringBar && !hoveringBottom) deckBar.classList.remove("is-visible");
+      }, 1800);
+
+      deckBar.addEventListener("mouseenter", function () { hoveringBar = true; updateBarVisibility(); });
+      deckBar.addEventListener("mouseleave", function () { hoveringBar = false; updateBarVisibility(); });
+
+      window.addEventListener("mousemove", function (e) {
+        var near = (window.innerHeight - e.clientY) <= 84;
+        if (near !== hoveringBottom) {
+          hoveringBottom = near;
+          updateBarVisibility();
+        }
+      });
+      document.addEventListener("mouseleave", function () {
+        hoveringBottom = false;
+        hoveringBar = false;
+        updateBarVisibility();
+      });
+
+      function broadcastState() {
+        var payload = {
+          type: "sync-state",
+          sender: senderId,
+          slide: current,
+          step: currentStep,
+          totalSteps: currentTotalSteps
+        };
+        if (channel) {
+          try { channel.postMessage(payload); } catch (e) {}
+        }
+        if (presenterWin && !presenterWin.closed) {
+          try { presenterWin.postMessage(payload, "*"); } catch (e) {}
+        }
+        try {
+          localStorage.setItem(SYNC_KEY, JSON.stringify(payload));
+        } catch (e) {}
+      }
+
+      function applyRemoteState(msg) {
+        if (!msg || msg.sender === senderId) return;
+        if (msg.type === "sync-hello") {
+          broadcastState();
+          return;
+        }
+        if (msg.type !== "sync-state") return;
+        if (msg.slide !== current) {
+          goTo(msg.slide, true, msg.step, false);
+        } else if (typeof msg.step === "number" && msg.step !== currentStep) {
+          currentStep = msg.step;
+          if (frame.contentWindow) {
+            frame.contentWindow.postMessage({ type: "deck-set-step", step: msg.step }, "*");
+          }
+          updateStepPill();
+        }
+      }
+
+      if (channel) {
+        channel.onmessage = function (e) { applyRemoteState(e.data); };
+      }
+      window.addEventListener("storage", function (e) {
+        if (e.key === SYNC_KEY && e.newValue) {
+          try { applyRemoteState(JSON.parse(e.newValue)); } catch (err) {}
+        }
+      });
+
+      function openPresenter() {
+        var url = "presenter.html?v=" + VER + "#" + (current + 1);
+        presenterWin = window.open(url, "corki-deck-presenter", "width=1240,height=780");
+        if (presenterWin) {
+          presenterWin.focus();
+          setTimeout(broadcastState, 400);
+        }
+      }
+
+      function updateStepPill() {
+        if (currentTotalSteps > 1) {
+          stepPill.textContent = "↓ " + (currentStep + 1) + "/" + currentTotalSteps;
+          stepPill.classList.add("is-visible");
+        } else {
+          stepPill.classList.remove("is-visible");
+        }
+      }
+
+      function renderOverview() {
+        overviewGrid.innerHTML = "";
+        slides.forEach(function (s, idx) {
+          var card = document.createElement("button");
+          card.className = "overview-card" + (idx === current ? " is-current" : "");
+          card.innerHTML =
+            '<div class="overview-card__top">' +
+              '<span class="overview-card__num">' + pad(idx + 1) + '</span>' +
+              '<span class="overview-card__tag">' + s.section + '</span>' +
+            '</div>' +
+            '<div class="overview-card__title">' + s.title + '</div>' +
+            '<div class="overview-card__claim">' + s.claim + '</div>';
+          card.addEventListener("click", function () {
+            goTo(idx, true, 0, true);
+            toggleOverview(false);
+          });
+          overviewGrid.appendChild(card);
+        });
+      }
+
+      function toggleOverview(force) {
+        var open = typeof force === "boolean" ? force : !overviewDrawer.classList.contains("is-open");
+        overviewDrawer.classList.toggle("is-open", open);
+        overviewBtn.classList.toggle("deck-btn--active", open);
+        if (open) renderOverview();
+        updateBarVisibility();
+      }
+
+      function toggleNotes(force) {
+        var open = typeof force === "boolean" ? force : !notesPanel.classList.contains("is-open");
+        notesPanel.classList.toggle("is-open", open);
+        notesBtn.classList.toggle("deck-btn--active", open);
+        updateBarVisibility();
+      }
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+        } else {
+          document.exitFullscreen && document.exitFullscreen();
+        }
+      }
+
+      function sendStep(dir) {
+        if (frame.contentWindow) {
+          frame.contentWindow.postMessage({ type: "deck-step", dir: dir }, "*");
+        }
+      }
+
+      function goTo(index, updateHash, targetStep, shouldBroadcast) {
+        if (index < 0) index = 0;
+        if (index >= slides.length) index = slides.length - 1;
+        current = index;
+        currentStep = (targetStep === "end") ? 0 : (typeof targetStep === "number" ? targetStep : 0);
+        currentTotalSteps = 1;
+        var s = slides[current];
+        stepPill.classList.remove("is-visible");
+        var q = "?v=" + VER;
+        if (targetStep === "end") q += "&step=end";
+        else if (typeof targetStep === "number" && targetStep > 0) q += "&step=" + targetStep;
+        frame.src = s.file + q;
+        sectionPill.textContent = s.section;
+        slideCounter.textContent = pad(current + 1) + " / " + pad(slides.length);
+        slideTitle.textContent = s.title;
+        notesBody.textContent = s.notes || "";
+        progressBar.style.width = (((current + 1) / slides.length) * 100) + "%";
+        prevBtn.disabled = current === 0;
+        nextBtn.disabled = current === slides.length - 1;
+        document.title = pad(current + 1) + " · " + s.title + " | DaDu-Corki";
+        if (updateHash !== false) {
+          history.replaceState(null, "", "#" + (current + 1));
+        }
+        if (shouldBroadcast !== false) broadcastState();
+      }
+
+      function parseHash() {
+        var raw = (location.hash || "").replace(/^#/, "");
+        if (!raw) return 0;
+        var num = parseInt(raw, 10);
+        if (!isNaN(num) && num >= 1 && num <= slides.length) return num - 1;
+        var byId = slides.findIndex(function (s) { return s.id === raw; });
+        return byId >= 0 ? byId : 0;
+      }
+
+      function handleKey(key) {
+        if (key === "Escape") { toggleOverview(false); toggleNotes(false); return; }
+        if (key === "o" || key === "O") { toggleOverview(); return; }
+        if (key === "n" || key === "N") { toggleNotes(); return; }
+        if (key === "p" || key === "P") { openPresenter(); return; }
+        if (key === "f" || key === "F") { toggleFullscreen(); return; }
+        if (overviewDrawer.classList.contains("is-open")) return;
+
+        if (key === "ArrowDown" || key === "PageDown" || key === " ") {
+          sendStep(1);
+        } else if (key === "ArrowUp" || key === "PageUp") {
+          sendStep(-1);
+        } else if (key === "ArrowRight") {
+          goTo(current + 1, true, 0, true);
+        } else if (key === "ArrowLeft") {
+          goTo(current - 1, true, 0, true);
+        } else if (key === "Home") {
+          goTo(0, true, 0, true);
+        } else if (key === "End") {
+          goTo(slides.length - 1, true, 0, true);
+        }
+      }
+
+      prevBtn.addEventListener("click", function () { goTo(current - 1, true, 0, true); });
+      nextBtn.addEventListener("click", function () { goTo(current + 1, true, 0, true); });
+      stepPill.addEventListener("click", function () { sendStep(1); });
+      presenterBtn.addEventListener("click", openPresenter);
+      notesBtn.addEventListener("click", function () { toggleNotes(); });
+      overviewBtn.addEventListener("click", function () { toggleOverview(); });
+      fullscreenBtn.addEventListener("click", toggleFullscreen);
+
+      window.addEventListener("keydown", function (e) {
+        if (["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "].indexOf(e.key) !== -1) {
+          e.preventDefault();
+        }
+        handleKey(e.key);
+      });
+
+      window.addEventListener("message", function (e) {
+        if (!e.data) return;
+        if (e.data.type === "sync-state" || e.data.type === "sync-hello") {
+          applyRemoteState(e.data);
+        } else if (e.data.type === "deck-hover-bottom") {
+          hoveringBottom = !!e.data.active;
+          updateBarVisibility();
+        } else if (e.data.type === "deck-key") {
+          handleKey(e.data.key);
+        } else if (e.data.type === "deck-nav") {
+          if (e.data.dir > 0 && current < slides.length - 1) {
+            goTo(current + 1, true, 0, true);
+          } else if (e.data.dir < 0 && current > 0) {
+            goTo(current - 1, true, e.data.fromStep ? "end" : 0, true);
+          }
+        } else if (e.data.type === "slide-steps") {
+          currentStep = e.data.step;
+          currentTotalSteps = e.data.total;
+          updateStepPill();
+          if (!e.data.silent) broadcastState();
+        }
+      });
+
+      window.addEventListener("hashchange", function () { goTo(parseHash(), false, 0, true); });
+      goTo(parseHash(), false, 0, false);
+    })();
+  </script>
+</body>
+</html>

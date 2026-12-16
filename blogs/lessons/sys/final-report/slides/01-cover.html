@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>01 · DaDu-Corki</title>
+  <link rel="stylesheet" href="../assets/slide.css?v=20261216a" />
+  <style>
+    .cover {
+      justify-content: space-between;
+      padding-top: 48px;
+      padding-bottom: 42px;
+    }
+    .venue {
+      font-size: 13.5px;
+      font-weight: 650;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+    .cover-title {
+      font-size: 38px;
+      font-weight: 750;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: var(--ink);
+      max-width: 1100px;
+    }
+    .cover-authors {
+      margin-top: 13px;
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .cover-authors strong {
+      color: var(--ink-2);
+      font-weight: 600;
+    }
+    .cover-affil {
+      font-size: 13.5px;
+      color: var(--subtle);
+      margin-top: 3px;
+    }
+    .teaser-grid {
+      flex: 1;
+      min-height: 0;
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: 1fr 34px 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+    .teaser-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 0;
+      height: 100%;
+      justify-content: center;
+    }
+    .teaser-box img {
+      max-width: 100%;
+      max-height: 318px;
+      object-fit: contain;
+      display: block;
+    }
+    .teaser-label {
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .teaser-label--accent {
+      color: var(--accent);
+    }
+    .teaser-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      font-size: 24px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="slide-viewport">
+    <section class="slide cover">
+      <div>
+        <div class="venue">ISCA '25 · 52ND INTERNATIONAL SYMPOSIUM ON COMPUTER ARCHITECTURE</div>
+        <h1 class="cover-title">DaDu-Corki: Algorithm-Architecture Co-Design for Embodied AI-powered Robotic Manipulation</h1>
+        <p class="cover-authors">
+          <strong>Yiyang Huang*</strong>, <strong>Yuhui Hao*</strong>, Bo Yu, Feng Yan, Yuxin Yang, Feng Min, Yinhe Han, <strong>Lin Ma†</strong>, <strong>Shaoshan Liu†</strong>, Qiang Liu, <strong>Yiming Gan†</strong>
+        </p>
+        <p class="cover-affil">ICT-CAS / UCAS · AIRS Shenzhen · Meituan · Tianjin University · arXiv:2407.04292 · DOI: 10.1145/3695053.3731099</p>
+      </div>
+
+      <div class="teaser-grid">
+        <div class="teaser-box">
+          <img src="../media/old_baseline_v2.png" alt="Existing discrete frame-by-frame pipeline" />
+          <div class="teaser-label">Fig. 1(a) 传统逐帧串行执行流水线（单步离散动作）</div>
+        </div>
+        <div class="teaser-arrow">→</div>
+        <div class="teaser-box">
+          <img src="../media/newpipe_v2.png" alt="DaDu-Corki continuous pipelined architecture" />
+          <div class="teaser-label teaser-label--accent">Fig. 1(b) DaDu-Corki 连续轨迹预测与并行流水线</div>
+        </div>
+      </div>
+
+      <span class="pg">01 / 12</span>
+    </section>
+  </div>
+  <script src="../assets/slide-runtime.js?v=20261216a"></script>
+</body>
+</html>

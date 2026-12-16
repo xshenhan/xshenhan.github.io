@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>12 · Conclusion & Takeaways</title>
+  <link rel="stylesheet" href="../assets/slide.css?v=20261216a" />
+  <style>
+    .sum-grid {
+      display: grid;
+      grid-template-columns: 1.04fr 1.08fr;
+      gap: 48px;
+      flex: 1;
+      min-height: 0;
+      align-items: center;
+    }
+    .hero-list {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .hero-row {
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .hero-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .hero-row__num {
+      font-family: var(--font-mono);
+      font-size: 32px;
+      font-weight: 750;
+      letter-spacing: -0.03em;
+      color: var(--accent);
+      line-height: 1.12;
+      white-space: nowrap;
+    }
+    .hero-row__txt {
+      font-size: 14.5px;
+      color: var(--ink-2);
+      margin-top: 5px;
+      line-height: 1.48;
+    }
+    .take-box {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+  </style>
+</head>
+<body>
+  <div class="slide-viewport">
+    <section class="slide">
+      <header class="hd" style="margin-bottom:24px;">
+        <div class="hd__kicker">9. Conclusion &amp; Systems Takeaways</div>
+        <h1 class="hd__title">总结与具身智能系统设计启示</h1>
+      </header>
+
+      <div class="bd">
+        <div class="sum-grid">
+          <div class="hero-list">
+            <div class="hero-row">
+              <div class="hero-row__num">5.1× 降频 · 5.9× 加速</div>
+              <div class="hero-row__txt"><strong>Corki-ADAP</strong> 兼顾效率与泛化；定长 <strong>Corki-9</strong> 最高达 <strong>9.1×</strong> 加速与 <strong>9.2×</strong> 计算节能，跨 H100/Orin/INT8 稳定 5.3×–6.4×。</div>
+            </div>
+
+            <div class="hero-row">
+              <div class="hero-row__num" style="color:var(--ink);">29.0× 控制加速 · 6.6% BRAM</div>
+              <div class="hero-row__txt">TS-CTC 专用 FPGA 加速器结合数据复用（−54.0%）、跨连杆流水（累计 −86.0%）与 ACE 近似（跳过 &gt;51% 矩阵更新），全程零 DRAM 访存。</div>
+            </div>
+
+            <div class="hero-row">
+              <div class="hero-row__num" style="color:var(--good);">+13.9% ~ +17.3% 任务长度</div>
+              <div class="hero-row__txt">CALVIN Unseen 提升 <strong>13.9%</strong>（ADAP 2.827）、Seen 提升 <strong>17.3%</strong>（Corki-5 3.421），平均轨迹 RMSE 降低 <strong>25.0%</strong>。</div>
+            </div>
+          </div>
+
+          <div class="take-box" data-reveal="1">
+            <div class="eyebrow" style="color:var(--accent); margin-bottom:-6px;">面向具身计算系统的三点启示</div>
+
+            <div class="point point--accent">
+              <div class="point__t">1. 以机器人控制栈替代视觉逐帧范式</div>
+              <div class="point__d">用连续时空轨迹作为低频 VLM 规划与高频控制之间的中间表示，才能根本打破模型推理延迟与机械执行频率的强耦合。</div>
+            </div>
+
+            <div class="point point--accent">
+              <div class="point__t">2. 挖掘物理与机构先验做应用定制近似</div>
+              <div class="point__d">关节形态敏感度差异（中段敏感、末端钝感）是具身硬件独有的近似计算机会，远比通用低比特量化更贴合动力学规律。</div>
+            </div>
+
+            <div class="point point--accent">
+              <div class="point__t">3. 下一步重点：消除长尾尖峰与扩展高自由度</div>
+              <div class="point__d">将 LLM 推理与轨迹执行进一步异步重叠以消除尾部尖峰，并把轨迹解耦与控制加速扩展至双臂/人形全身协同控制。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <span class="cite-foot">DaDu-Corki · ISCA '25 (arXiv:2407.04292) · Thanks for listening · Q &amp; A</span>
+      <span class="pg">12 / 12</span>
+    </section>
+  </div>
+  <script src="../assets/slide-runtime.js?v=20261216a"></script>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>10 · Performance, Energy & Generalization</title>
+  <link rel="stylesheet" href="../assets/slide.css?v=20261216a" />
+  <style>
+    .pf-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .pf-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .kpi-box {
+      background: var(--tint);
+      border-radius: 12px;
+      padding: 12px 16px;
+    }
+    .kpi-box__v {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      color: var(--accent);
+    }
+    .kpi-box__k {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .dual-tbl {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 36px;
+      align-items: start;
+    }
+    .tail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+    .tail-card {
+      background: #FFFFFF;
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 12px 14px 10px;
+      text-align: center;
+    }
+    .tail-card img {
+      max-width: 100%;
+      max-height: 282px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+    .pf-note {
+      margin-top: 14px;
+      margin-bottom: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--hairline);
+      font-size: 14.5px;
+      color: var(--ink-2);
+      line-height: 1.5;
+    }
+    .pf-note strong { color: var(--ink); }
+  </style>
+</head>
+<body>
+  <div class="slide-viewport">
+    <section class="slide">
+      <header class="hd" style="margin-bottom:18px;">
+        <div class="hd__kicker">6.3 End-to-End Performance &amp; Energy Analysis</div>
+        <h1 class="hd__title">端到端加速比、能耗收益与跨平台泛化</h1>
+      </header>
+
+      <div class="bd">
+        <div class="pf-head">
+          <div class="seg" id="pfSeg">
+            <button class="is-active" data-k="speed">变体加速与 FPGA 消融 (Fig. 14)</button>
+            <button data-k="gen">跨硬件与精度泛化 (Tab. 3–4)</button>
+            <button data-k="tail">逐帧波动与长尾延迟 (Fig. 15)</button>
+          </div>
+          <span class="mono" style="font-size:12.5px; color:var(--muted);">实测组装：V100 推理 + ZC706 FPGA 控制 + Panda Wi-Fi 通信</span>
+        </div>
+
+        <div class="pf-stage" id="pfStage"></div>
+        <div class="pf-note" id="pfNote"></div>
+      </div>
+
+      <span class="cite-foot">Sec. 6.3 · Fig. 14–15 &amp; Tables 3–4 · 加速来源于三项叠加：推理降频（主力）+ FPGA 控制加速 29.0× + 通信并行隐藏</span>
+      <span class="pg">10 / 12</span>
+    </section>
+  </div>
+  <script src="../assets/slide-runtime.js?v=20261216a"></script>
+  <script>
+    (function () {
+      function buildSpeed() {
+        var bars = [
+          { n: "RoboFlamingo",  s: 1.0,  lbl: "1.0× (基线)",                c: "#86868B" },
+          { n: "Corki-1",       s: 1.2,  lbl: "1.2× (能耗略高，单步频调)",    c: "#94A3B8" },
+          { n: "Corki-SW (T=5)",s: 3.1,  lbl: "18.7 Hz (CPU 控制，延迟 +43.6%)", c: "#B25E09" },
+          { n: "Corki-5",       s: 4.5,  lbl: "26.9 Hz (FPGA 加速控制)",      c: "#0071E3" },
+          { n: "Corki-ADAP",    s: 5.9,  lbl: "5.9× 加速 · 5.1× 降频（均衡）", c: "#16794A" },
+          { n: "Corki-9",       s: 9.1,  lbl: "9.1× 加速 · 8.0× 降频 · 9.2× 节能", c: "#0071E3" }
+        ];
+        var svg = [];
+        bars.forEach(function (d, i) {
+          var y = 12 + i * 36;
+          var w = (d.s / 9.5) * 620;
+          svg.push('<text x="0" y="' + (y + 18) + '" font-size="13.5" font-weight="' + (i >= 3 ? "700" : "500") + '" fill="#1D1D1F">' + d.n + '</text>');
+          svg.push('<rect x="148" y="' + (y + 3) + '" width="' + w.toFixed(1) + '" height="22" rx="5" fill="' + d.c + '"/>');
+          svg.push('<text x="' + (148 + w + 10).toFixed(1) + '" y="' + (y + 18) + '" font-size="13" font-weight="650" fill="' + d.c + '">' + d.lbl + '</text>');
+        });
+        return '<div class="kpi-row">' +
+            '<div class="kpi-box"><div class="kpi-box__v" style="color:var(--good);">5.9×</div><div class="kpi-box__k">Corki-ADAP 端到端加速（5.1× 降频）</div></div>' +
+            '<div class="kpi-box"><div class="kpi-box__v">9.1×</div><div class="kpi-box__k">Corki-9 最高加速（9.2× 节能）</div></div>' +
+            '<div class="kpi-box"><div class="kpi-box__v">29.0×</div><div class="kpi-box__k">FPGA 相对 CPU 的控制加速</div></div>' +
+            '<div class="kpi-box"><div class="kpi-box__v" style="color:var(--warn);">+43.6%</div><div class="kpi-box__k">移除 FPGA（Corki-SW）的延迟代价</div></div>' +
+          '</div>' +
+          '<div style="background:var(--tint); border-radius:14px; padding:14px 20px;">' +
+            '<svg viewBox="0 0 1080 232" style="width:100%; height:220px; display:block;">' + svg.join("") + '</svg>' +
+          '</div>';
+      }
+
+      function buildGen() {
+        return '<div class="dual-tbl">' +
+          '<div>' +
+            '<div class="eyebrow" style="color:var(--accent); margin-bottom:10px;">Table 3 · 不同服务端 / 边缘算力平台（Corki-ADAP）</div>' +
+            '<table class="booktabs"><thead><tr><th>推理硬件平台</th><th class="r">归一化推理延迟</th><th class="r">端到端加速比</th></tr></thead><tbody>' +
+              '<tr><td>NVIDIA V100（默认）</td><td class="r">1.0×</td><td class="r hi">5.9×</td></tr>' +
+              '<tr class="is-ours"><td>NVIDIA H100</td><td class="r">0.4×</td><td class="r hi">6.4×</td></tr>' +
+              '<tr><td>Jetson Orin 32GB（&gt;0.9 s/帧）</td><td class="r">10.0×</td><td class="r hi">5.3×</td></tr>' +
+              '<tr><td>Intel Xeon 8260 CPU</td><td class="r">8.9×</td><td class="r hi">5.4×</td></tr>' +
+            '</tbody></table>' +
+          '</div>' +
+          '<div>' +
+            '<div class="eyebrow" style="color:var(--accent); margin-bottom:10px;">Table 4 · 不同模型量化精度（Corki-ADAP）</div>' +
+            '<table class="booktabs"><thead><tr><th>数值精度</th><th class="r">归一化推理延迟</th><th class="r">端到端加速比</th></tr></thead><tbody>' +
+              '<tr><td>FP32（默认）</td><td class="r">1.0×</td><td class="r hi">5.9×</td></tr>' +
+              '<tr><td>FP16</td><td class="r">0.8×</td><td class="r hi">6.0×</td></tr>' +
+              '<tr class="is-ours"><td>INT8</td><td class="r">0.4×</td><td class="r hi">6.4×</td></tr>' +
+            '</tbody></table>' +
+            '<div class="soft-note" style="margin-top:18px; font-size:14px;">' +
+              '<strong>为何快 GPU / 量化下加速比反而更高？</strong><br/>推理更快时，未加速的通信与 CPU 控制占比相对上升，Corki 的 FPGA 控制加速与通信隐藏贡献更突出。' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }
+
+      function buildTail() {
+        return '<div class="tail-grid">' +
+          '<div class="tail-card">' +
+            '<img src="../media/lat_perframe.png" alt="Per-frame latency over time steps" />' +
+            '<div style="margin-top:6px; font-size:12.5px; color:var(--muted);">Fig. 15(a) · 逐帧延迟曲线：波峰为触发 LLM 推理，波谷为纯轨迹执行（Corki-5 呈固定周期，ADAP 随路点动态出现）</div>' +
+          '</div>' +
+          '<div class="tail-card">' +
+            '<img src="../media/worst.png" alt="Sorted latency and long-tail analysis" />' +
+            '<div style="margin-top:6px; font-size:12.5px; color:var(--muted);">Fig. 15(c) · 排序延迟分布：80%+ 帧处于极低延迟波谷，但尾部推理帧拉高了相对波动（基线相对波动低 56.0%）</div>' +
+          '</div>' +
+        '</div>';
+      }
+
+      var views = {
+        speed: {
+          html: buildSpeed(),
+          note: "<strong>算法与硬件缺一不可</strong>：仅靠软件轨迹预测（Corki-SW）受限板载 CPU 仅达 <strong>18.7 Hz</strong>；配合 FPGA 控制器后 Corki-5 提至 <strong>26.9 Hz</strong>，Corki-ADAP 达成 <strong>5.9×</strong> 加速。"
+        },
+        gen: {
+          html: buildGen(),
+          note: "<strong>跨平台稳健性</strong>：无论云端 H100、边缘 Jetson Orin（基线单帧 &gt;0.9 s 完全无法实时）还是 INT8 量化部署，Corki-ADAP 均稳定提供 <strong>5.3×–6.4×</strong> 端到端加速。"
+        },
+        tail: {
+          html: buildTail(),
+          note: "<strong>平均延迟下降的代价——长尾抖动</strong>：Corki 显著压低均值延迟，但因推理帧与轨迹执行帧走不同路径，尾部仍出现百毫秒级尖峰，基线相对延迟波动比 Corki 低 <strong>56.0%</strong>。"
+        }
+      };
+
+      var order = ["speed", "gen", "tail"];
+      var btns = document.querySelectorAll("#pfSeg button");
+      var stage = document.getElementById("pfStage");
+      var note = document.getElementById("pfNote");
+      var didInit = false;
+
+      function renderByIdx(idx) {
+        var k = order[idx] || "speed";
+        btns.forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-k") === k); });
+        stage.innerHTML = views[k].html;
+        note.innerHTML = views[k].note;
+        if (didInit) {
+          stage.classList.remove("anim-fade");
+          void stage.offsetWidth;
+          stage.classList.add("anim-fade");
+        }
+        didInit = true;
+      }
+
+      btns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          window.SLIDE_STEPS.set(order.indexOf(b.getAttribute("data-k")));
+        });
+      });
+      window.SLIDE_STEPS.register(order.length, renderByIdx);
+    })();
+  </script>
+</body>
+</html>

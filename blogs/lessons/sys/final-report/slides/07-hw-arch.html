@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>07 · Corki Hardware Accelerator</title>
+  <link rel="stylesheet" href="../assets/slide.css?v=20261216a" />
+  <style>
+    .hw-grid {
+      display: grid;
+      grid-template-columns: 1.18fr 1fr;
+      gap: 38px;
+      flex: 1;
+      min-height: 0;
+      align-items: center;
+    }
+    .hw-fig {
+      background: #FFFFFF;
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 12px 14px 10px;
+      text-align: center;
+    }
+    .hw-fig img {
+      max-width: 100%;
+      max-height: 295px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+    .res-grid {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .res-cell {
+      background: var(--tint);
+      border-radius: 9px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+    .res-cell__v {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 750;
+      color: var(--ink);
+    }
+    .res-cell__k {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .hw-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 14px;
+    }
+    .hw-item {
+      padding: 9px 0 9px 15px;
+      border-left: 3px solid var(--hairline-strong);
+      opacity: 0.42;
+      transition: opacity 220ms ease, border-color 220ms ease;
+      cursor: pointer;
+    }
+    .hw-item.is-hi {
+      opacity: 1;
+      border-left-color: var(--accent);
+    }
+    .hw-item__t {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .hw-item__badge {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .hw-item__d {
+      font-size: 14px;
+      color: var(--ink-2);
+      line-height: 1.48;
+    }
+  </style>
+</head>
+<body>
+  <div class="slide-viewport">
+    <section class="slide">
+      <header class="hd" style="margin-bottom:18px;">
+        <div class="hd__kicker">4.2 &amp; 6.1 Corki Hardware Architecture</div>
+        <h1 class="hd__title">数据流加速器、定制电路与片上缓存架构</h1>
+      </header>
+
+      <div class="bd">
+        <div class="hw-grid">
+          <div>
+            <div class="hw-fig">
+              <img src="../media/hw_arch.png" alt="Corki TS-CTC Hardware Architecture" />
+              <div style="margin-top:6px; font-size:12px; color:var(--muted);">Fig. 8 · 蓝区为连杆数据流加速器，黄区为 M<sub>x</sub>/h<sub>x</sub>/τ 定制电路，齿轮标示 ACE 近似复用单元</div>
+            </div>
+            <div class="res-grid">
+              <div class="res-cell">
+                <div class="res-cell__v" style="color:var(--accent);">6.6%</div>
+                <div class="res-cell__k">BRAM (36 块)</div>
+              </div>
+              <div class="res-cell">
+                <div class="res-cell__v">13.6%</div>
+                <div class="res-cell__k">DSP (122)</div>
+              </div>
+              <div class="res-cell">
+                <div class="res-cell__v">7.8%</div>
+                <div class="res-cell__k">FF (34.3k)</div>
+              </div>
+              <div class="res-cell">
+                <div class="res-cell__v">16.9%</div>
+                <div class="res-cell__k">LUT (36.9k)</div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="seg" id="hwSeg">
+              <button class="is-active" data-k="reuse">1. 数据复用</button>
+              <button data-k="pipe">2. 跨连杆流水</button>
+              <button data-k="mem">3. 片上缓存</button>
+            </div>
+
+            <div class="hw-list">
+              <div class="hw-item is-hi" data-k="reuse">
+                <div class="hw-item__t">
+                  <span>集中共享计算 + J<sup>T</sup> 独立副本</span>
+                  <span class="hw-item__badge">延迟 −54.0%</span>
+                </div>
+                <div class="hw-item__d">Pose/Velocity/Accel/Force 仅算一次供下游共享；由于 6×7 雅可比在单周期多次被读，为 J<sup>T</sup> 单独存一份副本以消除不规则访存冲突。</div>
+              </div>
+
+              <div class="hw-item" data-k="pipe">
+                <div class="hw-item__t">
+                  <span>跨连杆深度数据流流水线</span>
+                  <span class="hw-item__badge">累计 −86.0%</span>
+                </div>
+                <div class="hw-item__d">物理求导依赖仅限于同一连杆内部；硬件在计算连杆 1 受力时并行计算连杆 2 加速度与连杆 3 速度，在复用基础上再降延迟 <strong>69.6%</strong>。</div>
+              </div>
+
+              <div class="hw-item" data-k="mem">
+                <div class="hw-item__t">
+                  <span>FIFO + Line Buffer 零 DRAM 访存</span>
+                  <span class="hw-item__badge">29.0× vs CPU</span>
+                </div>
+                <div class="hw-item__d">前四级生产/消费速率一致，用 3 个 FIFO 直连；Force 与 Torque 间速率失配用 Line Buffer 吸收，其余驻留小 Scratchpad，控制全程无片外 DRAM 通信。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <span class="cite-foot">Sec. 4.2 &amp; 6.1 · Fig. 8 · 实测平台：Xilinx Zynq-7000 SoC ZC706 FPGA（微控制器统一调度数据流与定制电路时序）</span>
+      <span class="pg">07 / 12</span>
+    </section>
+  </div>
+  <script src="../assets/slide-runtime.js?v=20261216a"></script>
+  <script>
+    (function () {
+      var order = ["reuse", "pipe", "mem"];
+      var btns = document.querySelectorAll("#hwSeg button");
+      var items = document.querySelectorAll(".hw-item");
+
+      function renderByIdx(idx) {
+        var k = order[idx] || "reuse";
+        btns.forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-k") === k); });
+        items.forEach(function (it) { it.classList.toggle("is-hi", it.getAttribute("data-k") === k); });
+      }
+
+      btns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          window.SLIDE_STEPS.set(order.indexOf(b.getAttribute("data-k")));
+        });
+      });
+      items.forEach(function (it) {
+        it.addEventListener("click", function () {
+          window.SLIDE_STEPS.set(order.indexOf(it.getAttribute("data-k")));
+        });
+      });
+      window.SLIDE_STEPS.register(order.length, renderByIdx);
+    })();
+  </script>
+</body>
+</html>

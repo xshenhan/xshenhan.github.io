@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>06 · TS-CTC Control Kernel & Reuse</title>
+  <link rel="stylesheet" href="../assets/slide.css?v=20261216a" />
+  <style>
+    .ts-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 40px;
+      flex: 1;
+      min-height: 0;
+      align-items: center;
+    }
+    .fig-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .fig-panel {
+      background: #FFFFFF;
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 12px 14px 10px;
+      text-align: center;
+    }
+    .fig-panel img {
+      max-width: 100%;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+    .fig-panel__cap {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .op-chips {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .op-chip {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 650;
+      padding: 4px 10px;
+      border-radius: 7px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .op-arr { color: var(--subtle); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="slide-viewport">
+    <section class="slide">
+      <header class="hd" style="margin-bottom:20px;">
+        <div class="hd__kicker">4.1 Task Space Computed Torque Control</div>
+        <h1 class="hd__title">任务空间计算力矩控制（TS-CTC）与算子复用依赖</h1>
+      </header>
+
+      <div class="bd">
+        <div class="ts-grid">
+          <div class="fig-stack">
+            <div class="fig-panel">
+              <img src="../media/tsctc.png" style="max-height: 215px;" alt="TS-CTC control loop" />
+              <div class="fig-panel__cap">Fig. 6 · TS-CTC 控制闭环（红色为 5 个主要计算耗时块，平滑操控需 ≥100 Hz）</div>
+            </div>
+            <div class="fig-panel" data-reveal="1">
+              <img src="../media/dependence.png" style="max-height: 112px;" alt="Intermediate data reuse dependency" />
+              <div class="fig-panel__cap">Fig. 7 · 跨模块中间结果依赖：J 复用 FK，M<sub>x</sub> 与 h<sub>x</sub> 复用 J 与 J<sup>T</sup></div>
+            </div>
+          </div>
+
+          <div class="stack" style="gap:20px;">
+            <div class="eq-line" style="font-size:13.8px;">
+              τ = J<sup>T</sup>(θ) [ M<sub>x</sub>(θ)(ẍ<sub>d</sub> + K<sub>p</sub>e + K<sub>v</sub>ė) + h<sub>x</sub>(θ, θ̇) ]<br/>
+              <span style="color:var(--muted); font-size:12.5px;">e = x<sub>d</sub> − x , &nbsp;ė = ẋ<sub>d</sub> − ẋ &nbsp;（输入：参考轨迹及导数 + 关节 θ, θ̇）</span>
+            </div>
+
+            <div class="point point--accent" data-reveal="1">
+              <div class="point__t">特征 1：跨模块中间结果高度冗余</div>
+              <div class="point__d">传统软件库将 <strong>FK(θ)、J(θ)、J<sup>T</sup>(θ)、M<sub>x</sub>(θ)、h<sub>x</sub>(θ, θ̇)</strong> 封装为独立函数依次调用，导致各连杆位姿、雅可比等中间量被反复重算，白白消耗板载 CPU 周期。</div>
+            </div>
+
+            <div class="point point--accent" data-reveal="2">
+              <div class="point__t">特征 2：底层共享四类固定依赖的连杆算子</div>
+              <div class="point__d">所有核心块均由每条连杆的 4 类基础物理运算组成，相邻算子以 6 维向量顺序衔接，但<strong>不同连杆之间可并行流水</strong>：
+                <div class="op-chips">
+                  <span class="op-chip">Pose T<sub>i</sub></span><span class="op-arr">→</span>
+                  <span class="op-chip">Velocity V<sub>i</sub></span><span class="op-arr">→</span>
+                  <span class="op-chip">Accel A<sub>i</sub></span><span class="op-arr">→</span>
+                  <span class="op-chip">Force F<sub>i</sub></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <span class="cite-foot">Sec. 4.1–4.2 · Eq. (5) &amp; Fig. 6–7 · 打破软件模块封装边界是设计专用硬件控制加速器的直接依据</span>
+      <span class="pg">06 / 12</span>
+    </section>
+  </div>
+  <script src="../assets/slide-runtime.js?v=20261216a"></script>
+</body>
+</html>

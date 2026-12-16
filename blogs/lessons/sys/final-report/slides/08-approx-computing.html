@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>08 · Application-Specific Approximate Computing</title>
+  <link rel="stylesheet" href="../assets/slide.css?v=20261216a" />
+  <style>
+    .ap-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 1fr;
+      gap: 38px;
+      flex: 1;
+      min-height: 0;
+      align-items: center;
+    }
+    .ap-figs {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .ap-fig-card {
+      background: #FFFFFF;
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 10px 12px 8px;
+      text-align: center;
+    }
+    .ap-fig-card img {
+      max-width: 100%;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+    .ap-fig-row {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+    .ap-panel {
+      background: var(--tint);
+      border-radius: 14px;
+      padding: 16px 20px 14px;
+      margin-top: 14px;
+    }
+    .ap-note {
+      margin-top: 12px;
+      font-size: 14px;
+      color: var(--ink-2);
+      line-height: 1.5;
+      padding-top: 10px;
+      border-top: 1px solid var(--hairline);
+    }
+    .ap-note strong { color: var(--ink); }
+    .ap-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .ap-kpi {
+      background: #FFFFFF;
+      border: 1px solid var(--hairline);
+      border-radius: 9px;
+      padding: 8px 10px;
+    }
+    .ap-kpi__v {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 750;
+      color: var(--accent);
+    }
+    .ap-kpi__k {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="slide-viewport">
+    <section class="slide">
+      <header class="hd" style="margin-bottom:18px;">
+        <div class="hd__kicker">4.3 &amp; 6.4 Application-Specific Approximate Computing</div>
+        <h1 class="hd__title">基于关节形态敏感度的自适应近似计算</h1>
+      </header>
+
+      <div class="bd">
+        <div class="ap-grid">
+          <div class="ap-figs">
+            <div class="ap-fig-card">
+              <img src="../media/radius.png" style="max-height: 205px;" alt="Mass matrix variation by joint angle" />
+              <div style="margin-top:5px; font-size:12px; color:var(--muted);">Fig. 9 · 各关节转动 6°/17°/29° 引起的质量矩阵最大变化：J2–J4 剧烈（J2 达 45.2%），J1/J5–J7 近乎不变</div>
+            </div>
+            <div class="ap-fig-row">
+              <div class="ap-fig-card" style="display:flex; flex-direction:column; justify-content:center; text-align:left; padding:12px 14px;">
+                <div class="eyebrow" style="color:var(--accent);">ACE 硬件判定逻辑</div>
+                <div style="font-size:13.5px; color:var(--ink-2); line-height:1.5;">
+                  为中段高敏感关节赋高影响因子、末端关节赋低因子，以 <strong>&lt;100 FLOPs</strong> 计算矩阵更新概率；低于阈值时直接复用上一周期缓存的 <strong>J</strong> 与 <strong>M<sub>x</sub></strong>。
+                </div>
+              </div>
+              <div class="ap-fig-card">
+                <img src="../media/panda.png" style="max-height: 152px;" alt="Franka Panda morphology across joint rotations" />
+                <div style="margin-top:4px; font-size:11.5px; color:var(--muted);">Fig. 10 · J2 显著改变构型，J1/J5 影响极微</div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="seg" id="apSeg">
+              <button class="is-active" data-t="0">0% (精确)</button>
+              <button data-t="20">20%</button>
+              <button data-t="40">40% (推荐*)</button>
+              <button data-t="60">60%</button>
+              <button data-t="80">80% (激进)</button>
+            </div>
+
+            <div class="ap-panel">
+              <svg id="apSvg" viewBox="0 0 510 218" style="width:100%; height:210px; display:block;"></svg>
+              <div class="ap-kpis">
+                <div class="ap-kpi">
+                  <div class="ap-kpi__v" id="kSpeed">1.00×</div>
+                  <div class="ap-kpi__k">归一化控制加速</div>
+                </div>
+                <div class="ap-kpi">
+                  <div class="ap-kpi__v" id="kErr" style="color:var(--good);">0.53 cm</div>
+                  <div class="ap-kpi__k">轨迹跟踪误差</div>
+                </div>
+                <div class="ap-kpi">
+                  <div class="ap-kpi__v" id="kSkip" style="color:var(--ink);">0%</div>
+                  <div class="ap-kpi__k">跳过矩阵更新比例</div>
+                </div>
+              </div>
+              <div class="ap-note" id="apNote"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <span class="cite-foot">Sec. 4.3 &amp; 6.4 · Fig. 9, 10 &amp; 16 · 高频控制下关节单步位移极小，按 40% 阈值可跳过 &gt;51% 矩阵更新且不增轨迹误差</span>
+      <span class="pg">08 / 12</span>
+    </section>
+  </div>
+  <script src="../assets/slide-runtime.js?v=20261216a"></script>
+  <script>
+    (function () {
+      var data = [
+        { t: "0",  speed: 1.00, err: 0.53, skip: "0%",    note: "<strong>0%（完全精确）</strong>：每个控制周期重算全部雅可比与质量矩阵，无近似复用，作为归一化加速基线（1.00×）。" },
+        { t: "20", speed: 1.05, err: 0.53, skip: "~22%",  note: "<strong>20%（保守近似）</strong>：仅在末端关节极微扰动时复用缓存矩阵，轨迹误差保持 0.53 cm，加速约 1.05×。" },
+        { t: "40", speed: 1.17, err: 0.53, skip: ">51%",  note: "<strong>40%（论文默认设计点）</strong>：跳过超过 <strong>51%</strong> 的矩阵更新，额外获得约 <strong>1.17×</strong> 控制加速，轨迹误差仍维持 <strong>0.53 cm</strong> 无退化。" },
+        { t: "60", speed: 1.23, err: 0.54, skip: "~68%",  note: "<strong>60%（中高近似）</strong>：加速升至约 1.23×，误差微增 0.01 cm（0.54 cm）；高频闭环控制一定程度吸收了近似偏差。" },
+        { t: "80", speed: 1.32, err: 0.54, skip: "~82%",  note: "<strong>80%（激进近似）</strong>：加速达约 1.32×，但在中段大角度变化工况下存在陈旧矩阵风险，论文稳妥选取 40%。" }
+      ];
+      var btns = document.querySelectorAll("#apSeg button");
+      var svg = document.getElementById("apSvg");
+
+      function renderByIdx(idx) {
+        var cur = data[idx] || data[0];
+        btns.forEach(function (b, i) { b.classList.toggle("is-active", i === idx); });
+
+        var out = [];
+        // Left sub-chart: Normalized Speedup (1.0 - 1.4), Right sub-chart: Trajectory Error (0.50 - 0.60 cm)
+        out.push('<text x="122" y="16" text-anchor="middle" font-size="13" font-weight="700" fill="#1D1D1F">归一化控制加速比 (↑)</text>');
+        out.push('<text x="386" y="16" text-anchor="middle" font-size="13" font-weight="700" fill="#1D1D1F">轨迹误差 cm (↓)</text>');
+
+        // Axes & guides left
+        [1.0, 1.2, 1.4].forEach(function (v) {
+          var y = 180 - ((v - 1.0) / 0.4) * 140;
+          out.push('<line x1="36" y1="' + y + '" x2="228" y2="' + y + '" stroke="#E5E5EA" stroke-dasharray="3 3"/>');
+          out.push('<text x="30" y="' + (y + 4) + '" text-anchor="end" font-size="11" fill="#86868B">' + v.toFixed(1) + '×</text>');
+        });
+        // Axes & guides right
+        [0.50, 0.54, 0.58].forEach(function (v) {
+          var y = 180 - ((v - 0.50) / 0.10) * 140;
+          out.push('<line x1="296" y1="' + y + '" x2="492" y2="' + y + '" stroke="#E5E5EA" stroke-dasharray="3 3"/>');
+          out.push('<text x="290" y="' + (y + 4) + '" text-anchor="end" font-size="11" fill="#86868B">' + v.toFixed(2) + '</text>');
+        });
+
+        data.forEach(function (d, i) {
+          var isCur = (i === idx);
+          var isDef = (d.t === "40");
+          // Left bar
+          var lx = 46 + i * 36;
+          var lh = Math.max(4, ((d.speed - 1.0) / 0.4) * 140);
+          var ly = 180 - lh;
+          var fillL = isCur ? "#0071E3" : (isDef ? "#93C5FD" : "#C7C7CC");
+          out.push('<rect x="' + lx + '" y="' + ly + '" width="24" height="' + lh + '" rx="4" fill="' + fillL + '"/>');
+          if (isCur) {
+            out.push('<text x="' + (lx + 12) + '" y="' + (ly - 6) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0071E3">' + d.speed.toFixed(2) + '×</text>');
+          }
+          out.push('<text x="' + (lx + 12) + '" y="198" text-anchor="middle" font-size="11" font-weight="' + (isCur ? "700" : "500") + '" fill="' + (isCur ? "#0071E3" : "#6E6E73") + '">' + d.t + '%</text>');
+
+          // Right bar
+          var rx = 306 + i * 36;
+          var rh = ((d.err - 0.50) / 0.10) * 140;
+          var ry = 180 - rh;
+          var fillR = isCur ? "#16794A" : (isDef ? "#86EFAC" : "#C7C7CC");
+          out.push('<rect x="' + rx + '" y="' + ry + '" width="24" height="' + rh + '" rx="4" fill="' + fillR + '"/>');
+          if (isCur) {
+            out.push('<text x="' + (rx + 12) + '" y="' + (ry - 6) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="#16794A">' + d.err.toFixed(2) + '</text>');
+          }
+          out.push('<text x="' + (rx + 12) + '" y="198" text-anchor="middle" font-size="11" font-weight="' + (isCur ? "700" : "500") + '" fill="' + (isCur ? "#16794A" : "#6E6E73") + '">' + d.t + '%</text>');
+        });
+
+        svg.innerHTML = out.join("");
+        document.getElementById("kSpeed").textContent = cur.speed.toFixed(2) + "×";
+        document.getElementById("kErr").textContent = cur.err.toFixed(2) + " cm";
+        document.getElementById("kSkip").textContent = cur.skip;
+        document.getElementById("apNote").innerHTML = cur.note;
+      }
+
+      btns.forEach(function (b, i) {
+        b.addEventListener("click", function () { window.SLIDE_STEPS.set(i); });
+      });
+      window.SLIDE_STEPS.register(data.length, renderByIdx);
+    })();
+  </script>
+</body>
+</html>

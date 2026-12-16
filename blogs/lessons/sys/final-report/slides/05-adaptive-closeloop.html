@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>05 · Adaptive Trajectory & Closed-Loop Features</title>
+  <link rel="stylesheet" href="../assets/slide.css?v=20261216a" />
+  <style>
+    .ad-grid {
+      display: grid;
+      grid-template-columns: 1.14fr 1fr;
+      gap: 42px;
+      flex: 1;
+      min-height: 0;
+      align-items: center;
+    }
+    .wp-stage {
+      background: var(--tint);
+      border-radius: 14px;
+      padding: 18px 20px 14px;
+      margin-top: 14px;
+    }
+    .ad-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .ad-item {
+      padding: 10px 0 10px 16px;
+      border-left: 3px solid var(--hairline-strong);
+      opacity: 0.42;
+      transition: opacity 220ms ease, border-color 220ms ease;
+      cursor: pointer;
+    }
+    .ad-item.is-hi {
+      opacity: 1;
+      border-left-color: var(--accent);
+    }
+    .ad-item__t {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+    .ad-item__d {
+      font-size: 14.5px;
+      color: var(--ink-2);
+      line-height: 1.5;
+    }
+    .flop-strip {
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background: #FFFFFF;
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+    .flop-strip strong {
+      font-family: var(--font-mono);
+      color: var(--accent);
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="slide-viewport">
+    <section class="slide">
+      <header class="hd" style="margin-bottom:20px;">
+        <div class="hd__kicker">3.3–3.4 Adaptive Trajectory Length &amp; Closed-Loop Feature</div>
+        <h1 class="hd__title">基于路点曲率的自适应截断与闭环视觉特征</h1>
+      </header>
+
+      <div class="bd">
+        <div class="ad-grid">
+          <div>
+            <div class="seg" id="adSeg">
+              <button class="is-active" data-k="curv">1. 几何曲率判据</button>
+              <button data-k="grip">2. 夹爪状态跳变</button>
+              <button data-k="closed">3. 闭环 ViT 特征回传</button>
+            </div>
+
+            <div class="wp-stage">
+              <svg id="wpSvg" viewBox="0 0 580 258" style="width:100%; height:246px; display:block;"></svg>
+              <div class="flop-strip">
+                <span>Algo. 1 路点截断运行时开销（33 ms 步长采样）</span>
+                <strong>&lt; 500 FLOPs</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="ad-list">
+            <div class="ad-item is-hi" data-k="curv">
+              <div class="ad-item__t">1. 曲率高则提前截断重规划</div>
+              <div class="ad-item__d">逐一检查路点 P∈[B, F)：若对任意中间点 p∈(A, P] 存在 <strong>∠pAP 或 ∠pPA &gt; 90°</strong>，或垂距 <strong>D(p, AP) &gt; d</strong>，说明轨迹剧烈转向，立即在 P 点终止并重预测。</div>
+            </div>
+
+            <div class="ad-item" data-k="grip">
+              <div class="ad-item__t">2. 夹爪开合切换强制设为终止路点</div>
+              <div class="ad-item__d">抓取/释放瞬间的误差敏感度远高于自由移动段。若当前路点 P 或下一路点 P<sub>n</sub> 发生夹爪状态变化（G(P) ∨ G(P<sub>n</sub>) = 1），直接截断并刷新视觉观测。</div>
+            </div>
+
+            <div class="ad-item" data-k="closed">
+              <div class="ad-item__t">3. 轻量化 ViT 闭环特征抑制误差累积</div>
+              <div class="ad-item__d">纯开环执行多步轨迹会累积环境偏差。Corki 在轨迹中途随机回传图像，仅经小参数 <strong>ViT 编码</strong>（不走完整 VLM），与 LLM Token 拼接后输入策略头以修正后续步长。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <span class="cite-foot">Sec. 3.3–3.4 · Fig. 5 &amp; Algo. 1 · 以预测长度（如 9 步）为上界，运行时动态决定实际执行步数</span>
+      <span class="pg">05 / 12</span>
+    </section>
+  </div>
+  <script src="../assets/slide-runtime.js?v=20261216a"></script>
+  <script>
+    (function () {
+      var order = ["curv", "grip", "closed"];
+      var btns = document.querySelectorAll("#adSeg button");
+      var items = document.querySelectorAll(".ad-item");
+      var svg = document.getElementById("wpSvg");
+      var didInit = false;
+
+      // Waypoint coordinates along a smooth cubic-like curve A -> B -> C -> D -> E -> F
+      var pts = {
+        A: [64, 186],
+        B: [132, 92],
+        C: [232, 54],
+        D: [342, 96],
+        E: [442, 146],
+        F: [534, 198]
+      };
+
+      function baseCurve(activeEnd) {
+        var out = [];
+        // Full predicted trajectory dashed beyond truncation
+        out.push('<path d="M 64 186 C 110 100, 175 40, 232 54 C 290 68, 375 110, 534 198" fill="none" stroke="#C7C7CC" stroke-width="3" stroke-dasharray="7 5"/>');
+        if (activeEnd === "D") {
+          out.push('<path d="M 64 186 C 110 100, 175 40, 232 54 C 272 64, 308 80, 342 96" fill="none" stroke="#0071E3" stroke-width="4" stroke-linecap="round"/>');
+        } else if (activeEnd === "E") {
+          out.push('<path d="M 64 186 C 110 100, 175 40, 232 54 C 290 68, 368 108, 442 146" fill="none" stroke="#0071E3" stroke-width="4" stroke-linecap="round"/>');
+        } else {
+          out.push('<path d="M 64 186 C 110 100, 175 40, 232 54 C 290 68, 375 110, 534 198" fill="none" stroke="#0071E3" stroke-width="4" stroke-linecap="round"/>');
+        }
+        return out;
+      }
+
+      function drawWaypoints(hiKey, color) {
+        var out = [];
+        ["A", "B", "C", "D", "E", "F"].forEach(function (k) {
+          var p = pts[k];
+          var isHi = (k === hiKey);
+          var r = isHi ? 8 : 6;
+          var fill = isHi ? color : (k === "A" ? "#1D1D1F" : "#424245");
+          out.push('<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + r + '" fill="' + fill + '" stroke="#FFFFFF" stroke-width="2"/>');
+          var dy = (k === "A") ? 24 : -14;
+          out.push('<text x="' + p[0] + '" y="' + (p[1] + dy) + '" text-anchor="middle" font-size="14" font-weight="700" fill="' + (isHi ? color : "#1D1D1F") + '">' + k + '</text>');
+        });
+        return out;
+      }
+
+      function renderByIdx(idx) {
+        var k = order[idx] || "curv";
+        btns.forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-k") === k); });
+        items.forEach(function (it) { it.classList.toggle("is-hi", it.getAttribute("data-k") === k); });
+
+        var out = [];
+        if (k === "curv") {
+          out = out.concat(baseCurve("D"));
+          // Chord AD & perpendicular from B to AD
+          out.push('<line x1="64" y1="186" x2="342" y2="96" stroke="#B25E09" stroke-width="2" stroke-dasharray="5 4"/>');
+          out.push('<line x1="64" y1="186" x2="132" y2="92" stroke="#86868B" stroke-width="1.5" stroke-dasharray="4 4"/>');
+          out.push('<line x1="132" y1="92" x2="342" y2="96" stroke="#86868B" stroke-width="1.5" stroke-dasharray="4 4"/>');
+          // Foot of perpendicular from B(132,92) to AD((64,186)-(342,96))
+          out.push('<line x1="132" y1="92" x2="155" y2="156" stroke="#C92A2A" stroke-width="2.4"/>');
+          out.push('<text x="164" y="133" font-size="13.5" font-weight="700" fill="#C92A2A">d(B, AD) &gt; d</text>');
+          out.push('<text x="108" y="198" font-size="12.5" font-weight="600" fill="#B25E09">∠BAD</text>');
+          out.push('<text x="278" y="128" font-size="12.5" font-weight="600" fill="#B25E09">∠BDA</text>');
+          out = out.concat(drawWaypoints("D", "#C92A2A"));
+          out.push('<rect x="336" y="20" width="218" height="32" rx="8" fill="#FFE8E8" stroke="#C92A2A" stroke-width="1.2"/>');
+          out.push('<text x="445" y="41" text-anchor="middle" font-size="12.5" font-weight="700" fill="#C92A2A">提前终止于 D · 舍弃 E–F 重规划</text>');
+          out.push('<text x="16" y="246" font-size="12.5" fill="#6E6E73">每隔 33 ms 采样路点 B–F，检测最大偏离距离与钝角条件</text>');
+        } else if (k === "grip") {
+          out = out.concat(baseCurve("E"));
+          // Gripper state pills
+          var states = [["A",0],["B",0],["C",0],["D",0],["E",1],["F",0]];
+          states.forEach(function (st) {
+            var p = pts[st[0]];
+            var is1 = st[1] === 1;
+            var yOff = (st[0] === "A") ? 32 : 24;
+            out.push('<rect x="' + (p[0] - 22) + '" y="' + (p[1] + yOff - 12) + '" width="44" height="20" rx="5" fill="' + (is1 ? "#FFE8E8" : "#FFFFFF") + '" stroke="' + (is1 ? "#C92A2A" : "#D2D2D7") + '"/>');
+            out.push('<text x="' + p[0] + '" y="' + (p[1] + yOff + 2) + '" text-anchor="middle" font-size="11.5" font-family="SF Mono, Menlo, monospace" font-weight="700" fill="' + (is1 ? "#C92A2A" : "#6E6E73") + '">g=' + st[1] + '</text>');
+          });
+          out = out.concat(drawWaypoints("E", "#C92A2A"));
+          out.push('<rect x="314" y="20" width="244" height="32" rx="8" fill="#FFE8E8" stroke="#C92A2A" stroke-width="1.2"/>');
+          out.push('<text x="436" y="41" text-anchor="middle" font-size="12.5" font-weight="700" fill="#C92A2A">检测到夹爪闭合 (0→1) · 截断刷新</text>');
+          out.push('<text x="16" y="246" font-size="12.5" fill="#6E6E73">相邻路点夹爪状态跳变时优先触发终止，确保抓取瞬间精度</text>');
+        } else {
+          out = out.concat(baseCurve("F"));
+          out = out.concat(drawWaypoints("C", "#16794A"));
+          // Mid-trajectory camera sendback to lightweight ViT (placed cleanly clear of C and F)
+          out.push('<path d="M 232 62 C 232 136, 248 168, 286 184" fill="none" stroke="#16794A" stroke-width="2.2" stroke-dasharray="5 3"/>');
+          out.push('<rect x="288" y="164" width="214" height="48" rx="9" fill="#E6F4EA" stroke="#16794A" stroke-width="1.5"/>');
+          out.push('<text x="395" y="185" text-anchor="middle" font-size="12.5" font-weight="700" fill="#16794A">轻量 ViT 编码（跳过 VLM）</text>');
+          out.push('<text x="395" y="203" text-anchor="middle" font-size="11.5" fill="#424245">特征与 LLM Token 拼接 → 策略头</text>');
+          out.push('<rect x="280" y="14" width="204" height="28" rx="7" fill="#E6F4EA" stroke="#16794A" stroke-width="1.2"/>');
+          out.push('<text x="382" y="32" text-anchor="middle" font-size="12" font-weight="700" fill="#16794A">执行中途随机抓帧并并发回传</text>');
+          out.push('<text x="16" y="246" font-size="12.5" fill="#6E6E73">在保持低频 LLM 推理的同时引入视觉反馈，修正后续轨迹步长</text>');
+        }
+
+        svg.innerHTML = out.join("");
+        if (didInit) {
+          svg.classList.remove("anim-fade");
+          void svg.offsetWidth;
+          svg.classList.add("anim-fade");
+        }
+        didInit = true;
+      }
+
+      btns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          window.SLIDE_STEPS.set(order.indexOf(b.getAttribute("data-k")));
+        });
+      });
+      items.forEach(function (it) {
+        it.addEventListener("click", function () {
+          window.SLIDE_STEPS.set(order.indexOf(it.getAttribute("data-k")));
+        });
+      });
+      window.SLIDE_STEPS.register(order.length, renderByIdx);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>04 · Trajectory Prediction & Masked Policy Head</title>
+  <link rel="stylesheet" href="../assets/slide.css?v=20261216a" />
+  <style>
+    .algo-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 44px;
+      flex: 1;
+      min-height: 0;
+      align-items: center;
+    }
+    .eq-box {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .fig-card {
+      background: #FFFFFF;
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 16px 18px 12px;
+      text-align: center;
+    }
+    .fig-card img {
+      max-width: 100%;
+      max-height: 215px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+    .fig-card__cap {
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="slide-viewport">
+    <section class="slide">
+      <header class="hd" style="margin-bottom:22px;">
+        <div class="hd__kicker">3.1–3.2 Corki Algorithm Framework</div>
+        <h1 class="hd__title">连续三次轨迹预测与掩码策略头训练</h1>
+      </header>
+
+      <div class="bd">
+        <div class="algo-grid">
+          <div>
+            <div class="eq-box">
+              <div class="eq-line">
+                r<sub>x</sub>(t) = a t³ + b t² + c t + d &nbsp;&nbsp;(6 维位姿各一组系数，夹爪 g 二值)
+              </div>
+              <div class="eq-line" style="border-left-color: var(--ink-2);">
+                ℓ<sub>x</sub> = Σ<sub>j=0..k</sub> MSE( r<sub>x</sub>(j), T<sub>x</sub>(j) ) &nbsp;&nbsp;(直接监督轨迹点而非系数)
+              </div>
+            </div>
+
+            <div class="fig-card">
+              <img src="../media/mask.png" alt="Masked Policy Head" />
+              <div class="fig-card__cap">Fig. 4 · Masked Policy Head：中间跳帧时间步以可学习 Mask Embedding 替代 LLM 输出</div>
+            </div>
+          </div>
+
+          <div class="stack" style="gap:24px;">
+            <div class="point point--accent">
+              <div class="point__t">1. 三次多项式建模连续位姿轨迹</div>
+              <div class="point__d">将基线 LSTM 策略头的单帧增量输出改为未来多步的 6 条三次轨迹函数 r<sub>x..γ</sub>(t)。一阶导（速度）与二阶导（加速度）均连续，贴合机械臂真实运动学并避免高阶过拟合。</div>
+            </div>
+
+            <div class="point point--accent" data-reveal="1">
+              <div class="point__t">2. 对轨迹采样点施加端到端 MSE 监督</div>
+              <div class="point__d">数据集不含多项式系数真值，先拟合再监督会累积误差且系数幅值波动大。Corki 在离散时间步求值后直接与真值轨迹 T<sub>x</sub>(j) 计算 MSE 并反向传播更新系数。</div>
+            </div>
+
+            <div class="point point--accent" data-reveal="2">
+              <div class="point__t">3. 掩码嵌入对齐低频视觉推理</div>
+              <div class="point__d">解耦控制与视觉后，策略头在轨迹执行区间内不会收到新的 LLM 视觉-语言 Token。训练时借鉴 BERT 在 t=2..4 插入可学习 Mask Embedding，消除训练—推理输入分布差异。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <span class="cite-foot">Sec. 3.1–3.2 · Eq. (2)–(4) &amp; Fig. 4 · 基线策略头维护 12 帧历史 Token 队列，采用 MSE (位姿) + λ·BCE (夹爪)</span>
+      <span class="pg">04 / 12</span>
+    </section>
+  </div>
+  <script src="../assets/slide-runtime.js?v=20261216a"></script>
+</body>
+</html>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>03 · Co-Design Overview</title>
+  <link rel="stylesheet" href="../assets/slide.css?v=20261216a" />
+  <style>
+    .ov-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .tl-stage {
+      background: var(--tint);
+      border-radius: 14px;
+      padding: 20px 24px 16px;
+    }
+    .pillars {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--hairline);
+    }
+    .pillar {
+      padding-left: 14px;
+      border-left: 3px solid var(--hairline-strong);
+      transition: border-color 240ms ease, opacity 240ms ease;
+    }
+    .pillar.is-active {
+      border-left-color: var(--accent);
+    }
+    .pillar__k {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .pillar__t {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+    .pillar__d {
+      font-size: 14px;
+      color: var(--ink-2);
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="slide-viewport">
+    <section class="slide">
+      <header class="hd" style="margin-bottom:20px;">
+        <div class="hd__kicker">1 &amp; 4.4 Algorithm–Architecture Co-Design</div>
+        <h1 class="hd__title">算法—硬件—系统三层解耦的执行流水线</h1>
+      </header>
+
+      <div class="bd">
+        <div class="ov-top">
+          <div class="seg" id="ovSeg">
+            <button class="is-active" data-m="base">传统逐帧串行流水线</button>
+            <button data-m="corki">DaDu-Corki 连续轨迹并行流水线</button>
+          </div>
+          <span class="mono" id="ovTag" style="font-size:13.5px; color:var(--danger); font-weight:600;">执行 3 步动作：3 次 LLM + 3 次 CPU 控制 + 3 次串行通信</span>
+        </div>
+
+        <div class="tl-stage">
+          <svg id="tlSvg" viewBox="0 0 1100 205" style="width:100%; height:200px; display:block;"></svg>
+        </div>
+
+        <div class="pillars" id="pillars">
+          <div class="pillar">
+            <div class="pillar__k">Algorithm Layer · Sec. 3</div>
+            <div class="pillar__t">连续三次轨迹预测</div>
+            <div class="pillar__d">单次推理输出未来多步连续轨迹，结合路点曲率自适应截断，将 LLM 调用频次最高降低 <strong>5.1×–8.0×</strong>。</div>
+          </div>
+          <div class="pillar">
+            <div class="pillar__k">Hardware Layer · Sec. 4.1–4.3</div>
+            <div class="pillar__t">TS-CTC 专用控制加速器</div>
+            <div class="pillar__d">数据流流水线 + 跨模块复用 + 关节敏感度近似计算，在 FPGA 上将力矩控制提速 <strong>29.0×</strong>。</div>
+          </div>
+          <div class="pillar">
+            <div class="pillar__k">System Layer · Sec. 4.4</div>
+            <div class="pillar__t">通信与控制并行流水</div>
+            <div class="pillar__d">在机械臂执行轨迹期间并发采集并经 Wi-Fi 回传图像帧，将通信延迟隐藏在运动执行时间之下。</div>
+          </div>
+        </div>
+      </div>
+
+      <span class="cite-foot">Sec. 1 &amp; 4.4 · Fig. 1 · 核心思想：机器人前端低频规划与后端高频控制通过连续轨迹（Trajectory）解耦</span>
+      <span class="pg">03 / 12</span>
+    </section>
+  </div>
+  <script src="../assets/slide-runtime.js?v=20261216a"></script>
+  <script>
+    (function () {
+      var svg = document.getElementById("tlSvg");
+      var tag = document.getElementById("ovTag");
+      var btns = document.querySelectorAll("#ovSeg button");
+      var pillars = document.querySelectorAll("#pillars .pillar");
+      var order = ["base", "corki"];
+      var didInit = false;
+
+      function drawBase() {
+        var out = [];
+        // Track labels
+        out.push('<text x="6" y="54" font-size="13.5" font-weight="700" fill="#424245">云端 LLM</text>');
+        out.push('<text x="6" y="108" font-size="13.5" font-weight="700" fill="#424245">板载控制</text>');
+        out.push('<text x="6" y="162" font-size="13.5" font-weight="700" fill="#424245">Wi-Fi 通信</text>');
+
+        // Track guides
+        [50, 104, 158].forEach(function (y) {
+          out.push('<line x1="92" y1="' + y + '" x2="1085" y2="' + y + '" stroke="#E5E5EA" stroke-width="1"/>');
+        });
+
+        // 3 sequential iterations: LLM(215) + Ctrl(38) + Comm(56) = 309 each
+        var x = 100;
+        for (var i = 1; i <= 3; i++) {
+          out.push('<rect x="' + x + '" y="32" width="210" height="36" rx="7" fill="#FFE8E8" stroke="#C92A2A" stroke-width="1.5"/>');
+          out.push('<text x="' + (x + 105) + '" y="55" text-anchor="middle" font-size="13" font-weight="700" fill="#C92A2A">LLM 推理 ' + i + ' (单步)</text>');
+          x += 214;
+
+          out.push('<rect x="' + x + '" y="86" width="44" height="36" rx="6" fill="#FFF4E5" stroke="#B25E09" stroke-width="1.5"/>');
+          out.push('<text x="' + (x + 22) + '" y="109" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B25E09">CPU' + i + '</text>');
+          x += 48;
+
+          out.push('<rect x="' + x + '" y="140" width="58" height="36" rx="6" fill="#EEF0FF" stroke="#5E5CE6" stroke-width="1.5"/>');
+          out.push('<text x="' + (x + 29) + '" y="163" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5E5CE6">传图' + i + '</text>');
+          x += 64;
+        }
+
+        // End bracket
+        var endX = x - 6;
+        out.push('<line x1="100" y1="14" x2="' + endX + '" y2="14" stroke="#C92A2A" stroke-width="2"/>');
+        out.push('<line x1="100" y1="8" x2="100" y2="20" stroke="#C92A2A" stroke-width="2"/>');
+        out.push('<line x1="' + endX + '" y1="8" x2="' + endX + '" y2="20" stroke="#C92A2A" stroke-width="2"/>');
+        out.push('<text x="' + ((100 + endX) / 2) + '" y="12" text-anchor="middle" font-size="12.5" font-weight="700" fill="#C92A2A" style="paint-order:stroke;stroke:#F7F7F9;stroke-width:6px;">3 步串行总延迟 ≈ 3 × (LLM + CPU 控制 + Wi-Fi 通信)</text>');
+
+        // Time axis
+        out.push('<line x1="92" y1="194" x2="1085" y2="194" stroke="#86868B" stroke-width="1.4"/>');
+        out.push('<text x="1085" y="190" text-anchor="end" font-size="12" fill="#6E6E73">Time →</text>');
+
+        svg.innerHTML = out.join("");
+        tag.textContent = "执行 3 步动作：3 次 LLM + 3 次 CPU 控制 + 3 次串行通信";
+        tag.style.color = "var(--danger)";
+        pillars.forEach(function (p) { p.classList.remove("is-active"); });
+      }
+
+      function drawCorki() {
+        var out = [];
+        out.push('<text x="6" y="54" font-size="13.5" font-weight="700" fill="#424245">云端 LLM</text>');
+        out.push('<text x="6" y="108" font-size="13.5" font-weight="700" fill="#424245">FPGA 控制</text>');
+        out.push('<text x="6" y="162" font-size="13.5" font-weight="700" fill="#424245">Wi-Fi 通信</text>');
+
+        [50, 104, 158].forEach(function (y) {
+          out.push('<line x1="92" y1="' + y + '" x2="1085" y2="' + y + '" stroke="#E5E5EA" stroke-width="1"/>');
+        });
+
+        // 1 LLM trajectory call
+        out.push('<rect x="100" y="32" width="210" height="36" rx="7" fill="#E8F3FF" stroke="#0071E3" stroke-width="1.8"/>');
+        out.push('<text x="205" y="55" text-anchor="middle" font-size="13" font-weight="700" fill="#0071E3">1 次 LLM 预测连续轨迹 r(t)</text>');
+
+        // Fast FPGA control steps (3 continuous steps)
+        var cx = 316;
+        for (var i = 1; i <= 3; i++) {
+          out.push('<rect x="' + cx + '" y="86" width="66" height="36" rx="6" fill="#E6F4EA" stroke="#16794A" stroke-width="1.6"/>');
+          out.push('<text x="' + (cx + 33) + '" y="109" text-anchor="middle" font-size="12" font-weight="700" fill="#16794A">控制 ' + i + '</text>');
+          cx += 70;
+        }
+
+        // Overlapped Wi-Fi communication in parallel with Control 1-3
+        out.push('<rect x="330" y="140" width="58" height="36" rx="6" fill="#EEF0FF" stroke="#5E5CE6" stroke-width="1.5"/>');
+        out.push('<text x="359" y="163" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5E5CE6">并发传图</text>');
+        out.push('<rect x="400" y="140" width="58" height="36" rx="6" fill="#EEF0FF" stroke="#5E5CE6" stroke-width="1.5"/>');
+        out.push('<text x="429" y="163" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5E5CE6">并发传图</text>');
+        out.push('<rect x="470" y="140" width="58" height="36" rx="6" fill="#EEF0FF" stroke="#5E5CE6" stroke-width="1.5"/>');
+        out.push('<text x="499" y="163" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5E5CE6">末帧回传</text>');
+
+        // Saved latency zone
+        out.push('<rect x="542" y="28" width="530" height="150" rx="10" fill="rgba(22,121,74,0.06)" stroke="#16794A" stroke-dasharray="5 5" stroke-width="1.4"/>');
+        out.push('<text x="807" y="96" text-anchor="middle" font-size="18" font-weight="750" fill="#16794A">节省端到端延迟高达 5.9×（ADAP）/ 9.1×（T=9）</text>');
+        out.push('<text x="807" y="122" text-anchor="middle" font-size="13.5" fill="#424245">① 推理频次降低 5.1×  ·  ② 控制加速 29.0×  ·  ③ 中间通信完全隐藏</text>');
+
+        // Active duration bracket
+        out.push('<line x1="100" y1="14" x2="532" y2="14" stroke="#0071E3" stroke-width="2"/>');
+        out.push('<line x1="100" y1="8" x2="100" y2="20" stroke="#0071E3" stroke-width="2"/>');
+        out.push('<line x1="532" y1="8" x2="532" y2="20" stroke="#0071E3" stroke-width="2"/>');
+        out.push('<text x="316" y="12" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0071E3" style="paint-order:stroke;stroke:#F7F7F9;stroke-width:6px;">Corki 多步总耗时</text>');
+
+        out.push('<line x1="92" y1="194" x2="1085" y2="194" stroke="#86868B" stroke-width="1.4"/>');
+        out.push('<text x="1085" y="190" text-anchor="end" font-size="12" fill="#6E6E73">Time →</text>');
+
+        svg.innerHTML = out.join("");
+        tag.textContent = "解耦后：1 次轨迹推理 + 高频 FPGA 连续控制 + 通信并行隐藏";
+        tag.style.color = "var(--good)";
+        pillars.forEach(function (p) { p.classList.add("is-active"); });
+      }
+
+      function renderByIdx(idx) {
+        var m = order[idx] || "base";
+        btns.forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-m") === m); });
+        if (m === "base") drawBase(); else drawCorki();
+        if (didInit) {
+          svg.classList.remove("anim-fade");
+          void svg.offsetWidth;
+          svg.classList.add("anim-fade");
+        }
+        didInit = true;
+      }
+
+      btns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          window.SLIDE_STEPS.set(order.indexOf(b.getAttribute("data-m")));
+        });
+      });
+      window.SLIDE_STEPS.register(order.length, renderByIdx);
+    })();
+  </script>
+</body>
+</html>
