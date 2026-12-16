@@ -35,6 +35,9 @@
       color: var(--muted);
       margin-top: 4px;
     }
+    #bRect, #sRect, #nRect, #iRect, #dLine {
+      transition: all 340ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
   </style>
 </head>
 <body>
@@ -49,8 +52,8 @@
         <div class="sim-top">
           <div class="seg" id="rSeg">
             <button class="is-active" data-m="4step">4-step (33ms, B=0)</button>
-            <button data-m="10step">10-step (63ms, B=1)</button>
             <button data-m="stall">10-step 无缓冲 (B=0)</button>
+            <button data-m="10step">10-step (63ms, B=1)</button>
             <button data-m="heavy">重模型 (115ms, B=2)</button>
           </div>
           <span class="mono" style="font-size:13.5px; color:var(--muted);">20 fps · 单帧间隔 50 ms</span>
@@ -114,8 +117,10 @@
         "stall":  { lat: 63,  B: 0, note: "推理晚到 13ms，播放线程被迫等待或衔接跳变" },
         "heavy":  { lat: 115, B: 2, note: "2 帧缓冲扩至 150ms，以轻微响应延迟换取流畅播放" }
       };
+      var order = ["4step", "stall", "10step", "heavy"];
       var btns = document.querySelectorAll("#rSeg button");
-      function render(k) {
+      function renderByIdx(idx) {
+        var k = order[idx] || "4step";
         btns.forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-m") === k); });
         var m = cfg[k], bud = (m.B + 1) * 50, ok = m.lat <= bud;
         var bw = m.B * 50 * PX, iw = m.lat * PX, dx = X0 + bud * PX;
@@ -164,8 +169,13 @@
         st.style.color = ok ? "var(--good)" : "var(--danger)";
         document.getElementById("vNote").textContent = m.note;
       }
-      btns.forEach(function (b) { b.addEventListener("click", function () { render(b.getAttribute("data-m")); }); });
-      render("4step");
+      btns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          var idx = order.indexOf(b.getAttribute("data-m"));
+          window.SLIDE_STEPS.set(idx >= 0 ? idx : 0);
+        });
+      });
+      window.SLIDE_STEPS.register(order.length, renderByIdx);
     })();
   </script>
 </body>

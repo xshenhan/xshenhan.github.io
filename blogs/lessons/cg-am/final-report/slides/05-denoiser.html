@@ -95,9 +95,16 @@
       function show(i) {
         btns.forEach(function (b, idx) { b.classList.toggle("is-active", idx === i); });
         box.innerHTML = texts[i];
+        box.classList.remove("anim-fade");
+        void box.offsetWidth;
+        box.classList.add("anim-fade");
       }
-      btns.forEach(function (b) { b.addEventListener("click", function () { show(parseInt(b.getAttribute("data-i"), 10)); }); });
-      show(0);
+      btns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          window.SLIDE_STEPS.set(parseInt(b.getAttribute("data-i"), 10));
+        });
+      });
+      window.SLIDE_STEPS.register(texts.length, show);
     })();
   </script>
 </body>

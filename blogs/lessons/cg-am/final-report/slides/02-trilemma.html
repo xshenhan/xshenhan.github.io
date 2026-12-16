@@ -24,6 +24,14 @@
       font-weight: 700;
       color: var(--ink);
     }
+    #poly, #cT, #cL, #cR {
+      transition: all 360ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .point {
+      transition: border-left-color 240ms ease, opacity 240ms ease;
+    }
+    .point.is-dim { opacity: 0.42; }
+    .point.is-focus { border-left-color: var(--accent); opacity: 1; }
   </style>
 </head>
 <body>
@@ -66,18 +74,18 @@
           </div>
 
           <!-- Right: 3 Minimalist Structural Tensions -->
-          <div class="stack" style="gap: 28px;">
-            <div class="point">
+          <div class="stack" style="gap: 28px;" id="tensionList">
+            <div class="point" data-idx="0">
               <div class="point__t">低延迟 ↔ 动作连贯 <span style="color:var(--subtle); font-weight:500;">· 因果视野悖论</span></div>
               <p class="point__d">短预测窗易漂移（<span class="stat-inline">G=4 帧</span> 时 FID 恶化至 <span class="stat-inline">0.224</span>）；短历史无法追踪非周期多阶段语义（如“走→捡物→再走”）。</p>
             </div>
 
-            <div class="point">
+            <div class="point" data-idx="1">
               <div class="point__t">低延迟 ↔ 精确控制 <span style="color:var(--subtle); font-weight:500;">· 迭代开销冲突</span></div>
               <p class="point__d">测试时优化精度高但极慢（MaskControl <span class="stat-inline">68.65 s</span>）；若强行压至 <span class="stat-inline">1–2 步</span>去噪，空间误差立即崩盘（<span class="stat-inline">1.04 m</span>）。</p>
             </div>
 
-            <div class="point">
+            <div class="point" data-idx="2">
               <div class="point__t">动作连贯 ↔ 精确控制 <span style="color:var(--subtle); font-weight:500;">· 表征与预判矛盾</span></div>
               <p class="point__d">显式空间易覆写却高维难学；纯潜空间连贯却难写回全局 3D 坐标；缺失窗口外视野则无法提前调整步态（DiP 误差 <span class="stat-inline">17.64 cm</span>）。</p>
             </div>
@@ -93,14 +101,17 @@
   <script>
     (function () {
       function pt(vx, vy, s) { return [230 + (vx - 230) * s, 186 + (vy - 186) * s]; }
+      var order = ["offline", "short", "latent", "ardy"];
       var modes = {
-        offline: { s: [0.16, 0.92, 0.95], c: "#B25E09", f: "rgba(178,94,9,0.13)", t: "MaskControl / Kimodo：全局并行去噪 + 测试优化，质量与精度高，但无法实时交互。" },
-        short:   { s: [0.86, 0.44, 0.46], c: "#C92A2A", f: "rgba(201,42,42,0.12)", t: "DiP / DartControl：响应快，但历史 ≤1s、未来 ≤2s，长程语义与远期目标明显退化。" },
-        latent:  { s: [0.86, 0.88, 0.16], c: "#6E6E73", f: "rgba(110,110,115,0.13)", t: "MotionStreamer：因果潜空间兼顾流式速度与长语义，但缺乏原生空间约束接口。" },
-        ardy:    { s: [0.86, 0.88, 0.90], c: "#0071E3", f: "rgba(0,113,227,0.14)", t: "ARDY：混合表征 + 两阶段去噪 + 8s/10s 上下文 + 缓冲重规划，将帕累托前沿整体外推。" }
+        offline: { s: [0.16, 0.92, 0.95], c: "#B25E09", f: "rgba(178,94,9,0.13)", focus: 1, t: "MaskControl / Kimodo：全局并行去噪 + 测试优化，质量与精度高，但无法实时交互。" },
+        short:   { s: [0.86, 0.44, 0.46], c: "#C92A2A", f: "rgba(201,42,42,0.12)", focus: 0, t: "DiP / DartControl：响应快，但历史 ≤1s、未来 ≤2s，长程语义与远期目标明显退化。" },
+        latent:  { s: [0.86, 0.88, 0.16], c: "#6E6E73", f: "rgba(110,110,115,0.13)", focus: 2, t: "MotionStreamer：因果潜空间兼顾流式速度与长语义，但缺乏原生空间约束接口。" },
+        ardy:    { s: [0.86, 0.88, 0.90], c: "#0071E3", f: "rgba(0,113,227,0.14)", focus: -1, t: "ARDY：混合表征 + 两阶段去噪 + 8s/10s 上下文 + 缓冲重规划，将帕累托前沿整体外推。" }
       };
       var btns = document.querySelectorAll("#pSeg button");
-      function render(k) {
+      var points = document.querySelectorAll("#tensionList .point");
+      function renderByIdx(idx) {
+        var k = order[idx] || "ardy";
         btns.forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-p") === k); });
         var d = modes[k];
         var t = pt(230, 36, d.s[0]), l = pt(62, 262, d.s[1]), r = pt(398, 262, d.s[2]);
@@ -114,10 +125,23 @@
           el.setAttribute("cy", item[1][1]);
           el.setAttribute("fill", d.c);
         });
-        document.getElementById("pCap").textContent = d.t;
+        points.forEach(function (p, i) {
+          p.classList.toggle("is-focus", d.focus === i || d.focus === -1);
+          p.classList.toggle("is-dim", d.focus !== -1 && d.focus !== i);
+        });
+        var cap = document.getElementById("pCap");
+        cap.textContent = d.t;
+        cap.classList.remove("anim-fade");
+        void cap.offsetWidth;
+        cap.classList.add("anim-fade");
       }
-      btns.forEach(function (b) { b.addEventListener("click", function () { render(b.getAttribute("data-p")); }); });
-      render("ardy");
+      btns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          var idx = order.indexOf(b.getAttribute("data-p"));
+          window.SLIDE_STEPS.set(idx >= 0 ? idx : 0);
+        });
+      });
+      window.SLIDE_STEPS.register(order.length, renderByIdx);
     })();
   </script>
 </body>

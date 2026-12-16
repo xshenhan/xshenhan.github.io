@@ -40,12 +40,12 @@
               <div style="color:var(--muted); font-size:13px;">m<sub>root</sub> = (p, cos ψ, sin ψ) ∈ ℝ⁵ · 全局显式可直接覆写</div>
             </div>
 
-            <div class="point point--accent">
+            <div class="point point--accent" data-reveal="1">
               <div class="point__t">生成用全局坐标，解码转局部速度</div>
               <p class="point__d">Decoder 内部先做 <strong>Root Global2Local</strong> <span class="mono">(ψ̇, ṗₓ, ṗ_z, p_y)</span>，恢复平移/旋转不变性并配合滑步损失抑制漂移。</p>
             </div>
 
-            <div class="metric-pair">
+            <div class="metric-pair" data-reveal="2">
               <div>
                 <div class="big-num big-num--accent">8.5×</div>
                 <div class="m-label">路点误差低于纯显式表征<br><span class="mono">2.4 cm vs 20.3 cm</span></div>

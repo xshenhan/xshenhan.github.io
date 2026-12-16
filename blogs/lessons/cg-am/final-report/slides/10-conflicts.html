@@ -48,8 +48,13 @@
       grid-template-columns: 72px 1fr;
       gap: 16px;
       align-items: baseline;
-      padding-bottom: 14px;
+      padding: 10px 12px 14px;
+      border-radius: 9px;
       border-bottom: 1px solid var(--hairline);
+      transition: background 240ms ease;
+    }
+    .tier-row.is-lit {
+      background: var(--accent-soft);
     }
     .tier-row:last-child { border-bottom: 0; padding-bottom: 0; }
     .tier-code {
@@ -106,29 +111,29 @@
           <!-- Right: Clean 4-Tier Hierarchy -->
           <div style="border-left: 1px solid var(--hairline); padding-left: 40px;">
             <div class="eyebrow" style="margin-bottom: 16px;">系统级取舍优先级（由硬到软）</div>
-            <div class="tier-list">
-              <div class="tier-row">
+            <div class="tier-list" id="tierList">
+              <div class="tier-row" data-tier="0">
                 <span class="tier-code" style="color:var(--danger);">L0 底线</span>
                 <div>
                   <div class="tier-name">物理可行性与运动学边界</div>
                   <div class="tier-desc">关节限位、最大速度与接触安全不可违背，超限先投影回可行域。</div>
                 </div>
               </div>
-              <div class="tier-row">
+              <div class="tier-row" data-tier="1">
                 <span class="tier-code">L1 几何</span>
                 <div>
                   <div class="tier-name">显式硬约束 &gt; 抽象文本</div>
                   <div class="tier-desc">接触关键帧 ≥ 避障路径 &gt; 文本语义；文本自动降级为风格修饰。</div>
                 </div>
               </div>
-              <div class="tier-row">
+              <div class="tier-row" data-tier="2">
                 <span class="tier-code" style="color:var(--good);">L2 解耦</span>
                 <div>
                   <div class="tier-name">自由度解耦与弹性时间重映射</div>
                   <div class="tier-desc">下肢跟路径 + 上肢跟文本；或放宽时间戳（Time-Warping）化解超速。</div>
                 </div>
               </div>
-              <div class="tier-row">
+              <div class="tier-row" data-tier="3">
                 <span class="tier-code" style="color:var(--warn);">L3 策略</span>
                 <div>
                   <div class="tier-name">按交互场景动态切换权重</div>
@@ -147,32 +152,48 @@
   <script src="../assets/slide-runtime.js"></script>
   <script>
     (function () {
+      var order = ["speed", "pose", "dir"];
       var data = {
         speed: {
+          tier: 2,
           p: "文本「慢速潜行」 vs 路径「2 秒到达 8 米外路点 (4 m/s)」",
           a: "Root 硬覆写强行生成 4 m/s 根位移，Body 受慢行先验牵制步幅不足 → 产生严重脚底漂移滑步或丢失潜行姿态。",
           i: "非刚性截止时间下自动拉长耗时（2s→6s）保全慢行；若截止时间刚性，则平滑切换快跑步态并在上肢保留低伏潜行风格。"
         },
         pose: {
+          tier: 1,
           p: "文本「向前高跳挥手」 vs 全身关键帧「第 30 帧低蹲抱膝」",
           a: "关键帧 L_goal 强拉第 30 帧向低蹲靠拢，而文本 CFG 同步驱动起跳动作 → 帧间加速度跳变、关节扭曲。",
           i: "在关键帧邻域降低文本 CFG 权重确保平滑命中，随后将起跳动作顺延至关键帧之后（先蓄力再起跳）。"
         },
         dir: {
+          tier: 3,
           p: "文本「稳步向左前方走」 vs 键盘/鼠标实时「向右急转弯」",
           a: "稠密根轨迹逐帧硬覆写强迫右转，旧文本仍牵引朝向偏左 → 上半身拧巴、步态交叉绊脚。",
           i: "实时操控优先（Recency + Specificity）：新轨迹自动覆盖旧文本中的方向词，仅保留非冲突风格词（稳步）。"
         }
       };
       var btns = document.querySelectorAll("#cfSeg button");
-      function render(k) {
+      var tiers = document.querySelectorAll("#tierList .tier-row");
+      function renderByIdx(idx) {
+        var k = order[idx] || "speed";
         btns.forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-c") === k); });
-        document.getElementById("cfPrompt").textContent = data[k].p;
+        var promptEl = document.getElementById("cfPrompt");
+        promptEl.textContent = data[k].p;
         document.getElementById("cfArdy").textContent = data[k].a;
         document.getElementById("cfIdeal").textContent = data[k].i;
+        tiers.forEach(function (t, i) { t.classList.toggle("is-lit", i === data[k].tier); });
+        promptEl.classList.remove("anim-fade");
+        void promptEl.offsetWidth;
+        promptEl.classList.add("anim-fade");
       }
-      btns.forEach(function (b) { b.addEventListener("click", function () { render(b.getAttribute("data-c")); }); });
-      render("speed");
+      btns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          var idx = order.indexOf(b.getAttribute("data-c"));
+          window.SLIDE_STEPS.set(idx >= 0 ? idx : 0);
+        });
+      });
+      window.SLIDE_STEPS.register(order.length, renderByIdx);
     })();
   </script>
 </body>

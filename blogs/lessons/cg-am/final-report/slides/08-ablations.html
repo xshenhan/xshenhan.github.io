@@ -196,17 +196,27 @@
         svg.innerHTML = out.join("");
       }
 
-      function render(k) {
+      var order = ["arch", "horizon", "steps", "patch"];
+      function renderByIdx(idx) {
+        var k = order[idx] || "arch";
         btns.forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-k") === k); });
         var v = views[k];
         document.getElementById("slideHeadline").textContent = v.headline;
         document.getElementById("abLegend").innerHTML = v.legend;
         document.getElementById("abNote").innerHTML = v.note;
         if (v.type === "bar") renderBar(v); else renderLine(v);
+        svg.classList.remove("anim-fade");
+        void svg.offsetWidth;
+        svg.classList.add("anim-fade");
       }
 
-      btns.forEach(function (b) { b.addEventListener("click", function () { render(b.getAttribute("data-k")); }); });
-      render("arch");
+      btns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          var idx = order.indexOf(b.getAttribute("data-k"));
+          window.SLIDE_STEPS.set(idx >= 0 ? idx : 0);
+        });
+      });
+      window.SLIDE_STEPS.register(order.length, renderByIdx);
     })();
   </script>
 </body>
