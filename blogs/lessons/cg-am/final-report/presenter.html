@@ -519,7 +519,11 @@
         if (!e.data) return;
         if (e.data.type === "sync-state" || e.data.type === "sync-hello") {
           applyRemoteState(e.data);
-        } else if (e.data.type === "deck-key") {
+          return;
+        }
+        /* Ignore messages coming from the next-slide preview iframe */
+        if (e.source !== curFrame.contentWindow) return;
+        if (e.data.type === "deck-key") {
           handleKey(e.data.key);
         } else if (e.data.type === "deck-nav") {
           if (e.data.dir > 0 && current < slides.length - 1) {
