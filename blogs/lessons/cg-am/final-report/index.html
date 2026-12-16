@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARDY [SIGGRAPH 2026] — Paper Reading Slides</title>
+  <link rel="stylesheet" href="assets/deck.css" />
+</head>
+<body>
+  <div class="deck-app">
+    <div class="deck-progress" aria-hidden="true">
+      <div class="deck-progress__bar" id="progressBar"></div>
+    </div>
+
+    <main class="deck-stage-wrap">
+      <div class="deck-stage">
+        <iframe id="slideFrame" class="deck-frame" title="Slide viewport" src=""></iframe>
+      </div>
+    </main>
+
+    <nav class="deck-bar" aria-label="Slide controls">
+      <button class="deck-btn" id="prevBtn" title="上一页 (←)">← 上一页</button>
+      <div class="deck-meta">
+        <span class="deck-section-pill" id="sectionPill">概览</span>
+        <span class="deck-counter" id="slideCounter">01 / 12</span>
+        <span class="deck-title" id="slideTitle">ARDY</span>
+      </div>
+      <button class="deck-btn" id="nextBtn" title="下一页 (→)">下一页 →</button>
+      <button class="deck-btn" id="overviewBtn" title="目录总览 (O)">目录</button>
+      <button class="deck-btn" id="fullscreenBtn" title="全屏演示 (F)">全屏</button>
+    </nav>
+
+    <aside class="deck-overview" id="overviewDrawer" aria-label="Slide overview">
+      <div class="deck-overview__head">
+        <h2>ARDY Paper Reading · 幻灯片目录（共 12 页）</h2>
+        <span class="deck-overview__hint">按 O 或 Esc 关闭 · 使用 ← / → 方向键翻页</span>
+      </div>
+      <div class="deck-overview__grid" id="overviewGrid"></div>
+    </aside>
+  </div>
+
+  <script src="slides/manifest.js"></script>
+  <script>
+    (function () {
+      var manifest = window.DECK_MANIFEST;
+      var slides = manifest.slides;
+      var current = 0;
+
+      var frame = document.getElementById("slideFrame");
+      var progressBar = document.getElementById("progressBar");
+      var sectionPill = document.getElementById("sectionPill");
+      var slideCounter = document.getElementById("slideCounter");
+      var slideTitle = document.getElementById("slideTitle");
+      var prevBtn = document.getElementById("prevBtn");
+      var nextBtn = document.getElementById("nextBtn");
+      var overviewBtn = document.getElementById("overviewBtn");
+      var fullscreenBtn = document.getElementById("fullscreenBtn");
+      var overviewDrawer = document.getElementById("overviewDrawer");
+      var overviewGrid = document.getElementById("overviewGrid");
+
+      function pad(n) {
+        return n < 10 ? "0" + n : String(n);
+      }
+
+      function renderOverview() {
+        overviewGrid.innerHTML = "";
+        slides.forEach(function (s, idx) {
+          var card = document.createElement("button");
+          card.className = "overview-card" + (idx === current ? " is-current" : "");
+          card.innerHTML =
+            '<div class="overview-card__top">' +
+              '<span class="overview-card__num">' + pad(idx + 1) + '</span>' +
+              '<span class="overview-card__tag">' + s.section + '</span>' +
+            '</div>' +
+            '<div class="overview-card__title">' + s.title + '</div>' +
+            '<div class="overview-card__claim">' + s.claim + '</div>';
+          card.addEventListener("click", function () {
+            goTo(idx);
+            toggleOverview(false);
+          });
+          overviewGrid.appendChild(card);
+        });
+      }
+
+      function toggleOverview(force) {
+        var open = typeof force === "boolean" ? force : !overviewDrawer.classList.contains("is-open");
+        overviewDrawer.classList.toggle("is-open", open);
+        overviewBtn.classList.toggle("deck-btn--active", open);
+        if (open) renderOverview();
+      }
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+        } else {
+          document.exitFullscreen && document.exitFullscreen();
+        }
+      }
+
+      function goTo(index, updateHash) {
+        if (index < 0) index = 0;
+        if (index >= slides.length) index = slides.length - 1;
+        current = index;
+        var s = slides[current];
+        frame.src = s.file;
+        sectionPill.textContent = s.section;
+        slideCounter.textContent = pad(current + 1) + " / " + pad(slides.length);
+        slideTitle.textContent = s.title;
+        progressBar.style.width = (((current + 1) / slides.length) * 100) + "%";
+        prevBtn.disabled = current === 0;
+        nextBtn.disabled = current === slides.length - 1;
+        document.title = pad(current + 1) + " · " + s.title + " | ARDY";
+        if (updateHash !== false) {
+          history.replaceState(null, "", "#" + (current + 1));
+        }
+      }
+
+      function parseHash() {
+        var raw = (location.hash || "").replace(/^#/, "");
+        if (!raw) return 0;
+        var num = parseInt(raw, 10);
+        if (!isNaN(num) && num >= 1 && num <= slides.length) return num - 1;
+        var byId = slides.findIndex(function (s) { return s.id === raw; });
+        return byId >= 0 ? byId : 0;
+      }
+
+      function handleKey(key) {
+        if (key === "Escape") {
+          toggleOverview(false);
+          return;
+        }
+        if (key === "o" || key === "O") {
+          toggleOverview();
+          return;
+        }
+        if (key === "f" || key === "F") {
+          toggleFullscreen();
+          return;
+        }
+        if (overviewDrawer.classList.contains("is-open")) return;
+        if (key === "ArrowRight" || key === "PageDown" || key === " ") goTo(current + 1);
+        else if (key === "ArrowLeft" || key === "PageUp") goTo(current - 1);
+        else if (key === "Home") goTo(0);
+        else if (key === "End") goTo(slides.length - 1);
+      }
+
+      prevBtn.addEventListener("click", function () { goTo(current - 1); });
+      nextBtn.addEventListener("click", function () { goTo(current + 1); });
+      overviewBtn.addEventListener("click", function () { toggleOverview(); });
+      fullscreenBtn.addEventListener("click", toggleFullscreen);
+
+      window.addEventListener("keydown", function (e) {
+        if (["ArrowRight", "ArrowLeft", "PageDown", "PageUp", "Home", "End", " "].indexOf(e.key) !== -1) {
+          e.preventDefault();
+        }
+        handleKey(e.key);
+      });
+
+      window.addEventListener("message", function (e) {
+        if (e.data && e.data.type === "deck-key") {
+          handleKey(e.data.key);
+        }
+      });
+
+      window.addEventListener("hashchange", function () {
+        goTo(parseHash(), false);
+      });
+
+      goTo(parseHash(), false);
+    })();
+  </script>
+</body>
+</html>

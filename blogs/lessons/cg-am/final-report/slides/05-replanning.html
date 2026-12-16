@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>05 · Streaming & Latency-Aware Replanning</title>
+  <link rel="stylesheet" href="../assets/slide.css" />
+  <style>
+    .sim-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      padding: 11px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .sim-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: nowrap;
+      gap: 10px;
+    }
+    .sim-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px;
+    }
+    .sim-stat {
+      background: #FFFFFF;
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 6px 10px;
+    }
+    .sim-stat__k { font-size: 10.5px; color: var(--muted); }
+    .sim-stat__v { font-family: var(--font-mono); font-size: 14.5px; font-weight: 700; color: var(--ink); margin-top: 1px; }
+    .sim-status {
+      font-size: 12.2px;
+      line-height: 1.42;
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline);
+      background: #FFFFFF;
+      color: var(--ink-secondary);
+    }
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1.02fr 1fr;
+      gap: 16px;
+      min-height: 0;
+      flex: 1;
+    }
+    .bottom-grid .clean-list li {
+      font-size: 12.4px;
+      line-height: 1.42;
+    }
+  </style>
+</head>
+<body>
+  <div class="slide-viewport">
+    <section class="slide">
+      <header class="slide-head">
+        <div>
+          <div class="slide-eyebrow">04 · Runtime System — Streaming &amp; Replanning</div>
+          <h1 class="slide-title">延迟感知重规划：用预生成缓冲无感掩盖扩散延迟</h1>
+          <p class="slide-subtitle">在 20 fps（每帧 50 ms）播放节奏下，非阻塞异步重规划让超过单帧耗时的 10 步模型同样丝滑衔接。</p>
+        </div>
+        <span class="slide-badge">Sec. 4.1 · Fig. 5</span>
+      </header>
+
+      <div class="slide-body">
+        <!-- Interactive Replan Timeline Simulator -->
+        <div class="sim-card">
+          <div class="sim-controls">
+            <div>
+              <div class="card-label" style="margin-bottom:2px;">交互式延迟感知重规划模拟器（Frame interval = 50 ms @ 20 fps）</div>
+              <div style="font-size:12.5px; color:var(--muted);">切换模型配置，观察异步推理耗时与重规划缓冲帧 <span class="mono">B</span> 如何决定是否卡顿</div>
+            </div>
+            <div class="seg-control" id="modeTabs">
+              <button class="seg-btn is-active" data-mode="4step">4-step 高速 (33ms, B=0)</button>
+              <button class="seg-btn" data-mode="10step">10-step 精度 (63ms, B=1)</button>
+              <button class="seg-btn" data-mode="nobuf">10-step 无缓冲 (63ms, B=0)</button>
+              <button class="seg-btn" data-mode="heavy">重模型 (115ms, B=2)</button>
+            </div>
+          </div>
+
+          <svg viewBox="0 0 1120 140" style="width:100%; height:106px; display:block;" id="replanSvg">
+            <!-- Background ruler -->
+            <line x1="115" y1="22" x2="1090" y2="22" stroke="#E5E5EA" stroke-width="1"/>
+            <text x="16" y="54" font-size="11.5" font-weight="600" fill="#6E6E73">主播放线程</text>
+            <text x="16" y="106" font-size="11.5" font-weight="600" fill="#6E6E73">异步推理线程</text>
+
+            <!-- History already played -->
+            <rect x="115" y="34" width="230" height="32" rx="6" fill="#F2F2F7" stroke="#D2D2D7"/>
+            <text x="230" y="54" text-anchor="middle" font-size="11.5" fill="#424245">已播放历史 [0 .. i]</text>
+
+            <!-- Replan trigger marker -->
+            <line x1="345" y1="16" x2="345" y2="128" stroke="#0071E3" stroke-width="1.8" stroke-dasharray="4 3"/>
+            <text x="345" y="12" text-anchor="middle" font-size="11" font-weight="700" fill="#0071E3">触发重规划 (frame i)</text>
+
+            <!-- Buffer block (dynamic width) -->
+            <rect id="bufRect" x="345" y="34" width="0" height="32" rx="6" fill="#FFF4E5" stroke="#B25E09" stroke-width="1.5"/>
+            <text id="bufLabel" x="345" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="#B25E09"></text>
+
+            <!-- Stall block (when latency > budget) -->
+            <rect id="stallRect" x="345" y="34" width="0" height="32" rx="4" fill="#FFE8E8" stroke="#C92A2A" stroke-width="1.5"/>
+            <text id="stallLabel" x="345" y="54" text-anchor="middle" font-size="10.5" font-weight="700" fill="#C92A2A"></text>
+
+            <!-- New generation playback -->
+            <rect id="newPlayRect" x="345" y="34" width="460" height="32" rx="6" fill="#E8F3FF" stroke="#0071E3" stroke-width="1.5"/>
+            <text id="newPlayLabel" x="575" y="54" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0071E3">无缝拼接新生成窗口 [i+B .. i+B+40] (2.0s)</text>
+
+            <!-- Async inference bar -->
+            <rect id="inferRect" x="345" y="86" width="80" height="32" rx="6" fill="#E6F4EA" stroke="#16794A" stroke-width="1.5"/>
+            <text id="inferLabel" x="385" y="106" text-anchor="middle" font-size="11" font-weight="700" fill="#16794A">33 ms</text>
+
+            <!-- Deadline marker -->
+            <line id="deadlineLine" x1="465" y1="74" x2="465" y2="128" stroke="#16794A" stroke-width="1.5" stroke-dasharray="3 3"/>
+            <text id="deadlineLabel" x="465" y="136" text-anchor="middle" font-size="10.5" fill="#16794A">截止时间: 50ms</text>
+          </svg>
+
+          <div class="sim-metrics">
+            <div class="sim-stat">
+              <div class="sim-stat__k">推理延迟 (RTX 4090)</div>
+              <div class="sim-stat__v" id="mLatency">33 ms</div>
+            </div>
+            <div class="sim-stat">
+              <div class="sim-stat__k">缓冲帧 B / 可用时间窗</div>
+              <div class="sim-stat__v" id="mBudget">0 帧 / 50 ms</div>
+            </div>
+            <div class="sim-stat">
+              <div class="sim-stat__k">视觉响应延迟</div>
+              <div class="sim-stat__v" id="mResp">~50 ms</div>
+            </div>
+            <div class="sim-stat">
+              <div class="sim-stat__k">播放流畅度结论</div>
+              <div class="sim-stat__v" id="mState" style="color:var(--good);">无掉帧 ✓</div>
+            </div>
+          </div>
+
+          <div class="sim-status" id="simDesc"></div>
+        </div>
+
+        <div class="bottom-grid">
+          <div class="figure-frame" style="padding: 8px 12px;">
+            <img src="../media/fig5-replan.png" alt="ARDY Fig. 5 Latency-Aware Replanning" style="max-height: 146px;" />
+            <div class="figure-cap" style="margin-top:4px;">Fig. 5：缓冲帧 [i, i+B] 同时承担“继续播放”与“新生成历史条件”双重角色。</div>
+          </div>
+
+          <div class="card" style="display:flex; flex-direction:column; justify-content:center; gap:6px; padding: 12px 15px;">
+            <div class="card-label" style="margin-bottom:2px;">流式长程滚动三大关键机制 (Sec. 4.1)</div>
+            <ul class="clean-list" style="gap:6px;">
+              <li><strong>滑动截断上下文（≤ 8s）</strong>：历史与未来约束窗口上限均为 8 秒（与训练最长上下文对齐）。超过 8s 的远期目标先暂存，待窗口推进进入视野后自动纳入条件。</li>
+              <li><strong>原点归零平移（Origin Re-centering）</strong>：每次滚动将历史最后一帧 Root 平移至原点输入模型，输出再加回全局偏移，消除长距离绝对坐标外推漂移。</li>
+              <li><strong>事件驱动重规划</strong>：检测到新文本、新路径/关键帧，或当前预生成缓冲即将耗尽时立即触发。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-foot">
+        <span><strong>部署实测</strong>：RTX 4090 上 4-step 平均 33ms（B=0），10-step 平均 63ms（B=1），窗口 G=40 帧（2s @ 20fps）。</span>
+        <span>05 / 12</span>
+      </footer>
+    </section>
+  </div>
+  <script src="../assets/slide-runtime.js"></script>
+  <script>
+    (function () {
+      var PX_PER_MS = 2.4; // 50ms = 120px
+      var START_X = 345;
+      var modes = {
+        "4step": {
+          latency: 33, B: 0,
+          desc: "<strong>4-step 高速模式（部署默认实时档）：</strong>单次 4 步去噪仅需 33 ms，严格小于 20 fps 单帧间隔（50 ms），因此无需缓冲帧 (B=0) 即可在下一帧到来前完成重规划并无缝切换。"
+        },
+        "10step": {
+          latency: 63, B: 1,
+          desc: "<strong>10-step 高精度模式：</strong>推理耗时 63 ms 略超单帧 50 ms。启用 B=1 帧缓冲将可用时间预算扩大至 (1+1)×50 = 100 ms，异步线程在第 63 ms 即可就绪，播放端零掉帧且动作精度更高。"
+        },
+        "nobuf": {
+          latency: 63, B: 0,
+          desc: "<strong>反面对照（关闭缓冲）：</strong>若 10-step 模型设 B=0，可用预算仅 50 ms，异步推理晚到 13 ms，主线程被迫卡顿等待或复用旧帧导致衔接跳变——这正是 Latency-Aware Replanning 的必要性。"
+        },
+        "heavy": {
+          latency: 115, B: 2,
+          desc: "<strong>扩展到更重模型 / 边缘算力：</strong>即使单次推理需要 115 ms，只要将缓冲提高到 B=2 帧（时间预算 150 ms），仍能保持丝滑播放——代价是用户体感响应延迟多增加 100 ms（延迟 vs 质量的连续旋钮）。"
+        }
+      };
+
+      var tabs = document.querySelectorAll("#modeTabs .seg-btn");
+      function render(key) {
+        tabs.forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-mode") === key); });
+        var m = modes[key];
+        var budgetMs = (m.B + 1) * 50;
+        var ok = m.latency <= budgetMs;
+        var bufW = m.B * 50 * PX_PER_MS;
+        var inferW = m.latency * PX_PER_MS;
+        var deadlineX = START_X + budgetMs * PX_PER_MS;
+
+        var bufRect = document.getElementById("bufRect");
+        var bufLabel = document.getElementById("bufLabel");
+        bufRect.setAttribute("width", bufW);
+        bufLabel.setAttribute("x", START_X + bufW / 2);
+        bufLabel.textContent = m.B > 0 ? ("缓冲 B=" + m.B + " (" + (m.B * 50) + "ms)") : "";
+
+        var stallRect = document.getElementById("stallRect");
+        var stallLabel = document.getElementById("stallLabel");
+        var newPlayX = START_X + bufW;
+        if (!ok) {
+          var overW = (m.latency - budgetMs) * PX_PER_MS + 36;
+          stallRect.setAttribute("x", START_X + bufW);
+          stallRect.setAttribute("width", overW);
+          stallLabel.setAttribute("x", START_X + bufW + overW / 2);
+          stallLabel.textContent = "卡顿!";
+          newPlayX = START_X + bufW + overW;
+        } else {
+          stallRect.setAttribute("width", 0);
+          stallLabel.textContent = "";
+        }
+
+        var newPlayRect = document.getElementById("newPlayRect");
+        var newPlayLabel = document.getElementById("newPlayLabel");
+        var remW = Math.max(220, 1085 - newPlayX);
+        newPlayRect.setAttribute("x", newPlayX);
+        newPlayRect.setAttribute("width", remW);
+        newPlayLabel.setAttribute("x", newPlayX + remW / 2);
+
+        var inferRect = document.getElementById("inferRect");
+        var inferLabel = document.getElementById("inferLabel");
+        inferRect.setAttribute("width", inferW);
+        inferRect.setAttribute("fill", ok ? "#E6F4EA" : "#FFE8E8");
+        inferRect.setAttribute("stroke", ok ? "#16794A" : "#C92A2A");
+        inferLabel.setAttribute("x", START_X + inferW / 2);
+        inferLabel.setAttribute("fill", ok ? "#16794A" : "#C92A2A");
+        inferLabel.textContent = "推理 " + m.latency + " ms";
+
+        var dl = document.getElementById("deadlineLine");
+        var dll = document.getElementById("deadlineLabel");
+        dl.setAttribute("x1", deadlineX);
+        dl.setAttribute("x2", deadlineX);
+        dl.setAttribute("stroke", ok ? "#16794A" : "#C92A2A");
+        dll.setAttribute("x", deadlineX);
+        dll.setAttribute("fill", ok ? "#16794A" : "#C92A2A");
+        dll.textContent = "截止预算: " + budgetMs + " ms";
+
+        document.getElementById("mLatency").textContent = m.latency + " ms";
+        document.getElementById("mBudget").textContent = m.B + " 帧 / " + budgetMs + " ms";
+        document.getElementById("mResp").textContent = "~" + Math.max(budgetMs, m.latency) + " ms";
+        var st = document.getElementById("mState");
+        st.textContent = ok ? ("无掉帧 ✓ (余量 " + (budgetMs - m.latency) + "ms)") : ("超时 +" + (m.latency - budgetMs) + "ms ✗");
+        st.style.color = ok ? "var(--good)" : "var(--danger)";
+        document.getElementById("simDesc").innerHTML = m.desc;
+      }
+
+      tabs.forEach(function (b) {
+        b.addEventListener("click", function () { render(b.getAttribute("data-mode")); });
+      });
+      render("4step");
+    })();
+  </script>
+</body>
+</html>

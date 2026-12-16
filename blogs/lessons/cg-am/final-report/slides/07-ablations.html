@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>07 · Bones Rigplay Ablations</title>
+  <link rel="stylesheet" href="../assets/slide.css" />
+  <style>
+    .top-table {
+      background: #FFFFFF;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      padding: 8px 14px;
+      flex-shrink: 0;
+    }
+    .top-table .data-table th { padding: 5px 8px; }
+    .top-table .data-table td { padding: 5.5px 8px; font-size: 12px; }
+    .explorer {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 14px;
+    }
+    .chart-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-height: 0;
+    }
+    .chart-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .insight-box {
+      background: #FFFFFF;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 7px;
+      min-height: 0;
+    }
+    .insight-box .card-title { font-size: 15px; margin-bottom: 4px; }
+    .insight-box .clean-list { gap: 5px; }
+    .insight-box .clean-list li { font-size: 12.2px; line-height: 1.42; }
+    .insight-box .callout { padding: 8px 11px; font-size: 12px; line-height: 1.4; }
+    .legend-row {
+      display: flex;
+      gap: 14px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+  <div class="slide-viewport">
+    <section class="slide">
+      <header class="slide-head">
+        <div>
+          <div class="slide-eyebrow">06 · Large-Scale Analysis — Bones Rigplay (700 Hours)</div>
+          <h1 class="slide-title">架构消融与超参数帕累托前沿探索</h1>
+          <p class="slide-subtitle">在 5k 唯一动作类别的高难检索测试集上验证：混合表征、Global2Local 与两阶段架构缺一不可。</p>
+        </div>
+        <span class="slide-badge">Sec. 5.2–5.3 · Table 2 &amp; 3</span>
+      </header>
+
+      <div class="slide-body">
+        <!-- Table 2: Architectural Ablations -->
+        <div class="top-table">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Table 2 架构消融 (Bones Rigplay)</th>
+                <th class="num">Text Skate ↓</th>
+                <th class="num">R-Prec ↑</th>
+                <th class="num">FID ↓</th>
+                <th class="num">Joint Rot (°) ↓</th>
+                <th class="num">Joint Pos (m) ↓</th>
+                <th class="num">Keyframe (m) ↓</th>
+                <th class="num">Traj (m) ↓</th>
+                <th class="num">Waypoint (m) ↓</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="color:var(--subtle);">Dataset (Ground Truth)</td>
+                <td class="num">0.255</td>
+                <td class="num">76.56</td>
+                <td class="num">0.000</td>
+                <td class="num">-</td>
+                <td class="num">-</td>
+                <td class="num">-</td>
+                <td class="num">-</td>
+                <td class="num">-</td>
+              </tr>
+              <tr class="is-highlight">
+                <td>ARDY (Ours · Default)</td>
+                <td class="num best">0.264</td>
+                <td class="num">65.47</td>
+                <td class="num best">0.027</td>
+                <td class="num">2.23</td>
+                <td class="num best">0.025</td>
+                <td class="num best">0.023</td>
+                <td class="num best">0.015</td>
+                <td class="num best">0.024</td>
+              </tr>
+              <tr>
+                <td>Explicit representation (纯显式特征)</td>
+                <td class="num">0.365</td>
+                <td class="num">53.90</td>
+                <td class="num">0.065</td>
+                <td class="num best">1.67</td>
+                <td class="num">0.130</td>
+                <td class="num">0.136</td>
+                <td class="num">0.033</td>
+                <td class="num">0.203</td>
+              </tr>
+              <tr>
+                <td>Global root-conditioned decoder (去 Global2Local)</td>
+                <td class="num">0.303</td>
+                <td class="num">64.94</td>
+                <td class="num">0.028</td>
+                <td class="num">2.88</td>
+                <td class="num">0.048</td>
+                <td class="num">0.044</td>
+                <td class="num">0.024</td>
+                <td class="num">0.060</td>
+              </tr>
+              <tr>
+                <td>One-stage architecture (单阶段联合去噪)</td>
+                <td class="num">0.264</td>
+                <td class="num best">65.84</td>
+                <td class="num">0.029</td>
+                <td class="num">2.46</td>
+                <td class="num">0.101</td>
+                <td class="num">0.079</td>
+                <td class="num">0.017</td>
+                <td class="num">0.164</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Interactive Table 3 Explorer -->
+        <div class="explorer">
+          <div class="chart-box">
+            <div class="chart-head">
+              <div>
+                <div class="card-label" style="margin-bottom:2px;">Table 3 交互式超参数消融曲线</div>
+                <div class="legend-row">
+                  <span><i class="legend-dot" style="background:#0071E3;"></i>R-Precision ↑ (%)</span>
+                  <span><i class="legend-dot" style="background:#C92A2A;"></i>Waypoint Error ↓ (cm, 越低越好)</span>
+                </div>
+              </div>
+              <div class="seg-control" id="abTabs">
+                <button class="seg-btn is-active" data-tab="horizon">生成窗口 G</button>
+                <button class="seg-btn" data-tab="steps">扩散步数 K</button>
+                <button class="seg-btn" data-tab="patch">Patch 大小 P</button>
+              </div>
+            </div>
+            <svg id="abChart" viewBox="0 0 640 198" style="width:100%; flex:1; min-height:0;"></svg>
+          </div>
+
+          <div class="insight-box">
+            <div>
+              <div class="card-label" id="insTag">Table 3 · 生成窗口分析</div>
+              <div class="card-title" id="insTitle">窗口太短会漂移失稳，40 帧与 8 帧各擅胜场</div>
+              <ul class="clean-list" id="insList" style="margin-top:8px;"></ul>
+            </div>
+            <div class="callout" id="insFoot" style="margin-top:auto;"></div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-foot">
+        <span><strong>Tokenizer 容量与类型 (Tab. 3)</strong>：FSQ 64-128 平衡语义与精细控制；Vanilla AE 在 G=40 长窗口下会发散，FSQ 显著更稳。</span>
+        <span>07 / 12</span>
+      </footer>
+    </section>
+  </div>
+  <script src="../assets/slide-runtime.js"></script>
+  <script>
+    (function () {
+      var datasets = {
+        horizon: {
+          tag: "Table 3 (1) · 生成窗口长度 Horizon G",
+          title: "过短窗口 (4帧) 导致崩溃，G=40 最稳、G=8 响应更快",
+          labels: ["4 帧", "8 帧", "12 帧", "20 帧", "40 帧*"],
+          rprec: [33.42, 56.70, 59.54, 63.80, 65.47],
+          wp_cm: [85.0, 2.0, 3.1, 5.9, 2.4],
+          defaultIdx: 4,
+          bullets: [
+            "<strong>G = 4 帧 (0.2s)</strong>：训练失稳且动作严重漂移，FID 恶化到 0.224，Waypoint 误差高达 85.0 cm（滑步低是因为几乎静止不响应文本）。",
+            "<strong>G 增大 → 语义更强</strong>：R-Prec 从 33.42% 单调升至 65.47%，FID 从 0.224 降至 0.027。",
+            "<strong>G = 8 vs G = 40</strong>：8 帧在在线改词时切换更快且约束收敛更快；40 帧（2s）整体运动质量与语义最优。"
+          ],
+          foot: "<strong>实证结论：</strong>默认采用 <strong>G = 40 帧 (2s)</strong>，直接印证 Q1 中“短预测窗 vs 长语义连贯”的核心张力。"
+        },
+        steps: {
+          tag: "Table 3 (2) · 扩散去噪步数 K",
+          title: "1–2 步误差雪崩，4–10 步即逼近 100 步质量上限",
+          labels: ["1 步", "2 步", "3 步", "4 步", "10 步*", "100 步"],
+          rprec: [56.74, 61.28, 63.59, 64.41, 65.47, 65.49],
+          wp_cm: [100.2, 16.3, 4.4, 2.7, 2.4, 2.8],
+          defaultIdx: 4,
+          bullets: [
+            "<strong>1–2 步崩溃</strong>：1 步时 Foot Skate 暴涨至 1.405 m/s，Waypoint 误差 100.2 cm，说明原生 DDPM 尚无法一步成型。",
+            "<strong>4 步甜点 (33ms)</strong>：R-Prec 达 64.41%，Waypoint 仅 2.7 cm，满足 20 fps 无缓冲实时交互。",
+            "<strong>10 步 (63ms) vs 100 步</strong>：10 步已几乎追平 100 步（R-Prec 65.47 vs 65.49，FID 0.027 vs 0.025），边际收益极低。"
+          ],
+          foot: "<strong>实证结论：</strong>混合紧凑潜空间使 ARDY 仅需 <strong>4–10 步</strong>即达到高质量，是实现实时性的关键基石。"
+        },
+        patch: {
+          tag: "Table 3 (3) · Tokenizer Patch 大小 P",
+          title: "P=1 训练失稳，P=8 丢失高频姿态细节，P=4 为黄金平衡",
+          labels: ["Patch 1", "Patch 4*", "Patch 8"],
+          rprec: [44.45, 65.47, 68.01],
+          wp_cm: [77.5, 2.4, 10.0],
+          defaultIdx: 1,
+          bullets: [
+            "<strong>P = 1（逐帧）</strong>：前期学得快但后期训练发散，Waypoint 误差高达 77.5 cm，FID 退化至 0.152。",
+            "<strong>P = 4（0.2s/token）</strong>：约束精度全面最优（Waypoint 2.4 cm、Keyframe 2.3 cm、Skate 0.250）。",
+            "<strong>P = 8（0.4s/token）</strong>：压缩更狠使文本 R-Prec 微升至 68.01%，但细粒度姿态损失导致滑步升至 0.317、Waypoint 误差暴增至 10.0 cm。"
+          ],
+          foot: "<strong>实证结论：</strong>Patch 压缩带来语义学习与细粒度控制的经典权衡，<strong>P = 4</strong> 是最佳折中点。"
+        }
+      };
+
+      var svg = document.getElementById("abChart");
+      var tabs = document.querySelectorAll("#abTabs .seg-btn");
+
+      function render(key) {
+        tabs.forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-tab") === key); });
+        var d = datasets[key];
+        document.getElementById("insTag").textContent = d.tag;
+        document.getElementById("insTitle").textContent = d.title;
+        document.getElementById("insList").innerHTML = d.bullets.map(function (t) { return "<li>" + t + "</li>"; }).join("");
+        document.getElementById("insFoot").innerHTML = d.foot;
+
+        var n = d.labels.length;
+        var padL = 56, padR = 76, padT = 22, padB = 28;
+        var W = 640 - padL - padR;
+        var H = 198 - padT - padB;
+        var stepX = n > 1 ? W / (n - 1) : 0;
+
+        function yR(val) {
+          // 30..72 -> H..0
+          return padT + H * (1 - (val - 28) / 46);
+        }
+        function yE(val) {
+          // log-like clamped 0..105 cm for visual clarity so 2..10 cm differences stay readable!
+          var norm = Math.log10(val + 1) / Math.log10(110);
+          return padT + H * (1 - norm);
+        }
+
+        var parts = [];
+        // Grid lines
+        [35, 50, 65].forEach(function (v) {
+          var y = yR(v);
+          parts.push('<line x1="' + padL + '" y1="' + y + '" x2="' + (padL + W) + '" y2="' + y + '" stroke="#E5E5EA" stroke-dasharray="3 3"/>');
+          parts.push('<text x="' + (padL - 8) + '" y="' + (y + 3) + '" text-anchor="end" font-size="10" fill="#0071E3">' + v + '%</text>');
+        });
+        [2, 10, 50, 100].forEach(function (v) {
+          var y = yE(v);
+          parts.push('<text x="' + (padL + W + 28) + '" y="' + (y + 3) + '" text-anchor="start" font-size="10" fill="#C92A2A">' + v + 'cm</text>');
+        });
+
+        // Highlight default column
+        var defX = padL + d.defaultIdx * stepX;
+        parts.push('<rect x="' + (defX - 24) + '" y="' + (padT - 8) + '" width="48" height="' + (H + 14) + '" rx="6" fill="rgba(0,113,227,0.08)"/>');
+
+        // Polylines
+        var ptsR = d.rprec.map(function (v, i) { return (padL + i * stepX).toFixed(1) + "," + yR(v).toFixed(1); }).join(" ");
+        var ptsE = d.wp_cm.map(function (v, i) { return (padL + i * stepX).toFixed(1) + "," + yE(v).toFixed(1); }).join(" ");
+        parts.push('<polyline fill="none" stroke="#0071E3" stroke-width="2.4" points="' + ptsR + '"/>');
+        parts.push('<polyline fill="none" stroke="#C92A2A" stroke-width="2.2" stroke-dasharray="5 3" points="' + ptsE + '"/>');
+
+        // Points & Labels
+        d.labels.forEach(function (lb, i) {
+          var x = padL + i * stepX;
+          var yr = yR(d.rprec[i]);
+          var ye = yE(d.wp_cm[i]);
+          parts.push('<circle cx="' + x + '" cy="' + yr + '" r="4.5" fill="#0071E3" stroke="#FFF" stroke-width="1.5"/>');
+          parts.push('<text x="' + x + '" y="' + (yr - 9) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0071E3">' + d.rprec[i].toFixed(1) + '</text>');
+
+          parts.push('<circle cx="' + x + '" cy="' + ye + '" r="4.2" fill="#C92A2A" stroke="#FFF" stroke-width="1.5"/>');
+          var dyE = Math.abs(ye - yr) < 18 ? 16 : -8;
+          parts.push('<text x="' + x + '" y="' + (ye + dyE) + '" text-anchor="middle" font-size="10" font-weight="600" fill="#C92A2A">' + d.wp_cm[i].toFixed(1) + 'cm</text>');
+
+          parts.push('<text x="' + x + '" y="' + (198 - 8) + '" text-anchor="middle" font-size="11" font-weight="' + (i === d.defaultIdx ? '700' : '500') + '" fill="' + (i === d.defaultIdx ? '#0071E3' : '#424245') + '">' + lb + '</text>');
+        });
+
+        svg.innerHTML = parts.join("");
+      }
+
+      tabs.forEach(function (b) {
+        b.addEventListener("click", function () { render(b.getAttribute("data-tab")); });
+      });
+      render("horizon");
+    })();
+  </script>
+</body>
+</html>

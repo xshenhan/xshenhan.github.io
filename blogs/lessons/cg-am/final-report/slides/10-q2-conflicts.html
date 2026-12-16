@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>10 · Q2: Conflict Resolution Strategy</title>
+  <link rel="stylesheet" href="../assets/slide.css" />
+  <style>
+    .q2-grid {
+      display: grid;
+      grid-template-columns: 1.24fr 1fr;
+      gap: 18px;
+      flex: 1;
+      min-height: 0;
+    }
+    .sim-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .conflict-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      flex: 1;
+    }
+    .cf-card {
+      background: #FFFFFF;
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .cf-card--warn { border-top: 3px solid var(--danger); }
+    .cf-card--good { border-top: 3px solid var(--accent); }
+    .cf-card p, .cf-card li { font-size: 12.6px; line-height: 1.48; color: var(--ink-secondary); }
+    .pyramid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .tier {
+      border-radius: 9px;
+      padding: 10px 13px;
+      border: 1px solid var(--hairline);
+      background: #FFFFFF;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .tier__lvl {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .tier__body { font-size: 12.4px; line-height: 1.44; color: var(--ink-secondary); }
+    .tier__body strong { color: var(--ink); }
+    .scenario-bar {
+      background: #FFFFFF;
+      border: 1px solid var(--hairline);
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 12.8px;
+      color: var(--ink);
+    }
+  </style>
+</head>
+<body>
+  <div class="slide-viewport">
+    <section class="slide">
+      <header class="slide-head">
+        <div>
+          <div class="slide-eyebrow">09 · Critical Question 2</div>
+          <h1 class="slide-title">当文本、路径与关键帧要求冲突时，系统应如何取舍？</h1>
+          <p class="slide-subtitle">先解剖 ARDY 当前“硬覆写主宰”的隐式权重，再给出可落地的<strong>四层仲裁金字塔 + 工程解耦机制</strong>。</p>
+        </div>
+        <span class="slide-badge slide-badge--q">问题 2 / 3</span>
+      </header>
+
+      <div class="slide-body">
+        <div class="q2-grid">
+          <!-- Left: Interactive Conflict Scenario Simulator -->
+          <div class="sim-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div class="card-label" style="margin-bottom:0;">交互式冲突案例推演 · 点击切换冲突类型</div>
+              <div class="seg-control" id="scTabs">
+                <button class="seg-btn is-active" data-sc="speed">速度冲突</button>
+                <button class="seg-btn" data-sc="pose">姿态冲突</button>
+                <button class="seg-btn" data-sc="dir">方向冲突</button>
+              </div>
+            </div>
+
+            <div class="scenario-bar" id="scPrompt"></div>
+
+            <div class="conflict-pair">
+              <div class="cf-card cf-card--warn">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <strong style="font-size:13.5px; color:var(--danger);">A. ARDY 当前隐式行为</strong>
+                  <span class="tag tag--red">隐式硬覆写</span>
+                </div>
+                <div id="scArdy"></div>
+              </div>
+              <div class="cf-card cf-card--good">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <strong style="font-size:13.5px; color:var(--accent);">B. 理想系统仲裁策略</strong>
+                  <span class="tag tag--blue">显式解耦仲裁</span>
+                </div>
+                <div id="scIdeal"></div>
+              </div>
+            </div>
+
+            <div class="callout" style="font-size:12.4px;">
+              <strong>ARDY 机制诊断（Sec. 3.4）：</strong>三路条件强度天然不均——<span class="mono">Root 路径</span>在输入端做<strong>硬覆写</strong>（无 dropout）且先经 Stage 1 锁定；<span class="mono">关键帧</span>通过拼接 + <span class="mono">L_goal</span> 软强化；<span class="mono">文本</span>仅作为单 Token + CFG 注入。冲突时极易引发 Root 强拉与 Body 撕裂。
+            </div>
+          </div>
+
+          <!-- Right: 4-Tier Arbitration Pyramid + Engineering Mechanisms -->
+          <div style="display:flex; flex-direction:column; gap:10px; min-height:0;">
+            <div class="card-label" style="margin-bottom:-2px;">系统级取舍原则：四层仲裁金字塔（从不可违背到可配置）</div>
+            <div class="pyramid">
+              <div class="tier">
+                <span class="tier__lvl tag--red">L0 底线</span>
+                <div class="tier__body"><strong>物理可行性与运动学边界（最高，不可妥协）：</strong>任何冲突组合都不能违背关节限位、骨骼刚性、最大速度/加速度与接触安全；超限必须先投影到可行域再生成。</div>
+              </div>
+              <div class="tier">
+                <span class="tier__lvl tag--blue">L1 几何</span>
+                <div class="tier__body"><strong>显式硬几何约束 &gt; 抽象文本语义：</strong>手工指定的<strong>接触关键帧（抓握/落脚）≥ 安全避障路径 &gt; 抽象文本</strong>；文本自动降级为“风格/情绪修饰”（如保留潜行弯腰姿态）。</div>
+              </div>
+              <div class="tier">
+                <span class="tier__lvl tag--green">L2 解耦</span>
+                <div class="tier__body"><strong>时空与自由度解耦（化解而非粗暴丢弃）：</strong>空间上“下肢跟路径 + 上肢跟文本/末端”；时间上做<strong>弹性时间重参数化（Time-Warping）</strong>，放宽时间戳或自动平滑切步态。</div>
+              </div>
+              <div class="tier">
+                <span class="tier__lvl tag--warn">L3 策略</span>
+                <div class="tier__body"><strong>按应用意图切换优先级模板：</strong>动画制作（关键帧 &gt; 路径 &gt; 文本）、游戏实时操控（最新键盘/摇杆 &gt; 文本 &gt; 旧关键帧，新指令主动失效旧目标）、机器人（安全 &gt; 末端任务 &gt; 文本）。</div>
+              </div>
+            </div>
+
+            <div class="card" style="padding:11px 14px; margin-top:auto;">
+              <div class="card-label">模型与系统层落地三抓手</div>
+              <p style="font-size:12.4px;"><strong>① 前置冲突检测与可行性投影</strong>（检验 |Δp|/Δt 与关键帧 Root 一致性）；<strong>② 分模态独立 CFG 权重</strong> <span class="mono">(w_text, w_root, w_body)</span> 与软容忍带替代刚性覆写；<strong>③ 训练期注入“风格+改写轨迹”部分冲突样本</strong>。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-foot">
+        <span><strong>问题 2 结论</strong>：核心不是“永远丢掉谁”，而是建立 物理可行性 → 任务硬约束 → 自由度/时间解耦 → 用户意图策略 的显式仲裁体系。</span>
+        <span>10 / 12</span>
+      </footer>
+    </section>
+  </div>
+  <script src="../assets/slide-runtime.js"></script>
+  <script>
+    (function () {
+      var scenarios = {
+        speed: {
+          prompt: "<strong>冲突场景 1（速度/步态冲突）：</strong>文本要求 <em>「慢速潜行行走」</em>，但用户在 2 秒后放置了 8 米远的 Root 路点（隐含 4 m/s 冲刺速度）。",
+          ardy: "<p>Root 硬覆写与 Stage 1 强行生成 4 m/s 根位移，而 Body 受「慢速潜行」文本先验牵制步幅不足 → 产生<strong>严重脚底漂移滑步</strong>或直接放弃潜行姿态。</p><p style='margin-top:6px;color:#6E6E73;'>原因：缺乏速度可行性检查，训练集中未见过慢行文本配高速根位移。</p>",
+          ideal: "<p><strong>① 弹性时间重参数化：</strong>若场景允许，保持路径几何与「慢速潜行」语义，自动放宽到达时间（2s → 6s）并提示用户；</p><p style='margin-top:6px;'><strong>② 若截止时间刚性：</strong>以可行速度优先切换步态为「低姿快跑」，通过<strong>空间解耦</strong>在躯干/手臂保留「潜行低伏」风格。</p>"
+        },
+        pose: {
+          prompt: "<strong>冲突场景 2（姿态/关键帧冲突）：</strong>文本要求 <em>「向前高跳并挥手」</em>，但同时在第 30 帧强制指定了一个<em>「低蹲抱膝」</em>的全身关键帧。",
+          ardy: "<p>Root 轨迹与全身关键帧的 <span class='mono'>L_goal</span> 强约束把第 30 帧拉向低蹲，而文本 CFG 仍在驱动起跳上肢动作 → 在关键帧前后出现<strong>剧烈加速度跳变、关节扭曲或瞬间弹出</strong>。</p><p style='margin-top:6px;color:#6E6E73;'>原因：关键帧与文本共享同一时刻，模型无显式优先级仲裁。</p>",
+          ideal: "<p><strong>① 局部硬关键帧优先：</strong>在关键帧时间窗 [t−Δ, t+Δ] 内降低文本 CFG 权重，确保以自然过渡姿势准确命中全身关键帧；</p><p style='margin-top:6px;'><strong>② 时域分段拼接：</strong>将文本动作重排至关键帧之后（先低蹲蓄力 → 再起跳挥手），或仅锁定下半身/末端并允许上肢响应挥手。</p>"
+        },
+        dir: {
+          prompt: "<strong>冲突场景 3（方向/交互冲突）：</strong>文本提示 <em>「稳步向左前方行走」</em>，但玩家通过鼠标/键盘实时给出<em>「向右急转弯」</em>的稠密根路径。",
+          ardy: "<p>由于 Root 路径逐帧硬覆写，角色根节点被迫向右移动，但文本语义仍偏向左转，可能导致<strong>上半身朝向拧巴、脚步交叉绊倒或滑步加剧</strong>。</p><p style='margin-top:6px;color:#6E6E73;'>原因：实时交互中旧文本未随新路径意图自动失效或降权。</p>",
+          ideal: "<p><strong>① 实时操控意图优先（Recency + Specificity）：</strong>在游戏/交互模式下，最新键鼠路径覆盖旧文本中的方向词（左/右），同时保留非冲突修饰词（如「稳步」）；</p><p style='margin-top:6px;'><strong>② 冲突词过滤/软化：</strong>前端语义解析剥离与新轨迹冲突的方向限定，仅将风格/节奏保留给 Body 通道。</p>"
+        }
+      };
+
+      var tabs = document.querySelectorAll("#scTabs .seg-btn");
+      function render(key) {
+        tabs.forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-sc") === key); });
+        var s = scenarios[key];
+        document.getElementById("scPrompt").innerHTML = s.prompt;
+        document.getElementById("scArdy").innerHTML = s.ardy;
+        document.getElementById("scIdeal").innerHTML = s.ideal;
+      }
+
+      tabs.forEach(function (b) {
+        b.addEventListener("click", function () { render(b.getAttribute("data-sc")); });
+      });
+      render("speed");
+    })();
+  </script>
+</body>
+</html>

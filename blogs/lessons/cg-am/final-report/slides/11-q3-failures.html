@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>11 · Q3: Failure Modes & Limitations</title>
+  <link rel="stylesheet" href="../assets/slide.css" />
+  <style>
+    .fail-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: 1fr 1fr;
+      gap: 14px;
+      flex: 1;
+      min-height: 0;
+    }
+    .fail-card {
+      background: #FFFFFF;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .fail-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .fail-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--danger);
+      background: var(--danger-soft);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .fail-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+    .fail-cause {
+      font-size: 11.8px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .fail-desc {
+      font-size: 12.3px;
+      line-height: 1.45;
+      color: var(--ink-secondary);
+    }
+    .fail-scene {
+      margin-top: auto;
+      padding-top: 6px;
+      border-top: 1px solid var(--hairline);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="slide-viewport">
+    <section class="slide">
+      <header class="slide-head">
+        <div>
+          <div class="slide-eyebrow">10 · Critical Question 3</div>
+          <h1 class="slide-title">分析 ARDY 在何种场景下可能失效？</h1>
+          <p class="slide-subtitle">结合论文架构（混合表征、Patch=4、8s 窗口、纯运动学训练）与 Sec. 7 局限性，系统诊断六类高风险失效边界。</p>
+        </div>
+        <span class="slide-badge slide-badge--q">问题 3 / 3</span>
+      </header>
+
+      <div class="slide-body">
+        <div class="fail-grid">
+          <article class="fail-card">
+            <div class="fail-head">
+              <span class="fail-num">F1 · 物理动力学</span>
+              <span class="tag tag--red">高危</span>
+            </div>
+            <div class="fail-title">强物理接触、外力扰动与极限平衡</div>
+            <div class="fail-cause">根因：纯运动学模型，无物理引擎与动力学约束（Sec. 7）</div>
+            <p class="fail-desc">仅靠 0.01 权重滑步损失无法约束动量、摩擦力与支撑多边形；受推搡、负重搬运、急停急转、上下复杂斜坡/楼梯时会出现<strong>严重滑步、浮脚、抖动甚至违背重力规律</strong>。</p>
+            <div class="fail-scene"><strong>典型失效：</strong>直接部署到人形机器人真机控制易摔倒，必须串联物理跟踪器（如 SONIC / BeyondMimic）。</div>
+          </article>
+
+          <article class="fail-card">
+            <div class="fail-head">
+              <span class="fail-num">F2 · 长程记忆</span>
+              <span class="tag tag--red">高危</span>
+            </div>
+            <div class="fail-title">超 8s/10s 远期规划与多阶段记忆</div>
+            <div class="fail-cause">根因：训练上限 10s，推理窗口硬截断 ≤ 8s（Sec. 4.1 &amp; 7）</div>
+            <p class="fail-desc">超过 8s 的远期目标被直接丢弃，进入窗口前角色完全无法提前规划绕行；超长复合指令（跨数十秒）会因历史截断而<strong>遗忘前置阶段、重复或遗漏动作</strong>，原始帧记忆也难以扩展。</p>
+            <div class="fail-scene"><strong>典型失效：</strong>大地图迷宫导航、跨分钟叙事表演与长流程家务任务。</div>
+          </article>
+
+          <article class="fail-card">
+            <div class="fail-head">
+              <span class="fail-num">F3 · 场景交互</span>
+              <span class="tag tag--warn">高发</span>
+            </div>
+            <div class="fail-title">复杂人-物 / 人-场景几何交互与避障</div>
+            <div class="fail-cause">根因：无 3D 场景网格、点云、障碍物或物体状态条件</div>
+            <p class="fail-desc">模型仅看到抽象运动学坐标与文本，不感知墙面、桌椅高度、门把手轨迹或另一角色位置；若无人工密集标定末端关键帧，极易出现<strong>手脚穿模、坐偏、抓空与撞墙</strong>。</p>
+            <div class="fail-scene"><strong>典型失效：</strong>狭窄室内穿梭、精细搬运操作、双人对抗/协作交互。</div>
+          </article>
+
+          <article class="fail-card">
+            <div class="fail-head">
+              <span class="fail-num">F4 · 高频响应</span>
+              <span class="tag tag--warn">结构受限</span>
+            </div>
+            <div class="fail-title">高频瞬态动作与毫秒级急剧响应</div>
+            <div class="fail-cause">根因：20 fps + Patch P=4 (200ms) + G=40 (2s) + 27 关节骨架</div>
+            <p class="fail-desc">4 帧打包与 FSQ 量化会平滑掉极短瞬态冲击与微幅震颤；27 关节不含精细手指/面部；默认 G=40 帧切换新指令比 G=8 帧偏慢（Sec. 5.3），10 步 + 缓冲延迟 &gt;110ms。</p>
+            <div class="fail-scene"><strong>典型失效：</strong>格斗毫秒级闪避格挡、高速节拍舞蹈踩点、灵巧手抓取操作。</div>
+          </article>
+
+          <article class="fail-card">
+            <div class="fail-head">
+              <span class="fail-num">F5 · 冲突与 OOD</span>
+              <span class="tag tag--warn">鲁棒性边界</span>
+            </div>
+            <div class="fail-title">不可达/矛盾约束与分布外特技动作</div>
+            <div class="fail-cause">根因：约束仅从同条真值采样 + Root 硬覆写无冲突容错</div>
+            <p class="fail-desc">面对手绘超速路径、原地瞬转、互相打架的文本/关键帧，或训练数据稀缺的倒立行走、体操空翻等 OOD 动作，Root 硬覆写强拉导致<strong>姿态崩坏、关节拉扯或僵尸僵直</strong>。</p>
+            <div class="fail-scene"><strong>典型失效：</strong>非专业玩家随意拖拽冲突路径/关键帧，或非拟人/极端特技演出。</div>
+          </article>
+
+          <article class="fail-card">
+            <div class="fail-head">
+              <span class="fail-num">F6 · 长滚与算力</span>
+              <span class="tag tag--blue">工程约束</span>
+            </div>
+            <div class="fail-title">无限长自回归漂移与端侧多实例并发</div>
+            <div class="fail-cause">根因：自回归曝光偏差 + 156M 多步扩散 + Llama-3-8B 文本编码器</div>
+            <p class="fail-desc">长时间无新约束滚动时预测误差逐步反馈进历史，易产生动作退化或活力衰减；33–63ms 依赖桌面级 <strong>RTX 4090</strong>，在多 NPC 同屏游戏或机器人机载芯片上难以同时维持实时性。</p>
+            <div class="fail-scene"><strong>典型失效：</strong>开放世界数十个 NPC 并发驱动、Jetson 边缘端实时部署。</div>
+          </article>
+        </div>
+      </div>
+
+      <footer class="slide-foot">
+        <span><strong>诊断总结</strong>：ARDY 在“开阔平地、单人、≤8s 窗口、合理约束、桌面 GPU”内表现惊艳；越过物理/场景/长记忆/端侧边界则迅速暴露短板。</span>
+        <span>11 / 12</span>
+      </footer>
+    </section>
+  </div>
+  <script src="../assets/slide-runtime.js"></script>
+</body>
+</html>

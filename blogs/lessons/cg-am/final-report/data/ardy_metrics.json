@@ -1,0 +1,78 @@
+{
+  "paper": {
+    "title": "ARDY: Autoregressive Diffusion with Hybrid Representation for Interactive Human Motion Generation",
+    "venue": "SIGGRAPH 2026 (ACM Trans. Graph., Vol. 45, No. 4, Article 86, July 2026)",
+    "arxiv": "2607.08741",
+    "authors": [
+      "Kaifeng Zhao (NVIDIA, ETH Zürich)",
+      "Mathis Petrovich (NVIDIA)",
+      "Haotian Zhang (NVIDIA)",
+      "Tingwu Wang (NVIDIA)",
+      "Siyu Tang (ETH Zürich)",
+      "Davis Rempe (NVIDIA)"
+    ],
+    "model_params_m": 156,
+    "fps": 20,
+    "default_patch_size": 4,
+    "default_horizon_frames": 40,
+    "default_horizon_sec": 2.0,
+    "max_history_sec": 8.0,
+    "max_future_sec": 10.0,
+    "latency_4step_ms_4090": 33,
+    "latency_10step_ms_4090": 63,
+    "bones_rigplay_hours": 700,
+    "bones_rigplay_train_clips": 315000,
+    "bones_rigplay_test_clips": 35000,
+    "bones_rigplay_joints": 27
+  },
+  "table2_ablation": [
+    {"model": "Dataset (GT)", "t_skate": 0.255, "r_prec": 76.56, "fid": 0.000, "c_skate": null, "joint_rot": null, "joint_pos": null, "keyframe": null, "traj": null, "waypoint": null},
+    {"model": "ARDY (Ours)", "t_skate": 0.264, "r_prec": 65.47, "fid": 0.027, "c_skate": 0.250, "joint_rot": 2.23, "joint_pos": 0.025, "keyframe": 0.023, "traj": 0.015, "waypoint": 0.024},
+    {"model": "Explicit representation", "t_skate": 0.365, "r_prec": 53.90, "fid": 0.065, "c_skate": 0.281, "joint_rot": 1.67, "joint_pos": 0.130, "keyframe": 0.136, "traj": 0.033, "waypoint": 0.203},
+    {"model": "Global root decoder", "t_skate": 0.303, "r_prec": 64.94, "fid": 0.028, "c_skate": 0.284, "joint_rot": 2.88, "joint_pos": 0.048, "keyframe": 0.044, "traj": 0.024, "waypoint": 0.060},
+    {"model": "One-stage architecture", "t_skate": 0.264, "r_prec": 65.84, "fid": 0.029, "c_skate": 0.248, "joint_rot": 2.46, "joint_pos": 0.101, "keyframe": 0.079, "traj": 0.017, "waypoint": 0.164}
+  ],
+  "table3_horizon": [
+    {"horizon": 4, "t_skate": 0.151, "r_prec": 33.42, "fid": 0.224, "c_skate": 0.445, "joint_rot": 9.23, "joint_pos": 0.848, "keyframe": 0.864, "traj": 0.864, "waypoint": 0.850},
+    {"horizon": 8, "t_skate": 0.258, "r_prec": 56.70, "fid": 0.037, "c_skate": 0.243, "joint_rot": 3.45, "joint_pos": 0.031, "keyframe": 0.026, "traj": 0.013, "waypoint": 0.020},
+    {"horizon": 12, "t_skate": 0.254, "r_prec": 59.54, "fid": 0.033, "c_skate": 0.247, "joint_rot": 2.94, "joint_pos": 0.033, "keyframe": 0.028, "traj": 0.017, "waypoint": 0.031},
+    {"horizon": 20, "t_skate": 0.255, "r_prec": 63.80, "fid": 0.030, "c_skate": 0.250, "joint_rot": 2.61, "joint_pos": 0.046, "keyframe": 0.037, "traj": 0.014, "waypoint": 0.059},
+    {"horizon": 40, "t_skate": 0.264, "r_prec": 65.47, "fid": 0.027, "c_skate": 0.250, "joint_rot": 2.23, "joint_pos": 0.025, "keyframe": 0.023, "traj": 0.015, "waypoint": 0.024}
+  ],
+  "table3_steps": [
+    {"steps": 1, "t_skate": 0.411, "r_prec": 56.74, "fid": 0.079, "c_skate": 1.405, "joint_rot": 25.39, "joint_pos": 1.040, "keyframe": 1.054, "traj": 1.037, "waypoint": 1.002},
+    {"steps": 2, "t_skate": 0.239, "r_prec": 61.28, "fid": 0.052, "c_skate": 0.360, "joint_rot": 7.96, "joint_pos": 0.174, "keyframe": 0.169, "traj": 0.274, "waypoint": 0.163},
+    {"steps": 3, "t_skate": 0.231, "r_prec": 63.59, "fid": 0.041, "c_skate": 0.254, "joint_rot": 3.58, "joint_pos": 0.053, "keyframe": 0.051, "traj": 0.046, "waypoint": 0.044},
+    {"steps": 4, "t_skate": 0.230, "r_prec": 64.41, "fid": 0.034, "c_skate": 0.249, "joint_rot": 2.68, "joint_pos": 0.034, "keyframe": 0.032, "traj": 0.028, "waypoint": 0.027},
+    {"steps": 10, "t_skate": 0.264, "r_prec": 65.47, "fid": 0.027, "c_skate": 0.250, "joint_rot": 2.23, "joint_pos": 0.025, "keyframe": 0.023, "traj": 0.015, "waypoint": 0.024},
+    {"steps": 100, "t_skate": 0.282, "r_prec": 65.49, "fid": 0.025, "c_skate": 0.257, "joint_rot": 2.71, "joint_pos": 0.030, "keyframe": 0.027, "traj": 0.009, "waypoint": 0.028}
+  ],
+  "table3_patch": [
+    {"patch": 1, "t_skate": 0.298, "r_prec": 44.45, "fid": 0.152, "c_skate": 0.355, "joint_rot": 2.31, "joint_pos": 0.764, "keyframe": 0.816, "traj": 0.790, "waypoint": 0.775},
+    {"patch": 4, "t_skate": 0.264, "r_prec": 65.47, "fid": 0.027, "c_skate": 0.250, "joint_rot": 2.23, "joint_pos": 0.025, "keyframe": 0.023, "traj": 0.015, "waypoint": 0.024},
+    {"patch": 8, "t_skate": 0.317, "r_prec": 68.01, "fid": 0.022, "c_skate": 0.295, "joint_rot": 3.05, "joint_pos": 0.070, "keyframe": 0.062, "traj": 0.018, "waypoint": 0.100}
+  ],
+  "table4_offline": [
+    {"method": "Dataset (HumanML3D)", "r_prec": 0.739, "fid": 0.000, "skate_pct": 7.92, "error_cm": 0.00, "latency_s": null},
+    {"method": "Dataset (Our retarget)", "r_prec": 0.732, "fid": 0.011, "skate_pct": 6.87, "error_cm": 0.00, "latency_s": null},
+    {"method": "MaskControl* (no opt)", "r_prec": 0.760, "fid": 0.050, "skate_pct": 7.27, "error_cm": 46.18, "latency_s": 0.46},
+    {"method": "ARDY* (no opt)", "r_prec": 0.729, "fid": 0.044, "skate_pct": 6.28, "error_cm": 4.15, "latency_s": 0.15},
+    {"method": "MaskControl (with opt)", "r_prec": 0.758, "fid": 0.047, "skate_pct": 7.87, "error_cm": 0.45, "latency_s": 68.65},
+    {"method": "ARDY Opt", "r_prec": 0.721, "fid": 0.088, "skate_pct": 5.87, "error_cm": 0.30, "latency_s": 9.25}
+  ],
+  "table5_autoregressive": {
+    "in_horizon": [
+      {"method": "DiP", "r_prec": 0.609, "fid": 0.967, "skate_pct": 12.29, "error_cm": 9.20, "latency_s": 0.15},
+      {"method": "ARDY (Ours)", "r_prec": 0.690, "fid": 0.092, "skate_pct": 7.07, "error_cm": 2.48, "latency_s": 0.15}
+    ],
+    "out_of_horizon": [
+      {"method": "DiP", "r_prec": 0.599, "fid": 1.453, "skate_pct": 11.07, "error_cm": 17.64, "latency_s": 0.15},
+      {"method": "ARDY (Ours)", "r_prec": 0.684, "fid": 0.100, "skate_pct": 7.63, "error_cm": 2.92, "latency_s": 0.15}
+    ]
+  },
+  "table6_perceptual": [
+    {"criterion": "Motion Quality", "ours": 65.8, "tie": 25.0, "dip": 9.2},
+    {"criterion": "Semantic Alignment", "ours": 67.5, "tie": 25.0, "dip": 7.5},
+    {"criterion": "Goal Accuracy", "ours": 64.6, "tie": 31.2, "dip": 4.2}
+  ]
+}

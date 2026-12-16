@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>03 · Hybrid Representation & Tokenizer</title>
+  <link rel="stylesheet" href="../assets/slide.css" />
+  <style>
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 0;
+    }
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 0;
+    }
+    .mini-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .delta-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="slide-viewport">
+    <section class="slide">
+      <header class="slide-head">
+        <div>
+          <div class="slide-eyebrow">02 · Method Part I — Representation &amp; Tokenizer</div>
+          <h1 class="slide-title">混合表征：显式全局 Root + 压缩 FSQ 潜空间 Body</h1>
+          <p class="slide-subtitle">将“需要全局精确覆写的根节点轨迹”与“高维冗余的全身肢体动态”解耦，并在解码器内部做 Global→Local 变换以抑制滑步。</p>
+        </div>
+        <span class="slide-badge">Sec. 3.1–3.2 · Fig. 2</span>
+      </header>
+
+      <div class="slide-body">
+        <div class="grid-2-wide-left flex-fill">
+          <div class="left-col">
+            <div class="figure-frame flex-fill">
+              <img src="../media/fig2-tokenizer.png" alt="ARDY Motion Tokenizer Architecture" />
+              <div class="figure-cap">Fig. 2：非对称因果自编码器 — Encoder 仅压缩 Patchified Body (P=4 帧)，拼接 Patchified Global Root 构成 Hybrid Token，Decoder 先经 Root Global2Local 再重建身体。</div>
+            </div>
+
+            <div class="eq-box">
+              <div><strong>显式帧定义 (Eq. 1)：</strong> m_root = (p ∈ ℝ³, cos ψ, sin ψ) ∈ ℝ⁵，  m_body = (θ, J, J̇, c)</div>
+              <div><strong>混合 Token (Eq. 3)：</strong> x¹:ᵀ = [ m_root¹:ᵀ ; x_body¹:ᵀ ] ∈ ℝ^(T × (L + 5P))，默认 P=4 帧、L=128 (FSQ 64 级)</div>
+            </div>
+          </div>
+
+          <div class="right-col">
+            <div class="card">
+              <div class="card-label">为什么需要 Hybrid？（解耦设计哲学）</div>
+              <ul class="clean-list">
+                <li><strong>Global Root 显式保留</strong>：避免局部速度积分的长时漂移，且可直接对全局场景里的路径/路点约束做<strong>掩码覆写（Overwriting）</strong>。</li>
+                <li><strong>Body 压缩至 FSQ 潜空间</strong>：将 27 关节的 6D 旋转、位置、速度、触地特征（高维冗余）压缩为 128D 紧凑潜向量，大幅降低少步扩散的学习难度。</li>
+                <li><strong>Causal Attention + Patch P=4</strong>：8 层因果 Transformer 严格保证时间因果性，每次 4 帧（0.2s）打包兼顾效率与细节。</li>
+              </ul>
+            </div>
+
+            <div class="card--white">
+              <div class="card-label">关键工程细节：Decoder 内的 Root Global2Local</div>
+              <p style="margin-bottom: 8px;">生成时用全局坐标 <span class="mono">(p, cosψ, sinψ)</span> 利于精准控位；但解码身体前先转换为<strong>局部根速度 + 高度</strong> <span class="mono">(ψ̇, ṗₓ, ṗ_z, p_y)</span>，恢复平移/旋转不变性，再叠加触地滑步损失：</p>
+              <div class="eq-box" style="font-size: 12px; padding: 7px 10px;">
+                L_skate = ( Σ_{j∈S_f} ĉ_j ‖J̇̂_j‖₂ ) / ( Σ_{j∈S_f} ĉ_j )  ，权重 0.01
+              </div>
+            </div>
+
+            <div class="mini-compare">
+              <div class="card" style="padding: 12px 14px;">
+                <div class="card-label">对比纯显式表征 (Tab. 2)</div>
+                <p style="font-size: 12.5px;">Text FID: <strong>0.027</strong> vs 0.065</p>
+                <p style="font-size: 12.5px;">Waypoint: <strong>2.4 cm</strong> vs 20.3 cm</p>
+                <span class="delta-pill tag--green">误差降低 8.5×</span>
+              </div>
+              <div class="card" style="padding: 12px 14px;">
+                <div class="card-label">去掉 Global2Local (Tab. 2)</div>
+                <p style="font-size: 12.5px;">Text Skate: <strong>0.264</strong> vs 0.303 m/s</p>
+                <p style="font-size: 12.5px;">Waypoint: <strong>2.4 cm</strong> vs 6.0 cm</p>
+                <span class="delta-pill tag--blue">滑步与误差显著下降</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide-foot">
+        <span><strong>Tokenizer 选型</strong>：对比 AE / VAE / FSQ，FSQ (64 levels × 128D) 在 40 帧长窗口下训练最稳定，避免 Vanilla AE 发散。</span>
+        <span>03 / 12</span>
+      </footer>
+    </section>
+  </div>
+  <script src="../assets/slide-runtime.js"></script>
+</body>
+</html>

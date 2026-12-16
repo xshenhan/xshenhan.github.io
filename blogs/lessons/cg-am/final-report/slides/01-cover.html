@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>01 · ARDY Cover</title>
+  <link rel="stylesheet" href="../assets/slide.css" />
+  <style>
+    .cover-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .cover-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .cover-pill {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .cover-h1 {
+      font-size: 36px;
+      font-weight: 750;
+      letter-spacing: -0.03em;
+      line-height: 1.13;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+    .cover-authors {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.4;
+      margin-bottom: 14px;
+    }
+    .cover-authors strong {
+      color: var(--ink-secondary);
+      font-weight: 600;
+    }
+    .teaser-box {
+      flex: 1;
+      min-height: 0;
+      background: #FFFFFF;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .teaser-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+    .q-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .q-chip {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-sm);
+      padding: 10px 13px;
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+    }
+    .q-chip__num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 6px;
+      border-radius: 6px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .q-chip__text {
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="slide-viewport">
+    <section class="slide">
+      <div class="cover-top">
+        <div class="cover-kicker">
+          <span class="cover-pill">SIGGRAPH 2026 · ACM TOG</span>
+          <span>Paper Reading · 实时、可控的人体动作生成</span>
+        </div>
+        <span class="slide-badge">arXiv:2607.08741</span>
+      </div>
+
+      <h1 class="cover-h1">ARDY: Autoregressive Diffusion with Hybrid Representation for Interactive Human Motion Generation</h1>
+      <p class="cover-authors">
+        <strong>Kaifeng Zhao</strong> (NVIDIA, ETH Zürich) · Mathis Petrovich · Haotian Zhang · Tingwu Wang · Siyu Tang (ETH Zürich) · <strong>Davis Rempe</strong> (NVIDIA)
+      </p>
+
+      <div class="kpi-row" style="margin-bottom: 12px;">
+        <div class="kpi">
+          <div class="kpi__val kpi__val--accent">33 ms</div>
+          <div class="kpi__label">4-step 平均生成延迟 (RTX 4090)</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi__val">≤ 8s / 10s</div>
+          <div class="kpi__label">变长历史上下文 / 远期目标视野</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi__val">Hybrid</div>
+          <div class="kpi__label">显式全局 Root + 潜空间 FSQ Body</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi__val">Zero Opt / RL</div>
+          <div class="kpi__label">原生条件扩散，免测试时优化与 RL</div>
+        </div>
+      </div>
+
+      <div class="teaser-box">
+        <img src="../media/fig1-teaser.jpg" alt="ARDY Fig. 1 Teaser" />
+      </div>
+
+      <div class="q-strip">
+        <div class="q-chip">
+          <span class="q-chip__num">Q1</span>
+          <span class="q-chip__text">为什么低延迟、动作连贯和精确控制难以同时兼顾？</span>
+        </div>
+        <div class="q-chip">
+          <span class="q-chip__num">Q2</span>
+          <span class="q-chip__text">当文本、路径与关键帧要求冲突时，系统应如何取舍？</span>
+        </div>
+        <div class="q-chip">
+          <span class="q-chip__num">Q3</span>
+          <span class="q-chip__text">分析论文方法在何种场景下可能失效？</span>
+        </div>
+      </div>
+
+      <footer class="slide-foot">
+        <span><strong>主题</strong>：实时、可控的人体动作生成 · HTML 研究报告</span>
+        <span>01 / 12</span>
+      </footer>
+    </section>
+  </div>
+  <script src="../assets/slide-runtime.js"></script>
+</body>
+</html>
