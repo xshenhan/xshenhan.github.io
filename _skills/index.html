@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Skills — Xiaoshen Han</title>
+    <meta name="description" content="Installable AI agent skill library by Xiaoshen Han for academic paper writing, interactive HTML research slides, and ML environment workflows.">
+    <link rel="canonical" href="https://xshan.site/_skills/">
+    <link rel="stylesheet" href="../stylesheets/styles.296c5c50eea3.css">
+    <style>
+      .skills-hero {
+        padding-bottom: 34px;
+      }
+
+      .skills-kicker {
+        margin-bottom: 10px;
+        color: var(--link);
+        font-size: 0.82rem;
+        font-weight: 650;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .skills-lead {
+        max-width: 70ch;
+        margin-bottom: 18px;
+        color: var(--text);
+      }
+
+      .skills-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 18px;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .skill-list {
+        margin-top: 14px;
+      }
+
+      .skill-row {
+        display: grid;
+        grid-template-columns: 220px minmax(0, 1fr);
+        gap: 24px;
+        padding: 20px 0;
+      }
+
+      .skill-row + .skill-row {
+        border-top: 1px solid var(--line);
+      }
+
+      .skill-name {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.96rem;
+        font-weight: 650;
+        color: var(--heading);
+        margin-bottom: 6px;
+      }
+
+      .skill-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 8px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--muted);
+        background: #fafbfc;
+      }
+
+      .badge--accent {
+        border-color: rgba(22, 125, 157, 0.28);
+        background: rgba(22, 125, 157, 0.07);
+        color: var(--link);
+      }
+
+      .skill-body p {
+        margin-bottom: 10px;
+      }
+
+      .skill-points {
+        margin: 0;
+        padding-left: 18px;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      .skill-points li {
+        margin-bottom: 4px;
+      }
+
+      .skill-path {
+        margin-top: 10px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.82rem;
+        color: var(--muted);
+      }
+
+      .install-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+        margin-top: 18px;
+      }
+
+      .install-card {
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 16px 18px;
+        background: #fafbfc;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .install-card__hd {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .install-card h3 {
+        margin: 0;
+        font-size: 0.96rem;
+      }
+
+      .copy-btn {
+        appearance: none;
+        border: 1px solid #cfd8dd;
+        background: #fff;
+        color: var(--text);
+        border-radius: 999px;
+        padding: 2px 10px;
+        font: inherit;
+        font-size: 0.76rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .copy-btn:hover {
+        border-color: var(--link);
+        color: var(--link);
+      }
+
+      pre.code-block {
+        margin: 0;
+        padding: 12px 14px;
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        background: #fff;
+        color: var(--heading);
+        font: 0.82rem/1.55 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        overflow-x: auto;
+      }
+
+      .tree-block {
+        margin-top: 16px;
+        padding: 16px 18px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: #fafbfc;
+        font: 0.84rem/1.6 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        color: var(--heading);
+        overflow-x: auto;
+      }
+
+      .tree-muted {
+        color: var(--muted);
+      }
+
+      @media (max-width: 860px) {
+        .skill-row {
+          grid-template-columns: 1fr;
+          gap: 10px;
+        }
+        .install-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="site-nav" aria-label="Primary navigation">
+      <div class="site-nav-inner">
+        <a class="site-nav-brand" href="/">Xiaoshen Han</a>
+        <div class="site-nav-menu">
+          <div class="site-nav-links">
+            <a href="/">Home</a>
+            <a href="#catalog">Skills</a>
+            <a href="#install">Install</a>
+            <a href="#structure">Structure</a>
+            <a href="https://github.com/xshenhan/xshenhan-skills">GitHub</a>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <main id="top" class="site-shell">
+      <header class="skills-hero">
+        <div class="skills-kicker">Agent Skills Index</div>
+        <h1>xshenhan-skills</h1>
+        <p class="skills-lead">
+          Personal installable skill library for Claude Code, Codex, and Antigravity agents.
+          Each skill packages a focused <code>SKILL.md</code> workflow with on-demand reference docs,
+          reusable templates, and automated verification scripts.
+        </p>
+        <div class="skills-meta">
+          <span>Repository: <a href="https://github.com/xshenhan/xshenhan-skills">github.com/xshenhan/xshenhan-skills</a></span>
+          <span>Compatible with <code>npx skills</code> · Claude Code Marketplace · Local symlinks</span>
+        </div>
+      </header>
+
+      <section class="content-section" id="catalog" aria-labelledby="catalog-heading">
+        <div class="section-heading">
+          <h2 id="catalog-heading">Available Skills</h2>
+          <span class="section-link" style="color:var(--muted);">3 skills</span>
+        </div>
+
+        <div class="skill-list">
+          <article class="skill-row">
+            <div>
+              <div class="skill-name">slides</div>
+              <div class="skill-badges">
+                <span class="badge badge--accent">HTML Slides</span>
+                <span class="badge">Templates + QA</span>
+              </div>
+            </div>
+            <div class="skill-body">
+              <p>
+                Build interactive, modular HTML academic presentation decks for paper reading,
+                conference talks (SIGGRAPH / CVPR / ICLR / RSS), and group seminars.
+              </p>
+              <ul class="skill-points">
+                <li>One-file-per-slide static web structure with Keynote Minimalist Light design tokens and booktabs tables.</li>
+                <li>Paper-subsection academic writing guidelines (zero AI fluff, canonical JSON metrics verification).</li>
+                <li><code>↓ / ↑ / Space</code> step-by-step animations, auto-hiding audience control bar, and dual-screen Presenter Mode (<code>P</code>).</li>
+                <li>Includes drop-in shell/runtime templates, <code>verify_deck.py</code>, and headless Chrome <code>render_qa.sh</code>.</li>
+              </ul>
+              <div class="skill-path">skills/slides/SKILL.md · reference/ · templates/ · scripts/</div>
+            </div>
+          </article>
+
+          <article class="skill-row">
+            <div>
+              <div class="skill-name">paper-writing-hxs</div>
+              <div class="skill-badges">
+                <span class="badge">LaTeX</span>
+                <span class="badge">CVPR / Robotics</span>
+              </div>
+            </div>
+            <div class="skill-body">
+              <p>
+                Structured writing and editing rules for robotics and computer vision conference papers:
+                sentence clarity, section organization, terminology consistency, LaTeX conventions, and citation honesty.
+              </p>
+              <ul class="skill-points">
+                <li>Enforces claim-to-code verification, consistent experimental definitions, and restrained quantitative wording.</li>
+                <li>Covers abstract, method structure, related-work tone, table formatting, and collaborative Overleaf workflow.</li>
+              </ul>
+              <div class="skill-path">skills/paper-writing-hxs/SKILL.md</div>
+            </div>
+          </article>
+
+          <article class="skill-row">
+            <div>
+              <div class="skill-name">ppu-env-setup</div>
+              <div class="skill-badges">
+                <span class="badge">ML Systems</span>
+                <span class="badge">Internal</span>
+              </div>
+            </div>
+            <div class="skill-body">
+              <p>
+                End-to-end runbook for porting ML frameworks to non-CUDA accelerator clusters:
+                minimal Docker layering without replacing base runtimes, offline asset baking, and hardware smoke testing.
+              </p>
+              <ul class="skill-points">
+                <li>Standardizes build-time asset preparation vs. offline compute-node execution.</li>
+                <li>Requires real training and inference smoke validations before promoting image tags.</li>
+              </ul>
+              <div class="skill-path">skills/ppu-env-setup/SKILL.md · reference/ · examples/</div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="content-section" id="install" aria-labelledby="install-heading">
+        <div class="section-heading">
+          <h2 id="install-heading">Installation</h2>
+        </div>
+
+        <div class="install-grid">
+          <div class="install-card">
+            <div class="install-card__hd">
+              <h3>Universal CLI (<code>npx skills</code>)</h3>
+              <button class="copy-btn" data-copy="npx skills add xshenhan/xshenhan-skills -s slides">Copy</button>
+            </div>
+            <pre class="code-block">npx skills add xshenhan/xshenhan-skills --list
+npx skills add xshenhan/xshenhan-skills
+npx skills add xshenhan/xshenhan-skills -s slides</pre>
+          </div>
+
+          <div class="install-card">
+            <div class="install-card__hd">
+              <h3>Claude Code Marketplace</h3>
+              <button class="copy-btn" data-copy="/plugin marketplace add xshenhan/xshenhan-skills">Copy</button>
+            </div>
+            <pre class="code-block">/plugin marketplace add xshenhan/xshenhan-skills</pre>
+            <p style="margin:0; font-size:0.84rem; color:var(--muted);">
+              Indexed via <code>.claude-plugin/marketplace.json</code>.
+            </p>
+          </div>
+
+          <div class="install-card">
+            <div class="install-card__hd">
+              <h3>Local Symlink Script</h3>
+              <button class="copy-btn" data-copy="bash install.sh --all">Copy</button>
+            </div>
+            <pre class="code-block">bash install.sh              # ~/.claude/skills
+bash install.sh --agents     # ~/.agents/skills
+bash install.sh --codex      # ~/.codex/skills
+bash install.sh --all        # all three</pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="content-section" id="structure" aria-labelledby="structure-heading">
+        <div class="section-heading">
+          <h2 id="structure-heading">Repository Layout</h2>
+        </div>
+        <pre class="tree-block">xshenhan-skills/
+├── .claude-plugin/
+│   └── marketplace.json        <span class="tree-muted"># Claude Code plugin marketplace manifest</span>
+├── install.sh                  <span class="tree-muted"># Symlink installer (--claude / --codex / --agents / --all / -s)</span>
+├── README.md
+└── skills/
+    ├── paper-writing-hxs/
+    │   └── SKILL.md
+    ├── ppu-env-setup/
+    │   ├── SKILL.md
+    │   ├── reference/
+    │   └── examples/
+    └── slides/
+        ├── SKILL.md            <span class="tree-muted"># Modular HTML academic slides workflow</span>
+        ├── reference/          <span class="tree-muted"># design-tokens.md, writing-style.md</span>
+        ├── templates/          <span class="tree-muted"># index.html, presenter.html, assets/, manifest.example.js</span>
+        └── scripts/            <span class="tree-muted"># verify_deck.py, render_qa.sh</span></pre>
+      </section>
+
+      <footer>
+        <p><a href="/">← Back to Xiaoshen Han</a> · Hosted on GitHub Pages.</p>
+      </footer>
+    </main>
+
+    <script>
+      document.querySelectorAll(".copy-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var text = btn.getAttribute("data-copy");
+          if (!navigator.clipboard) return;
+          navigator.clipboard.writeText(text).then(function () {
+            var old = btn.textContent;
+            btn.textContent = "Copied";
+            setTimeout(function () { btn.textContent = old; }, 1400);
+          });
+        });
+      });
+    </script>
+  </body>
+</html>
