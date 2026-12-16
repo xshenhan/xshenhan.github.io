@@ -18,6 +18,14 @@
         "templates/presenter.html"
       ],
       "url": "/.well-known/skills/slides/SKILL.md"
+    },
+    {
+      "name": "paper-writing-hxs",
+      "description": "Writing rules for robotics and computer vision conference papers (CVPR style): sentence craft, structure, terminology consistency, LaTeX formatting, citation honesty, claim-to-code verification, and Overleaf workflow.",
+      "files": [
+        "SKILL.md"
+      ],
+      "url": "/.well-known/skills/paper-writing-hxs/SKILL.md"
     }
   ]
 }

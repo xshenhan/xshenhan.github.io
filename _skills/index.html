@@ -655,8 +655,8 @@
 
           <div class="filter-pills" id="filterPills">
             <button class="filter-btn is-active" data-filter="all">All (3)</button>
-            <button class="filter-btn" data-filter="public">Public · Installable (1)</button>
-            <button class="filter-btn" data-filter="private">Private (2)</button>
+            <button class="filter-btn" data-filter="public">Public · Installable (2)</button>
+            <button class="filter-btn" data-filter="private">Private (1)</button>
             <button class="filter-btn" data-filter="writing">Writing &amp; Talks</button>
             <button class="filter-btn" data-filter="systems">ML Systems</button>
           </div>
@@ -710,7 +710,7 @@
               "Dual-screen Presenter Mode (P) synced via BroadcastChannel",
               "Bundled templates, verify_deck.py, and headless Chrome render_qa.sh"
             ],
-            quickCmd: "npx skills add https://xshan.site",
+            quickCmd: "npx skills add https://xshan.site --skill slides",
             skillMdUrl: "./slides/SKILL.md",
             githubSubpath: "https://github.com/xshenhan/xshenhan.github.io/tree/main/_skills/slides"
           },
@@ -719,7 +719,7 @@
             name: "paper-writing-hxs",
             category: "Writing & Talks",
             catKey: "writing",
-            visibility: "private",
+            visibility: "public",
             icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
             summary: "Structured writing and editing guidelines for robotics and computer vision conference papers: sentence craft, section flow, terminology, and LaTeX conventions.",
             tags: ["LaTeX", "CVPR Style", "Citations", "Overleaf"],
@@ -728,7 +728,9 @@
               "Claim-to-code verification and statistical honesty checks",
               "Standardized LaTeX macros, booktabs tables, and collaborative diffing"
             ],
-            quickCmd: "npx skills add xshenhan/xshenhan-skills -s paper-writing-hxs"
+            quickCmd: "npx skills add https://xshan.site --skill paper-writing-hxs",
+            skillMdUrl: "./paper-writing-hxs/SKILL.md",
+            githubSubpath: "https://github.com/xshenhan/xshenhan.github.io/tree/main/_skills/paper-writing-hxs"
           },
           {
             id: "ppu-env-setup",
@@ -889,11 +891,11 @@
               var showTargets = activeMethod === "curl";
               document.getElementById("mTargets").style.display = showTargets ? "flex" : "none";
               if (activeMethod === "npx") {
-                cmd = "npx skills add https://xshan.site";
-                hint = "Discovers public skills automatically from https://xshan.site/.well-known/skills/index.json (works with Claude Code, Codex, Cursor, and Antigravity).";
+                cmd = "npx skills add https://xshan.site --skill " + skill.id;
+                hint = "Discovers public skills from https://xshan.site/.well-known/skills/index.json (omit --skill to install all public skills).";
               } else if (activeMethod === "curl") {
                 cmd = "curl -fsSL https://xshan.site/_skills/install.sh | bash -s -- " + skill.id + " " + activeTarget;
-                hint = "Downloads the 20 KB static archive directly from xshan.site — no Node.js or GitHub authentication required.";
+                hint = "Downloads the static .tar.gz archive directly from xshan.site — no Node.js or GitHub authentication required.";
               } else {
                 cmd = "npx skills add " + skill.githubSubpath;
                 hint = "Installs directly from the public GitHub subdirectory in xshenhan/xshenhan.github.io.";

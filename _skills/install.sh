@@ -3,13 +3,14 @@
 #
 # Usage:
 #   curl -fsSL https://xshan.site/_skills/install.sh | bash -s -- slides
-#   curl -fsSL https://xshan.site/_skills/install.sh | bash -s -- slides --agents
-#   curl -fsSL https://xshan.site/_skills/install.sh | bash -s -- slides --codex
+#   curl -fsSL https://xshan.site/_skills/install.sh | bash -s -- paper-writing-hxs
+#   curl -fsSL https://xshan.site/_skills/install.sh | bash -s -- all --agents
 #   curl -fsSL https://xshan.site/_skills/install.sh | bash -s -- slides --all
 set -euo pipefail
 
 BASE_URL="${SKILLS_BASE_URL:-https://xshan.site/_skills/dist}"
-SKILL_NAME=""
+PUBLIC_SKILLS=(slides paper-writing-hxs)
+SELECTED=()
 TARGETS=()
 
 while [ $# -gt 0 ]; do
@@ -25,46 +26,50 @@ while [ $# -gt 0 ]; do
       TARGETS+=("${2:?missing path after --target}")
       shift 2
       ;;
+    all)
+      SELECTED=("${PUBLIC_SKILLS[@]}")
+      shift
+      ;;
     -h|--help)
       sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
     *)
-      if [ -z "$SKILL_NAME" ]; then
-        SKILL_NAME="$1"
-      else
-        TARGETS+=("$1")
-      fi
+      SELECTED+=("$1")
       shift
       ;;
   esac
 done
 
-SKILL_NAME="${SKILL_NAME:-slides}"
+if [ "${#SELECTED[@]}" -eq 0 ]; then
+  SELECTED=("${PUBLIC_SKILLS[@]}")
+fi
 if [ "${#TARGETS[@]}" -eq 0 ]; then
   TARGETS=("$HOME/.claude/skills")
 fi
 
-case "$SKILL_NAME" in
-  slides) ;;
-  *)
-    echo "error: public skill '$SKILL_NAME' not found. Available public skills: slides" >&2
-    exit 1
-    ;;
-esac
-
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
-ARCHIVE="$TMP_DIR/$SKILL_NAME.tar.gz"
-echo "Downloading $SKILL_NAME from $BASE_URL/$SKILL_NAME.tar.gz ..."
-curl -fsSL "$BASE_URL/$SKILL_NAME.tar.gz" -o "$ARCHIVE"
-tar -xzf "$ARCHIVE" -C "$TMP_DIR"
+for skill in "${SELECTED[@]}"; do
+  case "$skill" in
+    slides|paper-writing-hxs) ;;
+    *)
+      echo "error: public skill '$skill' not found. Available: ${PUBLIC_SKILLS[*]}" >&2
+      exit 1
+      ;;
+  esac
 
-for target in "${TARGETS[@]}"; do
-  mkdir -p "$target"
-  dest="$target/$SKILL_NAME"
-  rm -rf "$dest"
-  cp -R "$TMP_DIR/$SKILL_NAME" "$dest"
-  echo "Installed $SKILL_NAME -> $dest"
+  ARCHIVE="$TMP_DIR/$skill.tar.gz"
+  echo "Downloading $skill from $BASE_URL/$skill.tar.gz ..."
+  curl -fsSL "$BASE_URL/$skill.tar.gz" -o "$ARCHIVE"
+  tar -xzf "$ARCHIVE" -C "$TMP_DIR"
+
+  for target in "${TARGETS[@]}"; do
+    mkdir -p "$target"
+    dest="$target/$skill"
+    rm -rf "$dest"
+    cp -R "$TMP_DIR/$skill" "$dest"
+    echo "Installed $skill -> $dest"
+  done
 done
