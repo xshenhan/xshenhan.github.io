@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <title>02 · The Real-Time Trilemma</title>
-  <link rel="stylesheet" href="../assets/slide.css" />
+  <link rel="stylesheet" href="../assets/slide.css?v=20261216d" />
   <style>
     .tri-wrap {
       display: flex;
@@ -47,10 +47,10 @@
           <!-- Left: Interactive Paradigm Triangle -->
           <div class="tri-wrap">
             <div class="seg" id="pSeg">
-              <button data-p="offline">离线扩散</button>
+              <button class="is-active" data-p="offline">离线扩散</button>
               <button data-p="short">短窗在线</button>
               <button data-p="latent">纯潜流式</button>
-              <button class="is-active" data-p="ardy">ARDY</button>
+              <button data-p="ardy">ARDY</button>
             </div>
 
             <svg viewBox="0 0 460 315" style="width:100%; max-width:450px;">
@@ -97,7 +97,7 @@
       <span class="pg">02 / 12</span>
     </section>
   </div>
-  <script src="../assets/slide-runtime.js"></script>
+  <script src="../assets/slide-runtime.js?v=20261216d"></script>
   <script>
     (function () {
       function pt(vx, vy, s) { return [230 + (vx - 230) * s, 186 + (vy - 186) * s]; }

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ARDY [SIGGRAPH 2026] — Paper Reading</title>
-  <link rel="stylesheet" href="assets/deck.css" />
+  <link rel="stylesheet" href="assets/deck.css?v=20261216d" />
   <style>
     .notes-panel {
       position: fixed;
@@ -97,7 +97,7 @@
     </aside>
   </div>
 
-  <script src="slides/manifest.js"></script>
+  <script src="slides/manifest.js?v=20261216d"></script>
   <script>
     (function () {
       var slides = window.DECK_MANIFEST.slides;
@@ -174,7 +174,8 @@
         current = index;
         var s = slides[current];
         stepPill.classList.remove("is-visible");
-        frame.src = s.file + (landAtEnd ? "?step=end" : "");
+        var VER = "20261216d";
+        frame.src = s.file + "?v=" + VER + (landAtEnd ? "&step=end" : "");
         sectionPill.textContent = s.section;
         slideCounter.textContent = pad(current + 1) + " / " + pad(slides.length);
         slideTitle.textContent = s.title;
