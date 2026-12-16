@@ -2,8 +2,8 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <title>12 · Summary & Outlook</title>
-  <link rel="stylesheet" href="../assets/slide.css?v=20261216d" />
+  <title>12 · Conclusion & Future Work</title>
+  <link rel="stylesheet" href="../assets/slide.css?v=20261216e" />
   <style>
     .sum-item {
       padding-bottom: 18px;
@@ -11,13 +11,13 @@
     }
     .sum-item:last-child { border-bottom: 0; padding-bottom: 0; }
     .sum-t {
-      font-size: 18px;
+      font-size: 17.5px;
       font-weight: 700;
       color: var(--ink);
       margin-bottom: 5px;
     }
     .sum-d {
-      font-size: 14.5px;
+      font-size: 14.2px;
       color: var(--muted);
       line-height: 1.5;
     }
@@ -38,41 +38,41 @@
   <div class="slide-viewport">
     <section class="slide">
       <header class="hd">
-        <div class="hd__kicker">Summary &amp; Future Directions</div>
-        <h1 class="hd__title">选对混合表征与两阶段解耦，重塑实时可控动作生成前沿</h1>
+        <div class="hd__kicker">7. Conclusion &amp; Future Work</div>
+        <h1 class="hd__title">总结与后续研究方向</h1>
       </header>
 
       <div class="bd">
         <div class="cols-2" style="align-items: start; margin-top: 10px;">
           <div class="stack" style="gap: 18px;">
-            <div class="eyebrow">Key Takeaways</div>
+            <div class="eyebrow">主要技术贡献</div>
             <div class="sum-item">
-              <div class="sum-t">混合表征胜过非此即彼</div>
-              <p class="sum-d">显式全局 Root 承接精确覆写，FSQ 潜空间 Body 承接高质量少步生成，解码端 Global2Local 解决滑步。</p>
+              <div class="sum-t">混合动作表征与 Global2Local 解码</div>
+              <p class="sum-d">全局显式 Root 支持直接覆写与长程防漂移，FSQ 潜空间 Body 压缩高维特征，解码端转局部速度显著减少滑步。</p>
             </div>
             <div class="sum-item">
-              <div class="sum-t">交错两阶段大幅降低控制方差</div>
-              <p class="sum-d">先解根轨迹再补全身姿，无需测试时优化或 RL 即可在 33–63 ms 内同时处理文本与远期运动学约束。</p>
+              <div class="sum-t">交错两阶段自回归扩散去噪</div>
+              <p class="sum-d">每步先预测干净根轨迹再条件化预测身体潜特征，结合 8s 历史与 10s 远期目标，摆脱测试时优化与外挂 RL。</p>
             </div>
             <div class="sum-item">
-              <div class="sum-t">算法与系统协同掩盖延迟</div>
-              <p class="sum-d">B 帧预生成缓冲兼任历史条件，把推理步数与交互流畅度变成连续可调的工程旋钮。</p>
+              <div class="sum-t">延迟感知重规划机制</div>
+              <p class="sum-d">用 B 帧预生成缓冲同步播放并作为历史条件，在 20 fps 下支持 4 步（33 ms）与 10 步（63 ms）流畅在线交互。</p>
             </div>
           </div>
 
           <div class="stack" data-reveal="1" style="gap: 18px; border-left: 1px solid var(--hairline); padding-left: 42px;">
-            <div class="eyebrow">Next Steps</div>
+            <div class="eyebrow">后续研究方向</div>
             <div class="sum-item">
-              <div class="sum-t" style="color:var(--accent);">运动学 + 物理动力学统一建模</div>
-              <p class="sum-d">引入接触力/质心约束或与实时物理控制器闭环，走向真机可用的人形机器人规划器。</p>
+              <div class="sum-t" style="color:var(--accent);">融合动力学与物理仿真</div>
+              <p class="sum-d">在生成模型中引入接触力与质心动力学约束，或与物理跟踪控制器联合建模，提升物理真实性与真机可用性（Sec. 7）。</p>
             </div>
             <div class="sum-item">
-              <div class="sum-t" style="color:var(--accent);">一步快捷扩散 &amp; 结构化长记忆</div>
-              <p class="sum-d">结合 MeanFlow / Consistency 将延迟压入 10 ms 级；以压缩状态记忆突破 8s 截断并接入 3D 场景几何。</p>
+              <div class="sum-t" style="color:var(--accent);">结构化长记忆与少步扩散加速</div>
+              <p class="sum-d">以压缩状态记忆替代原始历史帧拼接以突破 8s 上限，并结合捷径/一致性扩散进一步降低推理步数与算力开销（Sec. 7）。</p>
             </div>
             <div class="sum-item">
-              <div class="sum-t" style="color:var(--accent);">显式冲突仲裁与分模态引导</div>
-              <p class="sum-d">以可行性投影、弹性时间重映射与分通道 CFG 替代刚性覆写，稳健应对真实用户矛盾输入。</p>
+              <div class="sum-t" style="color:var(--accent);">场景几何感知与显式冲突仲裁</div>
+              <p class="sum-d">引入 3D 场景与物体位姿条件，并采用可行域投影与分模态引导，提升复杂环境交互与矛盾输入下的鲁棒性。</p>
             </div>
           </div>
         </div>
@@ -86,6 +86,6 @@
       <span class="pg">12 / 12</span>
     </section>
   </div>
-  <script src="../assets/slide-runtime.js?v=20261216d"></script>
+  <script src="../assets/slide-runtime.js?v=20261216e"></script>
 </body>
 </html>

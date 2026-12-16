@@ -2,8 +2,8 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <title>08 · Ablation & Trade-off Analysis</title>
-  <link rel="stylesheet" href="../assets/slide.css?v=20261216d" />
+  <title>08 · Ablation & Hyperparameter Analysis</title>
+  <link rel="stylesheet" href="../assets/slide.css?v=20261216e" />
   <style>
     .ab-head {
       display: flex;
@@ -37,9 +37,9 @@
       margin-bottom: 22px;
       padding-top: 12px;
       border-top: 1px solid var(--hairline);
-      font-size: 15px;
+      font-size: 14.8px;
       color: var(--ink-2);
-      line-height: 1.48;
+      line-height: 1.5;
     }
     .ab-takeaway strong { color: var(--ink); }
   </style>
@@ -48,8 +48,8 @@
   <div class="slide-viewport">
     <section class="slide">
       <header class="hd" style="margin-bottom: 20px;">
-        <div class="hd__kicker">Experiments · Bones Rigplay Ablations</div>
-        <h1 class="hd__title" id="slideHeadline">混合表征与两阶段解耦是控制精度的决定因素</h1>
+        <div class="hd__kicker">5.2–5.3 Ablation Study &amp; Hyperparameter Analysis</div>
+        <h1 class="hd__title">消融实验与超参数分析</h1>
       </header>
 
       <div class="bd">
@@ -70,55 +70,51 @@
         <div class="ab-takeaway" id="abNote"></div>
       </div>
 
-      <span class="cite-foot">Sec. 5.2–5.3 · Tables 2 &amp; 3 · 5k 唯一动作类别检索评测</span>
+      <span class="cite-foot">Tables 2 &amp; 3 · Bones Rigplay（5k 唯一动作类别检索评测）· Tokenizer 默认选用训练最稳定的 FSQ 64-128</span>
       <span class="pg">08 / 12</span>
     </section>
   </div>
-  <script src="../assets/slide-runtime.js?v=20261216d"></script>
+  <script src="../assets/slide-runtime.js?v=20261216e"></script>
   <script>
     (function () {
       var views = {
         arch: {
           type: "bar",
-          headline: "混合表征与两阶段解耦是控制精度的决定因素",
           legend: '<span><i class="dot" style="background:#0071E3;"></i>Waypoint Error (cm, ↓)</span><span><i class="dot" style="background:#86868B;"></i>Keyframe Body Error (cm, ↓)</span>',
           items: [
             { name: "ARDY (Ours)", wp: 2.4, kf: 2.3, extra: "FID 0.027 · R-Prec 65.5%", ours: true },
-            { name: "去 Global2Local", wp: 6.0, kf: 4.4, extra: "Skate 0.264 → 0.303" },
-            { name: "单阶段联合去噪", wp: 16.4, kf: 7.9, extra: "Waypoint 误差 ↑ 6.8×" },
+            { name: "去 Global2Local", wp: 6.0, kf: 4.4, extra: "Text Skate 0.264 → 0.303" },
+            { name: "单阶段联合去噪", wp: 16.4, kf: 7.9, extra: "Joint Pos 2.5 → 10.1 cm" },
             { name: "纯显式表征", wp: 20.3, kf: 13.6, extra: "FID 0.065 · R-Prec 53.9%" }
           ],
-          note: "<strong>结论：</strong>三项核心设计各司其职——混合表征降维提质（8.5×），两阶段解耦精准控位（6.8×），Decoder 内 Global2Local 抑制滑步（2.5×）。"
+          note: "混合表征将路点误差从 <strong>20.3 cm</strong> 降至 <strong>2.4 cm</strong>（FID 0.065→0.027）；两阶段较单阶段将路点误差从 <strong>16.4 cm</strong> 降至 <strong>2.4 cm</strong>；Global2Local 将文本生成滑步从 0.303 降至 0.264 m/s。"
         },
         horizon: {
           type: "line",
-          headline: "生成窗口过短会漂移崩溃，G=40 质量最优、G=8 响应更快",
           legend: '<span><i class="dot" style="background:#0071E3;"></i>R-Precision (%, ↑)</span><span><i class="dot" style="background:#C92A2A;"></i>Waypoint Error (cm, ↓ 对数轴)</span>',
           labels: ["4 帧", "8 帧", "12 帧", "20 帧", "40 帧*"],
           rprec: [33.42, 56.70, 59.54, 63.80, 65.47],
           wp: [85.0, 2.0, 3.1, 5.9, 2.4],
           defIdx: 4,
-          note: "<strong>结论：</strong>G=4 帧（0.2s）导致训练失稳与漂移（FID 0.224、误差 85cm）；默认 <strong>G=40 帧（2s）</strong> 语义与质量最优，G=8 帧适合极速切词。"
+          note: "窗口 <strong>G=4 帧（0.2s）</strong> 时训练失稳且动作漂移（FID 0.224，路点误差 85.0 cm）；增大至 <strong>G=40 帧（2s）</strong> 语义对齐与动作质量最佳；G=8 帧在在线改词时切换更快。"
         },
         steps: {
           type: "line",
-          headline: "1–2 步扩散误差崩盘，4–10 步即逼近 100 步质量上限",
           legend: '<span><i class="dot" style="background:#0071E3;"></i>R-Precision (%, ↑)</span><span><i class="dot" style="background:#C92A2A;"></i>Waypoint Error (cm, ↓ 对数轴)</span>',
           labels: ["1 步", "2 步", "3 步", "4 步 (33ms)", "10 步* (63ms)", "100 步"],
           rprec: [56.74, 61.28, 63.59, 64.41, 65.47, 65.49],
           wp: [100.2, 16.3, 4.4, 2.7, 2.4, 2.8],
           defIdx: 4,
-          note: "<strong>结论：</strong>紧凑混合潜空间让 <strong>4 步（33ms）</strong> 即可达到 2.7 cm 精度，10 步与 100 步几乎无差（65.47 vs 65.49）。"
+          note: "1–2 步去噪下位置误差（100.2 / 16.3 cm）与滑步明显恶化；<strong>4 步（33 ms）</strong> 可降至 2.7 cm；<strong>10 步（63 ms）</strong> 各项指标已接近 100 步结果（R-Prec 65.47 vs 65.49）。"
         },
         patch: {
           type: "line",
-          headline: "Patch P=1 训练发散、P=8 损失姿态细节，P=4 为最佳平衡",
           legend: '<span><i class="dot" style="background:#0071E3;"></i>R-Precision (%, ↑)</span><span><i class="dot" style="background:#C92A2A;"></i>Waypoint Error (cm, ↓ 对数轴)</span>',
           labels: ["Patch 1 (50ms)", "Patch 4* (200ms)", "Patch 8 (400ms)"],
           rprec: [44.45, 65.47, 68.01],
           wp: [77.5, 2.4, 10.0],
           defIdx: 1,
-          note: "<strong>结论：</strong>P=8 虽微幅提升语义检索（68.0%），但压缩过重使滑步升至 0.317、路点误差扩大 4×；FSQ 64-128 + <strong>P=4</strong> 兼顾稳定与细节。"
+          note: "<strong>P=1</strong>（逐帧）后期训练发散（误差 77.5 cm）；<strong>P=8</strong> 虽小幅提高 R-Prec（68.01%），但压缩过重导致滑步升至 0.317、路点误差升至 10.0 cm；<strong>P=4（200 ms）</strong> 综合表现最均衡。"
         }
       };
 
@@ -129,7 +125,6 @@
         var maxV = 22.0;
         var leftX = 210, barMaxW = 630, rowH = 74, topY = 20;
         var out = [];
-        // Grid lines
         [0, 5, 10, 15, 20].forEach(function (g) {
           var x = leftX + (g / maxV) * barMaxW;
           out.push('<line x1="' + x + '" y1="10" x2="' + x + '" y2="302" stroke="#EBEBF0" stroke-dasharray="3 3"/>');
@@ -201,7 +196,6 @@
         var k = order[idx] || "arch";
         btns.forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-k") === k); });
         var v = views[k];
-        document.getElementById("slideHeadline").textContent = v.headline;
         document.getElementById("abLegend").innerHTML = v.legend;
         document.getElementById("abNote").innerHTML = v.note;
         if (v.type === "bar") renderBar(v); else renderLine(v);

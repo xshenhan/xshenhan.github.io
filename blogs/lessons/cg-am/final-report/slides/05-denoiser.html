@@ -2,8 +2,8 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <title>05 · Two-Stage Autoregressive Denoiser</title>
-  <link rel="stylesheet" href="../assets/slide.css?v=20261216d" />
+  <title>05 · Autoregressive Two-Stage Diffusion Model</title>
+  <link rel="stylesheet" href="../assets/slide.css?v=20261216e" />
   <style>
     .arch-img {
       height: 270px;
@@ -28,13 +28,13 @@
     .step-detail {
       margin-top: 14px;
       display: grid;
-      grid-template-columns: 1.6fr 0.7fr;
+      grid-template-columns: 1.6fr 0.72fr;
       gap: 28px;
       align-items: center;
     }
     .step-copy {
-      font-size: 16px;
-      line-height: 1.55;
+      font-size: 15.5px;
+      line-height: 1.56;
       color: var(--ink-2);
     }
     .step-copy strong { color: var(--ink); }
@@ -49,8 +49,8 @@
   <div class="slide-viewport">
     <section class="slide">
       <header class="hd">
-        <div class="hd__kicker">Method · Two-Stage Diffusion</div>
-        <h1 class="hd__title">交错两阶段去噪：每步先解干净 Root，再条件化生成 Body</h1>
+        <div class="hd__kicker">3.3–3.4 Autoregressive Two-Stage Diffusion Model</div>
+        <h1 class="hd__title">交错两阶段自回归扩散去噪器</h1>
       </header>
 
       <div class="bd">
@@ -60,10 +60,10 @@
 
         <div class="step-bar">
           <div class="seg" id="stSeg">
-            <button class="is-active" data-i="0">1. Root 覆写 &amp; 约束拼接</button>
-            <button data-i="1">2. Root Transformer</button>
-            <button data-i="2">3. Body Transformer</button>
-            <button data-i="3">4. 交错迭代 &amp; 解码</button>
+            <button class="is-active" data-i="0">1. 约束注入</button>
+            <button data-i="1">2. Root 阶段</button>
+            <button data-i="2">3. Body 阶段</button>
+            <button data-i="3">4. 交错迭代</button>
           </div>
           <span class="mono" style="font-size:13px; color:var(--muted);">156M Params · 8L/8H/1024D · LLM2Vec</span>
         </div>
@@ -71,24 +71,24 @@
         <div class="step-detail">
           <div class="step-copy" id="stCopy"></div>
           <div class="gain-stat">
-            <div class="big-num big-num--accent">6.8×</div>
-            <div style="font-size:13.5px; color:var(--muted); margin-top:4px;">相对单阶段路点误差降低<br><span class="mono">2.4 vs 16.4 cm</span></div>
+            <div class="big-num big-num--accent">2.4 cm</div>
+            <div style="font-size:13.5px; color:var(--muted); margin-top:4px;">两阶段路点误差<br>单阶段基线为 <span class="mono">16.4 cm</span></div>
           </div>
         </div>
       </div>
 
-      <span class="cite-foot">Sec. 3.4 · Fig. 3 · Loss = L_hybrid + L_dec + L_goal + L_consist</span>
+      <span class="cite-foot">Sec. 3.3–3.5 · Fig. 3 · 训练目标 L = L_hybrid + L_dec + L_goal + L_consist（Eq. 7–11）</span>
       <span class="pg">05 / 12</span>
     </section>
   </div>
-  <script src="../assets/slide-runtime.js?v=20261216d"></script>
+  <script src="../assets/slide-runtime.js?v=20261216e"></script>
   <script>
     (function () {
       var texts = [
-        "<strong>条件注入：</strong>对当前窗口带噪 Root 直接执行掩码覆写 <span class='mono'>m̃_root = (1−v)⊙m_root + v⊙g_root</span>；身体约束与掩码沿特征维拼接，窗口外远期目标作为额外变长 Token 追加。",
-        "<strong>Stage 1（Root Transformer）：</strong>结合变长历史（≤8s）、文本提示与全时域空间约束，率先预测当前窗口 <span class='mono'>C</span> 个 Token 的干净全局根轨迹，随后 <span class='mono'>detach</span> 传给下一阶段。",
-        "<strong>Stage 2（Body Transformer）：</strong>在已知干净全局根轨迹的条件下预测紧凑潜空间身体 Token；训练中<strong>禁用 Dropout</strong> 以避免稀疏 Root 条件丢失。",
-        "<strong>交错双向耦合：</strong>将两阶段输出拼接并重加噪送入下一步去噪（4 步或 10 步），使 Root 与 Body 持续互相修正，最终经因果解码输出 <span class='mono'>G = 40</span> 帧（2s）显式动作。"
+        "<strong>约束注入：</strong>当前窗口带噪根特征用目标根约束直接覆写 <span class='mono'>m̃_root = (1−v_root)⊙m_root + v_root⊙g_root</span>；身体约束与掩码沿特征维拼接；窗口外远期约束作为额外变长 Token 输入。",
+        "<strong>Root 阶段：</strong>Root Transformer 结合扩散步 <span class='mono'>k</span>、LLM2Vec 文本特征、变长历史（≤8s）与空间约束，先预测当前窗口的干净全局根轨迹 <span class='mono'>m̂_root</span>，并对其梯度截断（<span class='mono'>detach</span>）。",
+        "<strong>Body 阶段：</strong>Body Transformer 以预测的干净全局根轨迹为条件，预测潜空间身体特征 <span class='mono'>x̂_body</span>；网络禁用 Dropout，防止稀疏根约束信息在训练中丢失。",
+        "<strong>交错迭代：</strong>将两阶段输出拼接后重新加噪进入下一步去噪（4 步或 10 步），使根节点与肢体在迭代中持续互相修正；最终经因果解码输出 <span class='mono'>G=40</span> 帧（2s）显式动作。"
       ];
       var btns = document.querySelectorAll("#stSeg button");
       var box = document.getElementById("stCopy");

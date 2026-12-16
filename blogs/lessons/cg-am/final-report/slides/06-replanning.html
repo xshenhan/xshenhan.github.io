@@ -2,8 +2,8 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <title>06 · Latency-Aware Replanning</title>
-  <link rel="stylesheet" href="../assets/slide.css?v=20261216d" />
+  <title>06 · Test-Time Operation & Replanning</title>
+  <link rel="stylesheet" href="../assets/slide.css?v=20261216e" />
   <style>
     .sim-top {
       display: flex;
@@ -19,7 +19,7 @@
     .sim-bottom {
       margin-top: 24px;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: 0.7fr 0.7fr 1.6fr;
       gap: 32px;
       padding-top: 20px;
       border-top: 1px solid var(--hairline);
@@ -34,6 +34,7 @@
       font-size: 14px;
       color: var(--muted);
       margin-top: 4px;
+      line-height: 1.45;
     }
     #bRect, #sRect, #nRect, #iRect, #dLine {
       transition: all 340ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -44,8 +45,8 @@
   <div class="slide-viewport">
     <section class="slide">
       <header class="hd">
-        <div class="hd__kicker">Runtime System · Streaming Inference</div>
-        <h1 class="hd__title">延迟感知重规划：以 B 帧预生成缓冲无缝掩盖扩散耗时</h1>
+        <div class="hd__kicker">4.1 Test-Time Operation</div>
+        <h1 class="hd__title">流式推理与延迟感知重规划</h1>
       </header>
 
       <div class="bd">
@@ -54,7 +55,7 @@
             <button class="is-active" data-m="4step">4-step (33ms, B=0)</button>
             <button data-m="stall">10-step 无缓冲 (B=0)</button>
             <button data-m="10step">10-step (63ms, B=1)</button>
-            <button data-m="heavy">重模型 (115ms, B=2)</button>
+            <button data-m="heavy">更慢模型 (115ms, B=2)</button>
           </div>
           <span class="mono" style="font-size:13.5px; color:var(--muted);">20 fps · 单帧间隔 50 ms</span>
         </div>
@@ -90,32 +91,32 @@
         <div class="sim-bottom">
           <div>
             <div class="metric-val" id="vLat" style="color:var(--accent);">33 ms</div>
-            <div class="metric-sub" id="vLatSub">RTX 4090 单次推理耗时</div>
+            <div class="metric-sub">RTX 4090 单次推理耗时</div>
           </div>
           <div>
             <div class="metric-val" id="vBud">B = 0</div>
             <div class="metric-sub" id="vBudSub">可用时间窗 50 ms</div>
           </div>
           <div>
-            <div class="metric-val" id="vStat" style="color:var(--good);">无掉帧 ✓</div>
-            <div class="metric-sub" id="vNote">缓冲帧同时用于播放与新窗口历史条件</div>
+            <div class="metric-val" id="vStat" style="color:var(--good);">无掉帧</div>
+            <div class="metric-sub" id="vNote"></div>
           </div>
         </div>
       </div>
 
-      <span class="cite-foot">Sec. 4.1 · Fig. 5 · 滑动截断上下文 ≤ 8s · 每步原点归零防长程漂移</span>
+      <span class="cite-foot">Sec. 4.1 · Fig. 5 · 历史与未来约束窗口均截断在 8s 以内；每次滚动前将历史末帧根节点平移至原点</span>
       <span class="pg">06 / 12</span>
     </section>
   </div>
-  <script src="../assets/slide-runtime.js?v=20261216d"></script>
+  <script src="../assets/slide-runtime.js?v=20261216e"></script>
   <script>
     (function () {
       var PX = 2.35, X0 = 330;
       var cfg = {
-        "4step":  { lat: 33,  B: 0, note: "推理 < 50ms，无需缓冲帧即可在下一帧前无缝切换" },
-        "10step": { lat: 63,  B: 1, note: "1 帧缓冲将时间预算扩至 100ms，高精度模型零卡顿" },
-        "stall":  { lat: 63,  B: 0, note: "推理晚到 13ms，播放线程被迫等待或衔接跳变" },
-        "heavy":  { lat: 115, B: 2, note: "2 帧缓冲扩至 150ms，以轻微响应延迟换取流畅播放" }
+        "4step":  { lat: 33,  B: 0, note: "4 步推理耗时 33 ms，小于 20 fps 单帧间隔（50 ms），无需缓冲帧即可在下一帧前完成切换。" },
+        "stall":  { lat: 63,  B: 0, note: "10 步推理耗时 63 ms，超过单帧间隔 13 ms；若不设缓冲帧，主播放线程将出现等待卡顿。" },
+        "10step": { lat: 63,  B: 1, note: "启用 B=1 帧预生成缓冲将预算扩至 100 ms；缓冲帧同时用于当前播放与新窗口的历史条件。" },
+        "heavy":  { lat: 115, B: 2, note: "推理耗时更高时可增大缓冲帧数 B 以避免掉帧，代价是输入到画面响应的延迟增加 B×50 ms。" }
       };
       var order = ["4step", "stall", "10step", "heavy"];
       var btns = document.querySelectorAll("#rSeg button");
@@ -165,7 +166,7 @@
         document.getElementById("vBud").textContent = "B = " + m.B;
         document.getElementById("vBudSub").textContent = "可用时间窗 " + bud + " ms";
         var st = document.getElementById("vStat");
-        st.textContent = ok ? "无掉帧 ✓" : ("超时 +" + (m.lat - bud) + "ms");
+        st.textContent = ok ? "无掉帧" : ("超时 +" + (m.lat - bud) + "ms");
         st.style.color = ok ? "var(--good)" : "var(--danger)";
         document.getElementById("vNote").textContent = m.note;
       }

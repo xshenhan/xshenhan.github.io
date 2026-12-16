@@ -2,17 +2,17 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <title>10 · Conditioning Conflicts & Arbitration</title>
-  <link rel="stylesheet" href="../assets/slide.css?v=20261216d" />
+  <title>10 · Multi-Condition Conflict Analysis</title>
+  <link rel="stylesheet" href="../assets/slide.css?v=20261216e" />
   <style>
     .sc-prompt {
-      font-size: 16px;
+      font-size: 15.5px;
       color: var(--ink);
       font-weight: 600;
-      padding: 14px 18px;
+      padding: 13px 17px;
       background: var(--tint);
       border-radius: 10px;
-      line-height: 1.45;
+      line-height: 1.48;
     }
     .vs-block {
       display: flex;
@@ -29,34 +29,31 @@
     .vs-item__hd {
       font-size: 13px;
       font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.03em;
       margin-bottom: 5px;
     }
     .vs-item p {
-      font-size: 15px;
-      line-height: 1.5;
+      font-size: 14.5px;
+      line-height: 1.52;
       color: var(--ink-2);
     }
     .tier-list {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 10px;
     }
     .tier-row {
       display: grid;
-      grid-template-columns: 72px 1fr;
-      gap: 16px;
+      grid-template-columns: 74px 1fr;
+      gap: 14px;
       align-items: baseline;
-      padding: 10px 12px 14px;
+      padding: 10px 12px 12px;
       border-radius: 9px;
       border-bottom: 1px solid var(--hairline);
       transition: background 240ms ease;
     }
-    .tier-row.is-lit {
-      background: var(--accent-soft);
-    }
-    .tier-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .tier-row:last-child { border-bottom: 0; }
+    .tier-row.is-lit { background: var(--accent-soft); }
     .tier-code {
       font-family: var(--font-mono);
       font-size: 13px;
@@ -64,15 +61,15 @@
       color: var(--accent);
     }
     .tier-name {
-      font-size: 16.5px;
+      font-size: 16px;
       font-weight: 700;
       color: var(--ink);
       margin-bottom: 3px;
     }
     .tier-desc {
-      font-size: 14px;
+      font-size: 13.8px;
       color: var(--muted);
-      line-height: 1.45;
+      line-height: 1.46;
     }
   </style>
 </head>
@@ -80,14 +77,13 @@
   <div class="slide-viewport">
     <section class="slide">
       <header class="hd">
-        <div class="hd__kicker">Critical Analysis · Multi-Condition Arbitration</div>
-        <h1 class="hd__title">多条件冲突时：从隐式 Root 硬覆写走向显式分层仲裁</h1>
+        <div class="hd__kicker">Discussion I · Multi-Condition Conflicts</div>
+        <h1 class="hd__title">多条件冲突分析与取舍机制</h1>
       </header>
 
       <div class="bd">
         <div class="cols-2">
-          <!-- Left: Interactive Scenario Contrast -->
-          <div class="stack" style="gap: 18px;">
+          <div class="stack" style="gap: 16px;">
             <div class="seg" id="cfSeg" style="align-self:flex-start;">
               <button class="is-active" data-c="speed">速度冲突</button>
               <button data-c="pose">姿态冲突</button>
@@ -98,46 +94,45 @@
 
             <div class="vs-block">
               <div class="vs-item">
-                <div class="vs-item__hd" style="color:var(--danger);">ARDY 当前机制（隐式权重失衡）</div>
+                <div class="vs-item__hd" style="color:var(--danger);">ARDY 机制诊断（Sec. 3.4）</div>
                 <p id="cfArdy"></p>
               </div>
               <div class="vs-item vs-item--good">
-                <div class="vs-item__hd" style="color:var(--accent);">分层仲裁方案</div>
+                <div class="vs-item__hd" style="color:var(--accent);">合理取舍方式</div>
                 <p id="cfIdeal"></p>
               </div>
             </div>
           </div>
 
-          <!-- Right: Clean 4-Tier Hierarchy -->
-          <div style="border-left: 1px solid var(--hairline); padding-left: 40px;">
-            <div class="eyebrow" style="margin-bottom: 16px;">系统级取舍优先级（由硬到软）</div>
+          <div style="border-left: 1px solid var(--hairline); padding-left: 38px;">
+            <div class="eyebrow" style="margin-bottom: 14px;">系统分层取舍原则（由硬到软）</div>
             <div class="tier-list" id="tierList">
               <div class="tier-row" data-tier="0">
                 <span class="tier-code" style="color:var(--danger);">L0 底线</span>
                 <div>
-                  <div class="tier-name">物理可行性与运动学边界</div>
-                  <div class="tier-desc">关节限位、最大速度与接触安全不可违背，超限先投影回可行域。</div>
+                  <div class="tier-name">物理与运动学可行域</div>
+                  <div class="tier-desc">最大速度、加速度、关节限位与接触安全为硬边界，超限输入先投影回可行域。</div>
                 </div>
               </div>
               <div class="tier-row" data-tier="1">
                 <span class="tier-code">L1 几何</span>
                 <div>
-                  <div class="tier-name">显式硬约束 &gt; 抽象文本</div>
-                  <div class="tier-desc">接触关键帧 ≥ 避障路径 &gt; 文本语义；文本自动降级为风格修饰。</div>
+                  <div class="tier-name">显式硬约束优先于抽象文本</div>
+                  <div class="tier-desc">局部接触关键帧 ≥ 安全避障路径 &gt; 文本指令；文本退化为动作风格修饰。</div>
                 </div>
               </div>
               <div class="tier-row" data-tier="2">
                 <span class="tier-code" style="color:var(--good);">L2 解耦</span>
                 <div>
-                  <div class="tier-name">自由度解耦与弹性时间重映射</div>
-                  <div class="tier-desc">下肢跟路径 + 上肢跟文本；或放宽时间戳（Time-Warping）化解超速。</div>
+                  <div class="tier-name">部位自由度与时间戳解耦</div>
+                  <div class="tier-desc">空间上按部位解耦（下肢跟路径、上肢跟文本）；时间上对非刚性路点放宽到达时刻。</div>
                 </div>
               </div>
               <div class="tier-row" data-tier="3">
                 <span class="tier-code" style="color:var(--warn);">L3 策略</span>
                 <div>
-                  <div class="tier-name">按交互场景动态切换权重</div>
-                  <div class="tier-desc">动画重关键帧、游戏重最新键鼠、机器人重安全；配合分模态 CFG。</div>
+                  <div class="tier-name">场景优先级与分模态引导</div>
+                  <div class="tier-desc">动画重关键帧、游戏重最新键鼠、机器人重安全；模型侧可用分模态 CFG 与软容忍带替代硬覆写。</div>
                 </div>
               </div>
             </div>
@@ -145,32 +140,32 @@
         </div>
       </div>
 
-      <span class="cite-foot">架构根源：Sec. 3.4 中 Root 硬覆写 &gt; Body 拼接 + L_goal &gt; 文本单 Token CFG，且训练仅采同源真值</span>
+      <span class="cite-foot">成因：ARDY 输入权重不对称（Root 覆写且禁用 Dropout &gt; Body 拼接与 L_goal &gt; 文本单 Token CFG），且训练约束均采自同条真值</span>
       <span class="pg">10 / 12</span>
     </section>
   </div>
-  <script src="../assets/slide-runtime.js?v=20261216d"></script>
+  <script src="../assets/slide-runtime.js?v=20261216e"></script>
   <script>
     (function () {
       var order = ["speed", "pose", "dir"];
       var data = {
         speed: {
           tier: 2,
-          p: "文本「慢速潜行」 vs 路径「2 秒到达 8 米外路点 (4 m/s)」",
-          a: "Root 硬覆写强行生成 4 m/s 根位移，Body 受慢行先验牵制步幅不足 → 产生严重脚底漂移滑步或丢失潜行姿态。",
-          i: "非刚性截止时间下自动拉长耗时（2s→6s）保全慢行；若截止时间刚性，则平滑切换快跑步态并在上肢保留低伏潜行风格。"
+          p: "文本「慢速潜行」与路径「2 秒到达 8 米外路点（均速 4 m/s）」冲突",
+          a: "输入端对 Root 执行掩码覆写且禁用 Dropout，Stage 1 优先锁定 4 m/s 根位移；Stage 2 受慢行文本与同源真值先验牵制，易导致严重滑步或丢失潜行姿态。",
+          i: "先校验速度是否在步态可行域内：若到达时间非刚性，拉长耗时以保全慢行语义与路径几何；若时间刚性，则切换快跑步态并仅在上半身保留低伏潜行姿态。"
         },
         pose: {
           tier: 1,
-          p: "文本「向前高跳挥手」 vs 全身关键帧「第 30 帧低蹲抱膝」",
-          a: "关键帧 L_goal 强拉第 30 帧向低蹲靠拢，而文本 CFG 同步驱动起跳动作 → 帧间加速度跳变、关节扭曲。",
-          i: "在关键帧邻域降低文本 CFG 权重确保平滑命中，随后将起跳动作顺延至关键帧之后（先蓄力再起跳）。"
+          p: "文本「向前高跳挥手」与全身关键帧「第 30 帧低蹲抱膝」冲突",
+          a: "全身关键帧经特征拼接与目标损失 L_goal 强约束第 30 帧姿态，而文本 CFG 在同一时刻驱动起跳动作，导致关键帧邻域出现加速度跳变或关节扭曲。",
+          i: "在关键帧时间窗内降低文本引导权重，保证以连续姿态命中局部硬关键帧；将起跳挥手顺延至关键帧之后，或在允许局部放松时仅锁下肢、上肢响应挥手。"
         },
         dir: {
           tier: 3,
-          p: "文本「稳步向左前方走」 vs 键盘/鼠标实时「向右急转弯」",
-          a: "稠密根轨迹逐帧硬覆写强迫右转，旧文本仍牵引朝向偏左 → 上半身拧巴、步态交叉绊脚。",
-          i: "实时操控优先（Recency + Specificity）：新轨迹自动覆盖旧文本中的方向词，仅保留非冲突风格词（稳步）。"
+          p: "文本「稳步向左前方走」与键鼠实时「向右急转弯」稠密轨迹冲突",
+          a: "逐帧覆写的根轨迹强制向右转向，但旧文本仍保持向左语义输入；模型在训练中未见过方向冲突样本，容易引发躯干扭转不自然或步态交叉。",
+          i: "交互操控中最新显式轨迹优先级高于历史文本方向词：由前端使新轨迹覆盖旧文本的方向约束，仅保留非冲突的速度或风格修饰词（如「稳步」）。"
         }
       };
       var btns = document.querySelectorAll("#cfSeg button");

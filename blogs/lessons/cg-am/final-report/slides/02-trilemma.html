@@ -2,8 +2,8 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <title>02 · The Real-Time Trilemma</title>
-  <link rel="stylesheet" href="../assets/slide.css?v=20261216d" />
+  <title>02 · Problem Formulation</title>
+  <link rel="stylesheet" href="../assets/slide.css?v=20261216e" />
   <style>
     .tri-wrap {
       display: flex;
@@ -12,11 +12,11 @@
       gap: 14px;
     }
     .tri-caption {
-      font-size: 14.5px;
+      font-size: 14.2px;
       color: var(--ink-2);
-      line-height: 1.5;
+      line-height: 1.52;
       text-align: center;
-      max-width: 440px;
+      max-width: 450px;
       min-height: 46px;
     }
     .stat-inline {
@@ -38,13 +38,12 @@
   <div class="slide-viewport">
     <section class="slide">
       <header class="hd">
-        <div class="hd__kicker">Motivation · Core Challenge</div>
-        <h1 class="hd__title">实时可控动作生成面临“速度—连贯—精度”三重张力</h1>
+        <div class="hd__kicker">1. Introduction</div>
+        <h1 class="hd__title">实时、连贯与精确控制的矛盾</h1>
       </header>
 
       <div class="bd">
         <div class="cols-wide-r">
-          <!-- Left: Interactive Paradigm Triangle -->
           <div class="tri-wrap">
             <div class="seg" id="pSeg">
               <button class="is-active" data-p="offline">离线扩散</button>
@@ -60,58 +59,57 @@
               <line x1="230" y1="186" x2="62" y2="262" stroke="#E5E5EA"/>
               <line x1="230" y1="186" x2="398" y2="262" stroke="#E5E5EA"/>
 
-              <polygon id="poly" points="230,58 88,250 372,250" fill="rgba(0,113,227,0.14)" stroke="#0071E3" stroke-width="2.6"/>
-              <circle id="cT" cx="230" cy="58" r="5.5" fill="#0071E3"/>
-              <circle id="cL" cx="88" cy="250" r="5.5" fill="#0071E3"/>
-              <circle id="cR" cx="372" cy="250" r="5.5" fill="#0071E3"/>
+              <polygon id="poly" points="230,162 75,256 390,258" fill="rgba(178,94,9,0.13)" stroke="#B25E09" stroke-width="2.6"/>
+              <circle id="cT" cx="230" cy="162" r="5.5" fill="#B25E09"/>
+              <circle id="cL" cx="75" cy="256" r="5.5" fill="#B25E09"/>
+              <circle id="cR" cx="390" cy="258" r="5.5" fill="#B25E09"/>
 
-              <text x="230" y="20" text-anchor="middle" font-size="15" font-weight="700" fill="#1D1D1F">低延迟实时性</text>
-              <text x="20" y="294" text-anchor="start" font-size="15" font-weight="700" fill="#1D1D1F">动作连贯与长语义</text>
-              <text x="440" y="294" text-anchor="end" font-size="15" font-weight="700" fill="#1D1D1F">精确空间控制</text>
+              <text x="230" y="20" text-anchor="middle" font-size="15" font-weight="700" fill="#1D1D1F">低延迟</text>
+              <text x="24" y="294" text-anchor="start" font-size="15" font-weight="700" fill="#1D1D1F">动作连贯与长语义</text>
+              <text x="436" y="294" text-anchor="end" font-size="15" font-weight="700" fill="#1D1D1F">精确空间控制</text>
             </svg>
 
             <p class="tri-caption" id="pCap"></p>
           </div>
 
-          <!-- Right: 3 Minimalist Structural Tensions -->
-          <div class="stack" style="gap: 28px;" id="tensionList">
+          <div class="stack" style="gap: 26px;" id="tensionList">
             <div class="point" data-idx="0">
-              <div class="point__t">低延迟 ↔ 动作连贯 <span style="color:var(--subtle); font-weight:500;">· 因果视野悖论</span></div>
-              <p class="point__d">短预测窗易漂移（<span class="stat-inline">G=4 帧</span> 时 FID 恶化至 <span class="stat-inline">0.224</span>）；短历史无法追踪非周期多阶段语义（如“走→捡物→再走”）。</p>
+              <div class="point__t">低延迟与动作连贯的矛盾</div>
+              <p class="point__d">预测窗口过短会导致动作漂移（<span class="stat-inline">G=4 帧</span> 时 FID 升至 <span class="stat-inline">0.224</span>、R-Prec 降至 <span class="stat-inline">33.4%</span>）；历史过短则无法判断“走—弯腰捡物—再走”等非周期动作的当前阶段。</p>
             </div>
 
             <div class="point" data-idx="1">
-              <div class="point__t">低延迟 ↔ 精确控制 <span style="color:var(--subtle); font-weight:500;">· 迭代开销冲突</span></div>
-              <p class="point__d">测试时优化精度高但极慢（MaskControl <span class="stat-inline">68.65 s</span>）；若强行压至 <span class="stat-inline">1–2 步</span>去噪，空间误差立即崩盘（<span class="stat-inline">1.04 m</span>）。</p>
+              <div class="point__t">低延迟与精确控制的矛盾</div>
+              <p class="point__d">高精度空间控制常依赖测试时优化（MaskControl 延迟达 <span class="stat-inline">68.65 s</span>）或外挂 RL 策略；若将扩散直接压至 <span class="stat-inline">1–2 步</span>，关节位置误差升至 <span class="stat-inline">1.04 m</span>。</p>
             </div>
 
             <div class="point" data-idx="2">
-              <div class="point__t">动作连贯 ↔ 精确控制 <span style="color:var(--subtle); font-weight:500;">· 表征与预判矛盾</span></div>
-              <p class="point__d">显式空间易覆写却高维难学；纯潜空间连贯却难写回全局 3D 坐标；缺失窗口外视野则无法提前调整步态（DiP 误差 <span class="stat-inline">17.64 cm</span>）。</p>
+              <div class="point__t">动作连贯与精确控制的矛盾</div>
+              <p class="point__d">显式关节空间便于覆写坐标，但高维特征在少步扩散下质量退化（FID <span class="stat-inline">0.065</span>）；纯潜空间难以写回全局坐标；缺乏窗口外视野会导致远期目标误差增大（DiP 为 <span class="stat-inline">17.64 cm</span>）。</p>
             </div>
           </div>
         </div>
       </div>
 
-      <span class="cite-foot">数值依据：ARDY Tables 2–5（Bones Rigplay &amp; HumanML3D）</span>
+      <span class="cite-foot">实证数据来源：ARDY Tables 2–5（Bones Rigplay 与 HumanML3D）</span>
       <span class="pg">02 / 12</span>
     </section>
   </div>
-  <script src="../assets/slide-runtime.js?v=20261216d"></script>
+  <script src="../assets/slide-runtime.js?v=20261216e"></script>
   <script>
     (function () {
       function pt(vx, vy, s) { return [230 + (vx - 230) * s, 186 + (vy - 186) * s]; }
       var order = ["offline", "short", "latent", "ardy"];
       var modes = {
-        offline: { s: [0.16, 0.92, 0.95], c: "#B25E09", f: "rgba(178,94,9,0.13)", focus: 1, t: "MaskControl / Kimodo：全局并行去噪 + 测试优化，质量与精度高，但无法实时交互。" },
-        short:   { s: [0.86, 0.44, 0.46], c: "#C92A2A", f: "rgba(201,42,42,0.12)", focus: 0, t: "DiP / DartControl：响应快，但历史 ≤1s、未来 ≤2s，长程语义与远期目标明显退化。" },
-        latent:  { s: [0.86, 0.88, 0.16], c: "#6E6E73", f: "rgba(110,110,115,0.13)", focus: 2, t: "MotionStreamer：因果潜空间兼顾流式速度与长语义，但缺乏原生空间约束接口。" },
-        ardy:    { s: [0.86, 0.88, 0.90], c: "#0071E3", f: "rgba(0,113,227,0.14)", focus: -1, t: "ARDY：混合表征 + 两阶段去噪 + 8s/10s 上下文 + 缓冲重规划，将帕累托前沿整体外推。" }
+        offline: { s: [0.16, 0.92, 0.95], c: "#B25E09", f: "rgba(178,94,9,0.13)", focus: 1, t: "MaskControl、Kimodo 并行生成整段序列并结合优化，连贯性与精度高，但推理慢，无法在线交互。" },
+        short:   { s: [0.86, 0.44, 0.46], c: "#C92A2A", f: "rgba(201,42,42,0.12)", focus: 0, t: "DiP、DartControl 推理快，但历史 ≤1s、未来 ≤2s，难以处理长语义与窗口外远期目标。" },
+        latent:  { s: [0.86, 0.88, 0.16], c: "#6E6E73", f: "rgba(110,110,115,0.13)", focus: 2, t: "MotionStreamer 采用因果潜空间和长历史，兼顾流式速度与长语义，但不支持空间运动学约束。" },
+        ardy:    { s: [0.86, 0.88, 0.90], c: "#0071E3", f: "rgba(0,113,227,0.14)", focus: -1, t: "ARDY 结合混合表征、两阶段去噪、8s/10s 上下文与缓冲重规划，同时支持流式生成、在线文本与长程控制。" }
       };
       var btns = document.querySelectorAll("#pSeg button");
       var points = document.querySelectorAll("#tensionList .point");
       function renderByIdx(idx) {
-        var k = order[idx] || "ardy";
+        var k = order[idx] || "offline";
         btns.forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-p") === k); });
         var d = modes[k];
         var t = pt(230, 36, d.s[0]), l = pt(62, 262, d.s[1]), r = pt(398, 262, d.s[2]);
