@@ -4,187 +4,601 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Skills — Xiaoshen Han</title>
-    <meta name="description" content="Installable AI agent skill library by Xiaoshen Han for academic paper writing, interactive HTML research slides, and ML environment workflows.">
+    <meta name="description" content="Installable AI agent skill catalog by Xiaoshen Han — interactive HTML academic slides, paper writing rules, and ML environment workflows.">
     <link rel="canonical" href="https://xshan.site/_skills/">
     <link rel="stylesheet" href="../stylesheets/styles.296c5c50eea3.css">
     <style>
-      .skills-hero {
-        padding-bottom: 34px;
+      :root {
+        --surface: #ffffff;
+        --surface-soft: #f7f9fb;
+        --border-hover: rgba(22, 125, 157, 0.38);
+        --public-ink: #117a4b;
+        --public-bg: rgba(17, 122, 75, 0.09);
+        --public-bd: rgba(17, 122, 75, 0.22);
+        --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       }
 
-      .skills-kicker {
+      body {
+        background:
+          radial-gradient(900px 360px at 85% -120px, rgba(22, 125, 157, 0.06), transparent 70%),
+          #ffffff;
+      }
+
+      .skills-shell {
+        width: min(var(--page-width), calc(100% - 64px));
+        margin: 0 auto;
+        padding: 46px 0 56px;
+      }
+
+      /* Hero */
+      .hero {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 28px;
+        flex-wrap: wrap;
+        padding-bottom: 28px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .hero-kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
         margin-bottom: 10px;
         color: var(--link);
-        font-size: 0.82rem;
-        font-weight: 650;
-        letter-spacing: 0.06em;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.07em;
         text-transform: uppercase;
       }
 
-      .skills-lead {
-        max-width: 70ch;
-        margin-bottom: 18px;
+      .hero h1 {
+        margin-bottom: 10px;
+        font-size: clamp(1.9rem, 3.6vw, 2.45rem);
+      }
+
+      .hero-desc {
+        max-width: 62ch;
+        margin-bottom: 0;
+        color: var(--muted);
+        font-size: 0.98rem;
+      }
+
+      .hero-quick {
+        flex: 0 1 420px;
+        background: var(--surface-soft);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 14px 16px;
+      }
+
+      .hero-quick__label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.76rem;
+        font-weight: 650;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 8px;
+      }
+
+      .cmd-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #ffffff;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 8px 10px;
+      }
+
+      .cmd-bar code {
+        flex: 1;
+        min-width: 0;
+        overflow-x: auto;
+        white-space: nowrap;
+        font-family: var(--mono);
+        font-size: 0.81rem;
+        color: var(--heading);
+        scrollbar-width: none;
+      }
+      .cmd-bar code::-webkit-scrollbar { display: none; }
+
+      /* Search & Filter Toolbar */
+      .toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin: 26px 0 22px;
+      }
+
+      .search-box {
+        position: relative;
+        flex: 1 1 300px;
+        max-width: 440px;
+      }
+
+      .search-box svg {
+        position: absolute;
+        left: 13px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 16px;
+        height: 16px;
+        color: var(--muted);
+        pointer-events: none;
+      }
+
+      .search-input {
+        width: 100%;
+        height: 40px;
+        padding: 0 54px 0 38px;
+        border: 1px solid #d5dce1;
+        border-radius: 10px;
+        background: #ffffff;
+        color: var(--heading);
+        font: inherit;
+        font-size: 0.92rem;
+        transition: border-color 160ms ease, box-shadow 160ms ease;
+      }
+
+      .search-input:focus {
+        outline: none;
+        border-color: var(--link);
+        box-shadow: 0 0 0 3px rgba(22, 125, 157, 0.12);
+      }
+
+      .search-kbd {
+        position: absolute;
+        right: 11px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        color: var(--muted);
+        background: var(--surface-soft);
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        padding: 1px 6px;
+        pointer-events: none;
+      }
+
+      .search-clear {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        border: 0;
+        background: var(--surface-soft);
+        color: var(--muted);
+        width: 22px;
+        height: 22px;
+        border-radius: 999px;
+        cursor: pointer;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+      }
+      .search-clear.is-shown { display: inline-flex; }
+
+      .filter-pills {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .filter-btn {
+        appearance: none;
+        border: 1px solid var(--line);
+        background: #ffffff;
+        color: var(--text);
+        font: inherit;
+        font-size: 0.84rem;
+        font-weight: 550;
+        padding: 6px 13px;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: all 140ms ease;
+      }
+
+      .filter-btn:hover {
+        border-color: var(--border-hover);
+        color: var(--link);
+      }
+
+      .filter-btn.is-active {
+        background: var(--heading);
+        border-color: var(--heading);
+        color: #ffffff;
+      }
+
+      .result-meta {
+        font-size: 0.84rem;
+        color: var(--muted);
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      /* Card Grid */
+      .card-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+      }
+
+      .skill-card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 20px 20px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        box-shadow: 0 1px 2px rgba(24, 33, 43, 0.03);
+        transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+      }
+
+      .skill-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--border-hover);
+        box-shadow: 0 12px 28px rgba(24, 33, 43, 0.07);
+      }
+
+      .skill-card--public {
+        border-color: rgba(22, 125, 157, 0.28);
+        box-shadow: 0 2px 10px rgba(22, 125, 157, 0.06);
+      }
+
+      .card-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .card-id {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .card-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: var(--surface-soft);
+        border: 1px solid var(--line);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--link);
+        flex-shrink: 0;
+      }
+
+      .card-name {
+        font-family: var(--mono);
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--heading);
+        line-height: 1.2;
+      }
+
+      .card-cat {
+        font-size: 0.78rem;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+
+      .vis-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 0.74rem;
+        font-weight: 650;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .vis-pill--public {
+        color: var(--public-ink);
+        background: var(--public-bg);
+        border: 1px solid var(--public-bd);
+      }
+
+      .vis-pill--public::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--public-ink);
+      }
+
+      .vis-pill--private {
+        color: var(--muted);
+        background: var(--surface-soft);
+        border: 1px solid var(--line);
+      }
+
+      .card-summary {
+        margin: 0;
+        font-size: 0.91rem;
+        line-height: 1.56;
         color: var(--text);
       }
 
-      .skills-meta {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px 18px;
-        color: var(--muted);
-        font-size: 0.9rem;
-      }
-
-      .skill-list {
-        margin-top: 14px;
-      }
-
-      .skill-row {
-        display: grid;
-        grid-template-columns: 220px minmax(0, 1fr);
-        gap: 24px;
-        padding: 20px 0;
-      }
-
-      .skill-row + .skill-row {
-        border-top: 1px solid var(--line);
-      }
-
-      .skill-name {
-        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-        font-size: 0.96rem;
-        font-weight: 650;
-        color: var(--heading);
-        margin-bottom: 6px;
-      }
-
-      .skill-badges {
+      .tag-row {
         display: flex;
         flex-wrap: wrap;
         gap: 6px;
       }
 
-      .badge {
-        display: inline-flex;
-        align-items: center;
-        padding: 2px 8px;
-        border: 1px solid var(--line);
-        border-radius: 999px;
+      .tag-chip {
         font-size: 0.75rem;
-        font-weight: 600;
+        font-weight: 550;
         color: var(--muted);
-        background: #fafbfc;
-      }
-
-      .badge--accent {
-        border-color: rgba(22, 125, 157, 0.28);
-        background: rgba(22, 125, 157, 0.07);
-        color: var(--link);
-      }
-
-      .skill-body p {
-        margin-bottom: 10px;
-      }
-
-      .skill-points {
-        margin: 0;
-        padding-left: 18px;
-        color: var(--muted);
-        font-size: 0.92rem;
-      }
-
-      .skill-points li {
-        margin-bottom: 4px;
-      }
-
-      .skill-path {
-        margin-top: 10px;
-        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-        font-size: 0.82rem;
-        color: var(--muted);
-      }
-
-      .install-grid {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 18px;
-        margin-top: 18px;
-      }
-
-      .install-card {
+        background: var(--surface-soft);
         border: 1px solid var(--line);
         border-radius: 6px;
-        padding: 16px 18px;
-        background: #fafbfc;
+        padding: 2px 8px;
+      }
+
+      .card-features {
+        margin: 0;
+        padding-left: 16px;
+        font-size: 0.84rem;
+        line-height: 1.5;
+        color: var(--muted);
+      }
+
+      .card-features li { margin-bottom: 3px; }
+
+      .card-foot {
+        margin-top: auto;
+        padding-top: 12px;
+        border-top: 1px solid var(--line);
         display: flex;
         flex-direction: column;
         gap: 10px;
       }
 
-      .install-card__hd {
+      .card-actions {
         display: flex;
         align-items: center;
-        justify-content: space-between;
         gap: 8px;
       }
 
-      .install-card h3 {
-        margin: 0;
-        font-size: 0.96rem;
-      }
-
-      .copy-btn {
+      .btn {
         appearance: none;
         border: 1px solid #cfd8dd;
-        background: #fff;
-        color: var(--text);
-        border-radius: 999px;
-        padding: 2px 10px;
+        background: #ffffff;
+        color: var(--heading);
         font: inherit;
-        font-size: 0.76rem;
+        font-size: 0.82rem;
         font-weight: 600;
+        padding: 7px 13px;
+        border-radius: 8px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        transition: all 140ms ease;
+        text-decoration: none;
+      }
+
+      .btn:hover {
+        border-color: var(--link);
+        color: var(--link);
+        text-decoration: none;
+      }
+
+      .btn--primary {
+        background: var(--link);
+        border-color: var(--link);
+        color: #ffffff;
+        flex: 1;
+      }
+
+      .btn--primary:hover {
+        background: var(--link-hover);
+        border-color: var(--link-hover);
+        color: #ffffff;
+      }
+
+      .btn--copy {
+        padding: 4px 9px;
+        font-size: 0.74rem;
+        border-radius: 6px;
+        flex-shrink: 0;
+      }
+
+      .empty-state {
+        display: none;
+        text-align: center;
+        padding: 52px 20px;
+        border: 1px dashed var(--line);
+        border-radius: 14px;
+        color: var(--muted);
+      }
+      .empty-state.is-shown { display: block; }
+
+      /* Modal */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(24, 33, 43, 0.48);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        z-index: 200;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+
+      .modal-backdrop.is-open { display: flex; }
+
+      .modal {
+        width: min(760px, 100%);
+        max-height: 84vh;
+        background: #ffffff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 24px 64px rgba(24, 33, 43, 0.22);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .modal-hd {
+        padding: 16px 22px;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .modal-hd h3 {
+        margin: 0;
+        font-size: 1.05rem;
+      }
+
+      .modal-close {
+        appearance: none;
+        border: 1px solid var(--line);
+        background: var(--surface-soft);
+        color: var(--text);
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 16px;
+      }
+
+      .modal-bd {
+        padding: 18px 22px 22px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .tab-row {
+        display: inline-flex;
+        background: var(--surface-soft);
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        padding: 3px;
+        gap: 2px;
+        align-self: flex-start;
+      }
+
+      .tab-btn {
+        appearance: none;
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        font: inherit;
+        font-size: 0.82rem;
+        font-weight: 600;
+        padding: 5px 12px;
+        border-radius: 7px;
         cursor: pointer;
       }
 
-      .copy-btn:hover {
-        border-color: var(--link);
-        color: var(--link);
-      }
-
-      pre.code-block {
-        margin: 0;
-        padding: 12px 14px;
-        border: 1px solid var(--line);
-        border-radius: 5px;
-        background: #fff;
+      .tab-btn.is-active {
+        background: #ffffff;
         color: var(--heading);
-        font: 0.82rem/1.55 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-        overflow-x: auto;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
       }
 
-      .tree-block {
-        margin-top: 16px;
-        padding: 16px 18px;
-        border: 1px solid var(--line);
-        border-radius: 6px;
-        background: #fafbfc;
-        font: 0.84rem/1.6 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-        color: var(--heading);
-        overflow-x: auto;
-      }
-
-      .tree-muted {
+      .target-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        font-size: 0.82rem;
         color: var(--muted);
       }
 
-      @media (max-width: 860px) {
-        .skill-row {
-          grid-template-columns: 1fr;
-          gap: 10px;
-        }
-        .install-grid {
-          grid-template-columns: 1fr;
-        }
+      .target-chip {
+        appearance: none;
+        border: 1px solid var(--line);
+        background: #ffffff;
+        color: var(--text);
+        font: inherit;
+        font-size: 0.78rem;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 999px;
+        cursor: pointer;
+      }
+
+      .target-chip.is-active {
+        border-color: var(--link);
+        background: rgba(22, 125, 157, 0.08);
+        color: var(--link);
+      }
+
+      .modal-pre {
+        margin: 0;
+        padding: 14px 16px;
+        background: #18212b;
+        color: #edf2f7;
+        border-radius: 10px;
+        font: 0.83rem/1.6 var(--mono);
+        overflow-x: auto;
+        white-space: pre-wrap;
+        word-break: break-all;
+      }
+
+      .md-preview {
+        margin: 0;
+        padding: 16px 18px;
+        background: var(--surface-soft);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        font: 0.82rem/1.62 var(--mono);
+        color: var(--heading);
+        white-space: pre-wrap;
+        overflow-x: auto;
+        max-height: 56vh;
+      }
+
+      .skills-foot {
+        margin-top: 44px;
+        padding-top: 22px;
+        border-top: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        font-size: 0.88rem;
+        color: var(--muted);
+      }
+
+      @media (max-width: 1020px) {
+        .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+
+      @media (max-width: 720px) {
+        .skills-shell { width: calc(100% - 32px); padding-top: 30px; }
+        .card-grid { grid-template-columns: 1fr; }
+        .hero-quick { flex: 1 1 100%; }
       }
     </style>
   </head>
@@ -196,183 +610,422 @@
           <div class="site-nav-links">
             <a href="/">Home</a>
             <a href="#catalog">Skills</a>
-            <a href="#install">Install</a>
-            <a href="#structure">Structure</a>
+            <a href="/.well-known/skills/index.json">Discovery JSON</a>
             <a href="https://github.com/xshenhan/xshenhan-skills">GitHub</a>
           </div>
         </div>
       </div>
     </nav>
 
-    <main id="top" class="site-shell">
-      <header class="skills-hero">
-        <div class="skills-kicker">Agent Skills Index</div>
-        <h1>xshenhan-skills</h1>
-        <p class="skills-lead">
-          Personal installable skill library for Claude Code, Codex, and Antigravity agents.
-          Each skill packages a focused <code>SKILL.md</code> workflow with on-demand reference docs,
-          reusable templates, and automated verification scripts.
-        </p>
-        <div class="skills-meta">
-          <span>Repository: <a href="https://github.com/xshenhan/xshenhan-skills">github.com/xshenhan/xshenhan-skills</a></span>
-          <span>Compatible with <code>npx skills</code> · Claude Code Marketplace · Local symlinks</span>
+    <main id="catalog" class="skills-shell">
+      <header class="hero">
+        <div>
+          <div class="hero-kicker">Agent Skills Catalog</div>
+          <h1>xshenhan-skills</h1>
+          <p class="hero-desc">
+            Reusable skills for Claude Code, Codex, and Antigravity agents. Public skills can be
+            installed directly from this domain via <code>npx skills</code> or <code>curl</code>;
+            private skills live in <code>xshenhan/xshenhan-skills</code>.
+          </p>
+        </div>
+
+        <div class="hero-quick">
+          <div class="hero-quick__label">
+            <span>Quick Install · Public Skills</span>
+            <span style="color:var(--public-ink);">Live</span>
+          </div>
+          <div class="cmd-bar">
+            <code id="heroCmd">npx skills add https://xshan.site</code>
+            <button class="btn btn--copy" data-copy="npx skills add https://xshan.site">Copy</button>
+          </div>
         </div>
       </header>
 
-      <section class="content-section" id="catalog" aria-labelledby="catalog-heading">
-        <div class="section-heading">
-          <h2 id="catalog-heading">Available Skills</h2>
-          <span class="section-link" style="color:var(--muted);">3 skills</span>
+      <section aria-label="Search and filter skills">
+        <div class="toolbar">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input id="searchInput" class="search-input" type="search" placeholder="Search skills, tags, workflows..." autocomplete="off" />
+            <span id="searchKbd" class="search-kbd">/</span>
+            <button id="searchClear" class="search-clear" type="button" aria-label="Clear search">×</button>
+          </div>
+
+          <div class="filter-pills" id="filterPills">
+            <button class="filter-btn is-active" data-filter="all">All (3)</button>
+            <button class="filter-btn" data-filter="public">Public · Installable (1)</button>
+            <button class="filter-btn" data-filter="private">Private (2)</button>
+            <button class="filter-btn" data-filter="writing">Writing &amp; Talks</button>
+            <button class="filter-btn" data-filter="systems">ML Systems</button>
+          </div>
         </div>
 
-        <div class="skill-list">
-          <article class="skill-row">
-            <div>
-              <div class="skill-name">slides</div>
-              <div class="skill-badges">
-                <span class="badge badge--accent">HTML Slides</span>
-                <span class="badge">Templates + QA</span>
-              </div>
-            </div>
-            <div class="skill-body">
-              <p>
-                Build interactive, modular HTML academic presentation decks for paper reading,
-                conference talks (SIGGRAPH / CVPR / ICLR / RSS), and group seminars.
-              </p>
-              <ul class="skill-points">
-                <li>One-file-per-slide static web structure with Keynote Minimalist Light design tokens and booktabs tables.</li>
-                <li>Paper-subsection academic writing guidelines (zero AI fluff, canonical JSON metrics verification).</li>
-                <li><code>↓ / ↑ / Space</code> step-by-step animations, auto-hiding audience control bar, and dual-screen Presenter Mode (<code>P</code>).</li>
-                <li>Includes drop-in shell/runtime templates, <code>verify_deck.py</code>, and headless Chrome <code>render_qa.sh</code>.</li>
-              </ul>
-              <div class="skill-path">skills/slides/SKILL.md · reference/ · templates/ · scripts/</div>
-            </div>
-          </article>
+        <div class="result-meta">
+          <span id="resultCount">Showing 3 of 3 skills</span>
+          <span>Compatible with Claude Code · Codex · Antigravity</span>
+        </div>
 
-          <article class="skill-row">
-            <div>
-              <div class="skill-name">paper-writing-hxs</div>
-              <div class="skill-badges">
-                <span class="badge">LaTeX</span>
-                <span class="badge">CVPR / Robotics</span>
-              </div>
-            </div>
-            <div class="skill-body">
-              <p>
-                Structured writing and editing rules for robotics and computer vision conference papers:
-                sentence clarity, section organization, terminology consistency, LaTeX conventions, and citation honesty.
-              </p>
-              <ul class="skill-points">
-                <li>Enforces claim-to-code verification, consistent experimental definitions, and restrained quantitative wording.</li>
-                <li>Covers abstract, method structure, related-work tone, table formatting, and collaborative Overleaf workflow.</li>
-              </ul>
-              <div class="skill-path">skills/paper-writing-hxs/SKILL.md</div>
-            </div>
-          </article>
+        <div class="card-grid" id="cardGrid"></div>
 
-          <article class="skill-row">
-            <div>
-              <div class="skill-name">ppu-env-setup</div>
-              <div class="skill-badges">
-                <span class="badge">ML Systems</span>
-                <span class="badge">Internal</span>
-              </div>
-            </div>
-            <div class="skill-body">
-              <p>
-                End-to-end runbook for porting ML frameworks to non-CUDA accelerator clusters:
-                minimal Docker layering without replacing base runtimes, offline asset baking, and hardware smoke testing.
-              </p>
-              <ul class="skill-points">
-                <li>Standardizes build-time asset preparation vs. offline compute-node execution.</li>
-                <li>Requires real training and inference smoke validations before promoting image tags.</li>
-              </ul>
-              <div class="skill-path">skills/ppu-env-setup/SKILL.md · reference/ · examples/</div>
-            </div>
-          </article>
+        <div class="empty-state" id="emptyState">
+          <p style="margin-bottom:10px; font-weight:600; color:var(--heading);">No matching skills found</p>
+          <button class="btn" id="resetFiltersBtn" type="button">Reset search &amp; filters</button>
         </div>
       </section>
 
-      <section class="content-section" id="install" aria-labelledby="install-heading">
-        <div class="section-heading">
-          <h2 id="install-heading">Installation</h2>
-        </div>
-
-        <div class="install-grid">
-          <div class="install-card">
-            <div class="install-card__hd">
-              <h3>Universal CLI (<code>npx skills</code>)</h3>
-              <button class="copy-btn" data-copy="npx skills add xshenhan/xshenhan-skills -s slides">Copy</button>
-            </div>
-            <pre class="code-block">npx skills add xshenhan/xshenhan-skills --list
-npx skills add xshenhan/xshenhan-skills
-npx skills add xshenhan/xshenhan-skills -s slides</pre>
-          </div>
-
-          <div class="install-card">
-            <div class="install-card__hd">
-              <h3>Claude Code Marketplace</h3>
-              <button class="copy-btn" data-copy="/plugin marketplace add xshenhan/xshenhan-skills">Copy</button>
-            </div>
-            <pre class="code-block">/plugin marketplace add xshenhan/xshenhan-skills</pre>
-            <p style="margin:0; font-size:0.84rem; color:var(--muted);">
-              Indexed via <code>.claude-plugin/marketplace.json</code>.
-            </p>
-          </div>
-
-          <div class="install-card">
-            <div class="install-card__hd">
-              <h3>Local Symlink Script</h3>
-              <button class="copy-btn" data-copy="bash install.sh --all">Copy</button>
-            </div>
-            <pre class="code-block">bash install.sh              # ~/.claude/skills
-bash install.sh --agents     # ~/.agents/skills
-bash install.sh --codex      # ~/.codex/skills
-bash install.sh --all        # all three</pre>
-          </div>
-        </div>
-      </section>
-
-      <section class="content-section" id="structure" aria-labelledby="structure-heading">
-        <div class="section-heading">
-          <h2 id="structure-heading">Repository Layout</h2>
-        </div>
-        <pre class="tree-block">xshenhan-skills/
-├── .claude-plugin/
-│   └── marketplace.json        <span class="tree-muted"># Claude Code plugin marketplace manifest</span>
-├── install.sh                  <span class="tree-muted"># Symlink installer (--claude / --codex / --agents / --all / -s)</span>
-├── README.md
-└── skills/
-    ├── paper-writing-hxs/
-    │   └── SKILL.md
-    ├── ppu-env-setup/
-    │   ├── SKILL.md
-    │   ├── reference/
-    │   └── examples/
-    └── slides/
-        ├── SKILL.md            <span class="tree-muted"># Modular HTML academic slides workflow</span>
-        ├── reference/          <span class="tree-muted"># design-tokens.md, writing-style.md</span>
-        ├── templates/          <span class="tree-muted"># index.html, presenter.html, assets/, manifest.example.js</span>
-        └── scripts/            <span class="tree-muted"># verify_deck.py, render_qa.sh</span></pre>
-      </section>
-
-      <footer>
-        <p><a href="/">← Back to Xiaoshen Han</a> · Hosted on GitHub Pages.</p>
+      <footer class="skills-foot">
+        <span><a href="/">← Back to Xiaoshen Han</a></span>
+        <span>Discovery endpoint: <a href="/.well-known/skills/index.json">/.well-known/skills/index.json</a></span>
       </footer>
     </main>
 
+    <!-- Install / Preview Modal -->
+    <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal">
+        <div class="modal-hd">
+          <h3 id="modalTitle">Install</h3>
+          <button class="modal-close" id="modalClose" type="button" aria-label="Close">×</button>
+        </div>
+        <div class="modal-bd" id="modalBody"></div>
+      </div>
+    </div>
+
     <script>
-      document.querySelectorAll(".copy-btn").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          var text = btn.getAttribute("data-copy");
+      (function () {
+        var SKILLS = [
+          {
+            id: "slides",
+            name: "slides",
+            category: "Writing & Talks",
+            catKey: "writing",
+            visibility: "public",
+            icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>',
+            summary: "Build interactive, modular HTML academic presentation decks for paper reading, conference talks (SIGGRAPH / CVPR / ICLR / RSS), and group seminars.",
+            tags: ["HTML Slides", "Dual-Screen", "Keynote Light", "Chrome QA"],
+            features: [
+              "One-file-per-slide static web architecture + booktabs tables",
+              "↓ / ↑ / Space step animations & auto-hiding audience bar",
+              "Dual-screen Presenter Mode (P) synced via BroadcastChannel",
+              "Bundled templates, verify_deck.py, and headless Chrome render_qa.sh"
+            ],
+            quickCmd: "npx skills add https://xshan.site",
+            skillMdUrl: "./slides/SKILL.md",
+            githubSubpath: "https://github.com/xshenhan/xshenhan.github.io/tree/main/_skills/slides"
+          },
+          {
+            id: "paper-writing-hxs",
+            name: "paper-writing-hxs",
+            category: "Writing & Talks",
+            catKey: "writing",
+            visibility: "private",
+            icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
+            summary: "Structured writing and editing guidelines for robotics and computer vision conference papers: sentence craft, section flow, terminology, and LaTeX conventions.",
+            tags: ["LaTeX", "CVPR Style", "Citations", "Overleaf"],
+            features: [
+              "Sentence-level clarity, active conclusions, and anti-cliché rules",
+              "Claim-to-code verification and statistical honesty checks",
+              "Standardized LaTeX macros, booktabs tables, and collaborative diffing"
+            ],
+            quickCmd: "npx skills add xshenhan/xshenhan-skills -s paper-writing-hxs"
+          },
+          {
+            id: "ppu-env-setup",
+            name: "ppu-env-setup",
+            category: "ML Systems",
+            catKey: "systems",
+            visibility: "private",
+            icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>',
+            summary: "End-to-end engineering runbook for porting ML frameworks to non-CUDA accelerator clusters with offline asset baking and hardware smoke validation.",
+            tags: ["Docker", "Offline ML", "Accelerators", "Smoke Tests"],
+            features: [
+              "Minimal Docker layering without disturbing base accelerator runtimes",
+              "Build-time asset baking for offline compute nodes",
+              "Mandatory real-weight training & inference smoke test discipline"
+            ],
+            quickCmd: "npx skills add xshenhan/xshenhan-skills -s ppu-env-setup"
+          }
+        ];
+
+        var activeFilter = "all";
+        var searchQuery = "";
+
+        var grid = document.getElementById("cardGrid");
+        var emptyState = document.getElementById("emptyState");
+        var resultCount = document.getElementById("resultCount");
+        var searchInput = document.getElementById("searchInput");
+        var searchKbd = document.getElementById("searchKbd");
+        var searchClear = document.getElementById("searchClear");
+        var modalBackdrop = document.getElementById("modalBackdrop");
+        var modalTitle = document.getElementById("modalTitle");
+        var modalBody = document.getElementById("modalBody");
+
+        function copyText(text, btn) {
           if (!navigator.clipboard) return;
           navigator.clipboard.writeText(text).then(function () {
+            if (!btn) return;
             var old = btn.textContent;
-            btn.textContent = "Copied";
+            btn.textContent = "Copied ✓";
             setTimeout(function () { btn.textContent = old; }, 1400);
           });
+        }
+
+        function matches(skill) {
+          if (activeFilter === "public" && skill.visibility !== "public") return false;
+          if (activeFilter === "private" && skill.visibility !== "private") return false;
+          if (activeFilter === "writing" && skill.catKey !== "writing") return false;
+          if (activeFilter === "systems" && skill.catKey !== "systems") return false;
+          if (!searchQuery) return true;
+          var haystack = [
+            skill.name,
+            skill.category,
+            skill.visibility,
+            skill.summary,
+            skill.tags.join(" "),
+            skill.features.join(" ")
+          ].join(" ").toLowerCase();
+          return searchQuery.split(/\s+/).every(function (term) {
+            return haystack.indexOf(term) !== -1;
+          });
+        }
+
+        function renderCards() {
+          var list = SKILLS.filter(matches);
+          resultCount.textContent = "Showing " + list.length + " of " + SKILLS.length + " skills";
+          grid.innerHTML = "";
+          emptyState.classList.toggle("is-shown", list.length === 0);
+
+          list.forEach(function (s) {
+            var isPub = s.visibility === "public";
+            var card = document.createElement("article");
+            card.className = "skill-card" + (isPub ? " skill-card--public" : "");
+            card.innerHTML =
+              '<div class="card-top">' +
+                '<div class="card-id">' +
+                  '<span class="card-icon" aria-hidden="true">' + s.icon + '</span>' +
+                  '<div>' +
+                    '<div class="card-name">' + s.name + '</div>' +
+                    '<div class="card-cat">' + s.category + '</div>' +
+                  '</div>' +
+                '</div>' +
+                '<span class="vis-pill ' + (isPub ? "vis-pill--public" : "vis-pill--private") + '">' +
+                  (isPub ? "Public · Installable" : "Private") +
+                '</span>' +
+              '</div>' +
+              '<p class="card-summary">' + s.summary + '</p>' +
+              '<div class="tag-row">' +
+                s.tags.map(function (t) { return '<span class="tag-chip">' + t + '</span>'; }).join("") +
+              '</div>' +
+              '<ul class="card-features">' +
+                s.features.map(function (f) { return '<li>' + f + '</li>'; }).join("") +
+              '</ul>' +
+              '<div class="card-foot">' +
+                '<div class="cmd-bar">' +
+                  '<code>' + s.quickCmd + '</code>' +
+                  '<button class="btn btn--copy" type="button" data-inline-copy>Copy</button>' +
+                '</div>' +
+                '<div class="card-actions">' +
+                  (isPub
+                    ? '<button class="btn btn--primary" type="button" data-open-install="' + s.id + '">Install</button>' +
+                      '<button class="btn" type="button" data-open-md="' + s.id + '">SKILL.md</button>'
+                    : '<button class="btn" style="flex:1;" type="button" data-open-install="' + s.id + '">Install Guide (Private Repo)</button>') +
+                '</div>' +
+              '</div>';
+
+            card.querySelector("[data-inline-copy]").addEventListener("click", function () {
+              copyText(s.quickCmd, this);
+            });
+            card.querySelector("[data-open-install]").addEventListener("click", function () {
+              openInstallModal(s);
+            });
+            var mdBtn = card.querySelector("[data-open-md]");
+            if (mdBtn) {
+              mdBtn.addEventListener("click", function () { openSkillMdModal(s); });
+            }
+            grid.appendChild(card);
+          });
+        }
+
+        function openModal(title, html) {
+          modalTitle.textContent = title;
+          modalBody.innerHTML = html;
+          modalBackdrop.classList.add("is-open");
+        }
+
+        function closeModal() {
+          modalBackdrop.classList.remove("is-open");
+        }
+
+        function openInstallModal(skill) {
+          if (skill.visibility === "public") {
+            var activeMethod = "npx";
+            var activeTarget = "--claude";
+            openModal("Install " + skill.name + " (Public)",
+              '<div class="tab-row" id="mTabs">' +
+                '<button class="tab-btn is-active" data-m="npx">npx skills (Well-Known)</button>' +
+                '<button class="tab-btn" data-m="curl">curl (Zero-dependency)</button>' +
+                '<button class="tab-btn" data-m="github">GitHub Subpath</button>' +
+              '</div>' +
+              '<div class="target-row" id="mTargets" style="display:none;">' +
+                '<span>Target:</span>' +
+                '<button class="target-chip is-active" data-t="--claude">Claude Code (~/.claude/skills)</button>' +
+                '<button class="target-chip" data-t="--agents">Antigravity (~/.agents/skills)</button>' +
+                '<button class="target-chip" data-t="--codex">Codex (~/.codex/skills)</button>' +
+                '<button class="target-chip" data-t="--all">All Three</button>' +
+              '</div>' +
+              '<pre class="modal-pre" id="mCmd"></pre>' +
+              '<p id="mHint" style="margin:0; font-size:0.86rem; color:var(--muted);"></p>' +
+              '<div style="display:flex; gap:10px; align-items:center;">' +
+                '<button class="btn btn--primary" style="flex:0 0 auto;" id="mCopyBtn" type="button">Copy Command</button>' +
+                '<a class="btn" href="./dist/' + skill.id + '.tar.gz" download>Download .tar.gz</a>' +
+                '<a class="btn" href="' + skill.githubSubpath + '" target="_blank" rel="noopener">Browse Files</a>' +
+              '</div>'
+            );
+
+            function renderCmd() {
+              var cmd = "";
+              var hint = "";
+              var showTargets = activeMethod === "curl";
+              document.getElementById("mTargets").style.display = showTargets ? "flex" : "none";
+              if (activeMethod === "npx") {
+                cmd = "npx skills add https://xshan.site";
+                hint = "Discovers public skills automatically from https://xshan.site/.well-known/skills/index.json (works with Claude Code, Codex, Cursor, and Antigravity).";
+              } else if (activeMethod === "curl") {
+                cmd = "curl -fsSL https://xshan.site/_skills/install.sh | bash -s -- " + skill.id + " " + activeTarget;
+                hint = "Downloads the 20 KB static archive directly from xshan.site — no Node.js or GitHub authentication required.";
+              } else {
+                cmd = "npx skills add " + skill.githubSubpath;
+                hint = "Installs directly from the public GitHub subdirectory in xshenhan/xshenhan.github.io.";
+              }
+              document.getElementById("mCmd").textContent = cmd;
+              document.getElementById("mHint").textContent = hint;
+            }
+
+            modalBody.querySelectorAll("#mTabs .tab-btn").forEach(function (b) {
+              b.addEventListener("click", function () {
+                activeMethod = b.getAttribute("data-m");
+                modalBody.querySelectorAll("#mTabs .tab-btn").forEach(function (x) { x.classList.toggle("is-active", x === b); });
+                renderCmd();
+              });
+            });
+            modalBody.querySelectorAll("#mTargets .target-chip").forEach(function (b) {
+              b.addEventListener("click", function () {
+                activeTarget = b.getAttribute("data-t");
+                modalBody.querySelectorAll("#mTargets .target-chip").forEach(function (x) { x.classList.toggle("is-active", x === b); });
+                renderCmd();
+              });
+            });
+            document.getElementById("mCopyBtn").addEventListener("click", function () {
+              copyText(document.getElementById("mCmd").textContent, this);
+            });
+            renderCmd();
+          } else {
+            var privCmd =
+              "# Option 1: npx skills (requires GitHub auth to xshenhan/xshenhan-skills)\n" +
+              "npx skills add xshenhan/xshenhan-skills -s " + skill.id + "\n\n" +
+              "# Option 2: Claude Code Plugin Marketplace\n" +
+              "/plugin marketplace add xshenhan/xshenhan-skills\n\n" +
+              "# Option 3: Local clone + symlink\n" +
+              "git clone git@github.com:xshenhan/xshenhan-skills.git\n" +
+              "cd xshenhan-skills && bash install.sh -s " + skill.id + " --all";
+
+            openModal("Install " + skill.name + " (Private)",
+              '<p style="margin:0; font-size:0.9rem; color:var(--text);">' +
+                'This skill is hosted in the private repository <code>xshenhan/xshenhan-skills</code>. ' +
+                'Authenticate with GitHub CLI (<code>gh auth login</code>) or SSH before installing.' +
+              '</p>' +
+              '<pre class="modal-pre" id="mPrivCmd">' + privCmd + '</pre>' +
+              '<div style="display:flex; gap:10px;">' +
+                '<button class="btn btn--primary" style="flex:0 0 auto;" id="mCopyPriv" type="button">Copy Commands</button>' +
+                '<a class="btn" href="https://github.com/xshenhan/xshenhan-skills" target="_blank" rel="noopener">Open Private Repo</a>' +
+              '</div>'
+            );
+            document.getElementById("mCopyPriv").addEventListener("click", function () {
+              copyText(privCmd, this);
+            });
+          }
+        }
+
+        function openSkillMdModal(skill) {
+          openModal(skill.name + " / SKILL.md",
+            '<pre class="md-preview" id="mdBox">Loading SKILL.md ...</pre>' +
+            '<div style="display:flex; gap:10px;">' +
+              '<a class="btn btn--primary" style="flex:0 0 auto;" href="' + skill.skillMdUrl + '" target="_blank" rel="noopener">Open Raw File</a>' +
+              '<button class="btn" id="mdInstallBtn" type="button">Install ' + skill.name + '</button>' +
+            '</div>'
+          );
+          document.getElementById("mdInstallBtn").addEventListener("click", function () {
+            openInstallModal(skill);
+          });
+          fetch(skill.skillMdUrl)
+            .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+            .then(function (txt) { document.getElementById("mdBox").textContent = txt; })
+            .catch(function () {
+              document.getElementById("mdBox").textContent = "Preview requires HTTP(S). Open Raw File or visit https://xshan.site/_skills/slides/SKILL.md";
+            });
+        }
+
+        /* Wire search & filters */
+        searchInput.addEventListener("input", function () {
+          searchQuery = searchInput.value.trim().toLowerCase();
+          searchClear.classList.toggle("is-shown", searchQuery.length > 0);
+          searchKbd.style.display = searchQuery.length > 0 ? "none" : "inline-block";
+          renderCards();
         });
-      });
+
+        searchClear.addEventListener("click", function () {
+          searchInput.value = "";
+          searchQuery = "";
+          searchClear.classList.remove("is-shown");
+          searchKbd.style.display = "inline-block";
+          searchInput.focus();
+          renderCards();
+        });
+
+        document.querySelectorAll("#filterPills .filter-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            activeFilter = btn.getAttribute("data-filter");
+            document.querySelectorAll("#filterPills .filter-btn").forEach(function (b) {
+              b.classList.toggle("is-active", b === btn);
+            });
+            renderCards();
+          });
+        });
+
+        document.getElementById("resetFiltersBtn").addEventListener("click", function () {
+          searchInput.value = "";
+          searchQuery = "";
+          activeFilter = "all";
+          searchClear.classList.remove("is-shown");
+          searchKbd.style.display = "inline-block";
+          document.querySelectorAll("#filterPills .filter-btn").forEach(function (b) {
+            b.classList.toggle("is-active", b.getAttribute("data-filter") === "all");
+          });
+          renderCards();
+        });
+
+        document.querySelectorAll("[data-copy]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            copyText(btn.getAttribute("data-copy"), btn);
+          });
+        });
+
+        document.getElementById("modalClose").addEventListener("click", closeModal);
+        modalBackdrop.addEventListener("click", function (e) {
+          if (e.target === modalBackdrop) closeModal();
+        });
+
+        window.addEventListener("keydown", function (e) {
+          if (e.key === "Escape") closeModal();
+          if (e.key === "/" && document.activeElement !== searchInput && !modalBackdrop.classList.contains("is-open")) {
+            e.preventDefault();
+            searchInput.focus();
+          }
+        });
+
+        renderCards();
+      })();
     </script>
   </body>
 </html>

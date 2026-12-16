@@ -1,0 +1,23 @@
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "name": "slides",
+      "description": "Build publication-grade, interactive HTML academic presentation decks with Keynote Minimalist Light styling, paper-subsection academic copy, ArrowDown step animations, auto-hiding controls, dual-screen Presenter Mode, and headless Chrome visual QA.",
+      "files": [
+        "SKILL.md",
+        "reference/design-tokens.md",
+        "reference/writing-style.md",
+        "scripts/render_qa.sh",
+        "scripts/verify_deck.py",
+        "templates/assets/deck.css",
+        "templates/assets/slide-runtime.js",
+        "templates/assets/slide.css",
+        "templates/index.html",
+        "templates/manifest.example.js",
+        "templates/presenter.html"
+      ],
+      "url": "/.well-known/skills/slides/SKILL.md"
+    }
+  ]
+}
