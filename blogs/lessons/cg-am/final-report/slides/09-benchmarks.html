@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>09 · HumanML3D Benchmarks</title>
+  <link rel="stylesheet" href="../assets/slide.css" />
+  <style>
+    .bench-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.05fr;
+      gap: 36px;
+      flex: 1;
+      align-items: stretch;
+    }
+    .col-block {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 18px;
+    }
+    .col-block + .col-block {
+      border-left: 1px solid var(--hairline);
+      padding-left: 34px;
+    }
+    .cmp-row {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .cmp-lbl {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      color: var(--ink-2);
+    }
+    .cmp-lbl strong { color: var(--ink); }
+    .track {
+      height: 14px;
+      background: var(--tint);
+      border-radius: 7px;
+      overflow: hidden;
+    }
+    .fill-gray { height: 100%; background: #C7C7CC; border-radius: 7px; }
+    .fill-blue { height: 100%; background: var(--accent); border-radius: 7px; }
+    .sub-stat {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .pref-bar {
+      height: 28px;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .p-ours { background: var(--accent); color: #FFF; display:flex; align-items:center; justify-content:center; }
+    .p-tie  { background: #DCDCE1; color: #424245; display:flex; align-items:center; justify-content:center; }
+    .p-dip  { background: #E55353; color: #FFF; display:flex; align-items:center; justify-content:center; font-size: 10.5px; }
+  </style>
+</head>
+<body>
+  <div class="slide-viewport">
+    <section class="slide">
+      <header class="hd">
+        <div class="hd__kicker">Experiments · Public Benchmark (HumanML3D)</div>
+        <h1 class="hd__title">原生误差较 MaskControl 降 11×，远期控制误差仅为 DiP 的 1/6</h1>
+      </header>
+
+      <div class="bd">
+        <div class="bench-3">
+          <!-- Col 1: vs Offline MaskControl -->
+          <div class="col-block">
+            <div>
+              <div class="eyebrow">Table 4 · vs Offline MaskControl</div>
+              <div class="big-num big-num--accent">4.15 cm</div>
+              <p class="sub-stat" style="margin-top:4px;">无测试时优化 · 延迟仅 <span class="mono">0.15 s</span></p>
+            </div>
+
+            <div class="cmp-row">
+              <div class="cmp-lbl"><span>MaskControl* (no opt)</span><strong class="mono">46.18 cm</strong></div>
+              <div class="track"><div class="fill-gray" style="width:100%;"></div></div>
+            </div>
+            <div class="cmp-row">
+              <div class="cmp-lbl"><strong>ARDY* (Ours, no opt)</strong><strong class="mono hi">4.15 cm</strong></div>
+              <div class="track"><div class="fill-blue" style="width:9%;"></div></div>
+            </div>
+
+            <p class="sub-stat" style="padding-top:10px; border-top:1px solid var(--hairline);">
+              开启测试时优化后：ARDY <span class="mono">0.30 cm @ 9.25s</span> vs MaskControl <span class="mono">0.45 cm @ 68.65s</span>（快 <strong>7.4×</strong>，滑步更低）。
+            </p>
+          </div>
+
+          <!-- Col 2: vs Autoregressive DiP -->
+          <div class="col-block">
+            <div>
+              <div class="eyebrow">Table 5 · vs Online DiP (Out-of-Horizon)</div>
+              <div class="big-num big-num--accent">2.92 cm</div>
+              <p class="sub-stat" style="margin-top:4px;">9s 末尾远期目标 · FID <span class="mono">0.100</span></p>
+            </div>
+
+            <div class="cmp-row">
+              <div class="cmp-lbl"><span>DiP (Out-of-horizon)</span><strong class="mono">17.64 cm</strong></div>
+              <div class="track"><div class="fill-gray" style="width:100%;"></div></div>
+            </div>
+            <div class="cmp-row">
+              <div class="cmp-lbl"><strong>ARDY (Out-of-horizon)</strong><strong class="mono hi">2.92 cm</strong></div>
+              <div class="track"><div class="fill-blue" style="width:16.5%;"></div></div>
+            </div>
+
+            <p class="sub-stat" style="padding-top:10px; border-top:1px solid var(--hairline);">
+              同为 <span class="mono">0.15 s</span> 延迟下：窗口内目标 <span class="mono">2.48 vs 9.20 cm</span>；远期目标 FID <span class="mono">0.100 vs 1.453</span>，R-Prec <span class="mono">0.684 vs 0.599</span>。
+            </p>
+          </div>
+
+          <!-- Col 3: Human Perceptual Study -->
+          <div class="col-block">
+            <div>
+              <div class="eyebrow">Table 6 · 人工盲测偏好 (240 Pairs)</div>
+              <div class="big-num">~66% 胜率</div>
+              <p class="sub-stat" style="margin-top:4px;">蓝 = ARDY · 灰 = 平局 · 红 = DiP</p>
+            </div>
+
+            <div class="cmp-row">
+              <div class="cmp-lbl"><strong>动作质量 (Motion Quality)</strong><span class="mono hi">65.8% vs 9.2%</span></div>
+              <div class="pref-bar">
+                <div class="p-ours" style="width:65.8%;">65.8%</div>
+                <div class="p-tie" style="width:25.0%;">25%</div>
+                <div class="p-dip" style="width:9.2%;"></div>
+              </div>
+            </div>
+            <div class="cmp-row">
+              <div class="cmp-lbl"><strong>文本对齐 (Semantic)</strong><span class="mono hi">67.5% vs 7.5%</span></div>
+              <div class="pref-bar">
+                <div class="p-ours" style="width:67.5%;">67.5%</div>
+                <div class="p-tie" style="width:25.0%;">25%</div>
+                <div class="p-dip" style="width:7.5%;"></div>
+              </div>
+            </div>
+            <div class="cmp-row">
+              <div class="cmp-lbl"><strong>目标精度 (Goal Accuracy)</strong><span class="mono hi">64.6% vs 4.2%</span></div>
+              <div class="pref-bar">
+                <div class="p-ours" style="width:64.6%;">64.6%</div>
+                <div class="p-tie" style="width:31.2%;">31.2%</div>
+                <div class="p-dip" style="width:4.2%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <span class="cite-foot">Sec. 6 · Tables 4–6 · 保留原生 SMPL 旋转（免 IK 后处理）· 单卡 A100 计时</span>
+      <span class="pg">09 / 12</span>
+    </section>
+  </div>
+  <script src="../assets/slide-runtime.js"></script>
+</body>
+</html>

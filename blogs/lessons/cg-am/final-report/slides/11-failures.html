@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>11 · Limitations & Failure Boundaries</title>
+  <link rel="stylesheet" href="../assets/slide.css" />
+  <style>
+    .fail-matrix {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      column-gap: 40px;
+      row-gap: 30px;
+      flex: 1;
+      align-content: center;
+    }
+    .f-cell {
+      padding-top: 16px;
+      border-top: 2px solid var(--hairline-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .f-cell--crit { border-top-color: var(--danger); }
+    .f-cell--mid  { border-top-color: var(--warn); }
+    .f-idx {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--subtle);
+    }
+    .f-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+    .f-cause {
+      font-size: 13.5px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .f-ex {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.48;
+    }
+  </style>
+</head>
+<body>
+  <div class="slide-viewport">
+    <section class="slide">
+      <header class="hd">
+        <div class="hd__kicker">Critical Analysis · Failure Boundaries</div>
+        <h1 class="hd__title">脱离“平地、单人、≤8s、合理约束”假设时的六类失效边界</h1>
+      </header>
+
+      <div class="bd">
+        <div class="fail-matrix">
+          <div class="f-cell f-cell--crit">
+            <span class="f-idx">01 · 物理动力学</span>
+            <div class="f-title">强接触与外力扰动</div>
+            <div class="f-cause">纯运动学模型，无物理引擎（Sec. 7）</div>
+            <p class="f-ex">推搡、负重、急停或复杂坡地易滑步浮脚；人形机器人真机部署需串接物理跟踪器。</p>
+          </div>
+
+          <div class="f-cell f-cell--crit">
+            <span class="f-idx">02 · 长程记忆</span>
+            <div class="f-title">超 8s 远期规划与多阶段任务</div>
+            <div class="f-cause">训练上限 10s，推理窗口硬截断 ≤ 8s</div>
+            <p class="f-ex">8s 外目标被直接忽略无法提前绕路；跨分钟复合指令因历史截断而失忆或重复。</p>
+          </div>
+
+          <div class="f-cell f-cell--mid">
+            <span class="f-idx">03 · 场景交互</span>
+            <div class="f-title">人-物与复杂 3D 环境交互</div>
+            <div class="f-cause">缺少场景网格、点云与物体位姿条件</div>
+            <p class="f-ex">狭窄空间穿梭、开门搬物或双人交互若无密集人工关键帧，极易穿模、抓空、撞墙。</p>
+          </div>
+
+          <div class="f-cell f-cell--mid">
+            <span class="f-idx">04 · 高频响应</span>
+            <div class="f-title">毫秒级瞬态与精细动作</div>
+            <div class="f-cause">20 fps + Patch 4 (200ms) + 27 关节骨架</div>
+            <p class="f-ex">格斗闪避、快节奏踩点易被压缩平滑；不含手指与面部；G=40 窗口切词偏慢。</p>
+          </div>
+
+          <div class="f-cell f-cell--mid">
+            <span class="f-idx">05 · 鲁棒边界</span>
+            <div class="f-title">矛盾约束与分布外特技</div>
+            <div class="f-cause">约束仅采自同条真值 + Root 硬覆写</div>
+            <p class="f-ex">手绘超速/瞬转路径、冲突关键帧或空翻/倒立等 OOD 动作易引发撕裂与僵直。</p>
+          </div>
+
+          <div class="f-cell">
+            <span class="f-idx">06 · 算力与漂移</span>
+            <div class="f-title">无限长滚动与端侧并发</div>
+            <div class="f-cause">自回归误差累积 + 156M 多步 + Llama-3-8B</div>
+            <p class="f-ex">长时间无约束滚出易姿态退化；33ms 依赖 RTX 4090，多 NPC 同屏或端侧算力吃紧。</p>
+          </div>
+        </div>
+      </div>
+
+      <span class="cite-foot">结合 ARDY 架构约束与 Sec. 7 Limitations 综合分析</span>
+      <span class="pg">11 / 12</span>
+    </section>
+  </div>
+  <script src="../assets/slide-runtime.js"></script>
+</body>
+</html>

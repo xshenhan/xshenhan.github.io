@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>04 · Hybrid Representation</title>
+  <link rel="stylesheet" href="../assets/slide.css" />
+  <style>
+    .metric-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--hairline);
+    }
+    .m-label {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="slide-viewport">
+    <section class="slide">
+      <header class="hd">
+        <div class="hd__kicker">Method · Hybrid Representation</div>
+        <h1 class="hd__title">显式全局 Root 负责精准控位，FSQ 潜空间 Body 负责高效生成</h1>
+      </header>
+
+      <div class="bd">
+        <div class="cols-wide-l">
+          <div class="fig">
+            <img src="../media/fig2-tokenizer.png" alt="Motion Tokenizer" style="max-height: 390px;" />
+            <div class="fig-cap">Fig. 2 · 8 层因果 Transformer 自编码器（Patch P = 4 帧，FSQ 64 级 × 128D）</div>
+          </div>
+
+          <div class="stack" style="gap: 22px;">
+            <div class="eq-line">
+              <div><strong>x</strong><sup>1:T</sup> = [ <strong>m</strong><sub>root</sub><sup>1:T</sup> ; <strong>x</strong><sub>body</sub><sup>1:T</sup> ]</div>
+              <div style="color:var(--muted); font-size:13px;">m<sub>root</sub> = (p, cos ψ, sin ψ) ∈ ℝ⁵ · 全局显式可直接覆写</div>
+            </div>
+
+            <div class="point point--accent">
+              <div class="point__t">生成用全局坐标，解码转局部速度</div>
+              <p class="point__d">Decoder 内部先做 <strong>Root Global2Local</strong> <span class="mono">(ψ̇, ṗₓ, ṗ_z, p_y)</span>，恢复平移/旋转不变性并配合滑步损失抑制漂移。</p>
+            </div>
+
+            <div class="metric-pair">
+              <div>
+                <div class="big-num big-num--accent">8.5×</div>
+                <div class="m-label">路点误差低于纯显式表征<br><span class="mono">2.4 cm vs 20.3 cm</span></div>
+              </div>
+              <div>
+                <div class="big-num">2.5×</div>
+                <div class="m-label">Global2Local 降低路点误差<br><span class="mono">2.4 cm vs 6.0 cm</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <span class="cite-foot">Sec. 3.1–3.2 · Table 2（Bones Rigplay）</span>
+      <span class="pg">04 / 12</span>
+    </section>
+  </div>
+  <script src="../assets/slide-runtime.js"></script>
+</body>
+</html>

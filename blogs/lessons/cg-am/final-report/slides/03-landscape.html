@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>03 · Method Landscape</title>
+  <link rel="stylesheet" href="../assets/slide.css" />
+  <style>
+    .tbl-center {
+      flex: 1;
+      display: flex;
+      align-items: center;
+    }
+    .venue-tag {
+      font-size: 12px;
+      color: var(--subtle);
+      margin-left: 6px;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="slide-viewport">
+    <section class="slide">
+      <header class="hd">
+        <div class="hd__kicker">Motivation · Related Work</div>
+        <h1 class="hd__title">ARDY 首次原生打通实时生成、在线文本与长程运动学控制</h1>
+      </header>
+
+      <div class="bd">
+        <div class="tbl-center">
+          <table class="booktabs">
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th class="c">实时生成</th>
+                <th class="c">在线文本</th>
+                <th class="c">根轨迹</th>
+                <th class="c">关节位置</th>
+                <th class="c">关节旋转</th>
+                <th class="c">免测试优化</th>
+                <th class="c">免 RL</th>
+                <th class="r">历史 (s)</th>
+                <th class="r">未来 (s)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>MaskControl<span class="venue-tag">ICCV 25</span></td>
+                <td class="c no">✗</td><td class="c no">✗</td>
+                <td class="c ok">✓</td><td class="c ok">✓</td><td class="c no">✗</td>
+                <td class="c no">✗</td><td class="c ok">✓</td>
+                <td class="r">N/A</td><td class="r">10.00</td>
+              </tr>
+              <tr>
+                <td>Kimodo<span class="venue-tag">2026</span></td>
+                <td class="c no">✗</td><td class="c no">✗</td>
+                <td class="c ok">✓</td><td class="c ok">✓</td><td class="c ok">✓</td>
+                <td class="c ok">✓</td><td class="c ok">✓</td>
+                <td class="r">N/A</td><td class="r">10.00</td>
+              </tr>
+              <tr>
+                <td>AMDM<span class="venue-tag">SIGGRAPH 24</span></td>
+                <td class="c ok">✓</td><td class="c no">✗</td>
+                <td class="c ok">✓</td><td class="c ok">✓</td><td class="c no">✗</td>
+                <td class="c ok">✓</td><td class="c no">✗</td>
+                <td class="r">0.03</td><td class="r">0.03</td>
+              </tr>
+              <tr>
+                <td>CAMDM<span class="venue-tag">SIGGRAPH 24</span></td>
+                <td class="c ok">✓</td><td class="c no">✗</td>
+                <td class="c ok">✓</td><td class="c no">✗</td><td class="c no">✗</td>
+                <td class="c ok">✓</td><td class="c ok">✓</td>
+                <td class="r">0.33</td><td class="r">1.50</td>
+              </tr>
+              <tr>
+                <td>MotionStreamer<span class="venue-tag">2025</span></td>
+                <td class="c ok">✓</td><td class="c ok">✓</td>
+                <td class="c no">✗</td><td class="c no">✗</td><td class="c no">✗</td>
+                <td class="c">—</td><td class="c">—</td>
+                <td class="r">10.00</td><td class="r">10.00</td>
+              </tr>
+              <tr>
+                <td>DartControl<span class="venue-tag">ICLR 25</span></td>
+                <td class="c ok">✓</td><td class="c ok">✓</td>
+                <td class="c ok">✓</td><td class="c ok">✓</td><td class="c no">✗</td>
+                <td class="c no">✗</td><td class="c no">✗</td>
+                <td class="r">0.07</td><td class="r">0.27</td>
+              </tr>
+              <tr>
+                <td>DiP (CLoSD)<span class="venue-tag">ICLR 25</span></td>
+                <td class="c ok">✓</td><td class="c ok">✓</td>
+                <td class="c ok">✓</td><td class="c ok">✓</td><td class="c no">✗</td>
+                <td class="c ok">✓</td><td class="c ok">✓</td>
+                <td class="r">1.00</td><td class="r">2.00</td>
+              </tr>
+              <tr class="is-ours">
+                <td>ARDY (Ours)</td>
+                <td class="c ok">✓</td><td class="c ok">✓</td>
+                <td class="c ok">✓</td><td class="c ok">✓</td><td class="c ok">✓</td>
+                <td class="c ok">✓</td><td class="c ok">✓</td>
+                <td class="r hi">8.00</td><td class="r hi">10.00</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <span class="cite-foot">Table 1 · Zhao et al., SIGGRAPH 2026</span>
+      <span class="pg">03 / 12</span>
+    </section>
+  </div>
+  <script src="../assets/slide-runtime.js"></script>
+</body>
+</html>

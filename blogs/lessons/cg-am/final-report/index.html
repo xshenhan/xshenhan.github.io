@@ -3,8 +3,39 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ARDY [SIGGRAPH 2026] — Paper Reading Slides</title>
+  <title>ARDY [SIGGRAPH 2026] — Paper Reading</title>
   <link rel="stylesheet" href="assets/deck.css" />
+  <style>
+    .notes-panel {
+      position: fixed;
+      left: 50%;
+      bottom: 64px;
+      transform: translateX(-50%);
+      width: min(860px, calc(100vw - 40px));
+      background: rgba(29, 29, 31, 0.92);
+      color: #F5F5F7;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 14px;
+      padding: 14px 20px;
+      font-size: 13.5px;
+      line-height: 1.62;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
+      z-index: 55;
+      display: none;
+    }
+    .notes-panel.is-open { display: block; }
+    .notes-panel__hd {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #86B7FF;
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
 </head>
 <body>
   <div class="deck-app">
@@ -18,22 +49,31 @@
       </div>
     </main>
 
+    <div class="notes-panel" id="notesPanel" aria-live="polite">
+      <div class="notes-panel__hd">
+        <span>Speaker Notes</span>
+        <span style="color:#A1A1A6; font-weight:500;">按 N 关闭</span>
+      </div>
+      <div id="notesBody"></div>
+    </div>
+
     <nav class="deck-bar" aria-label="Slide controls">
-      <button class="deck-btn" id="prevBtn" title="上一页 (←)">← 上一页</button>
+      <button class="deck-btn" id="prevBtn" title="上一页 (←)">←</button>
       <div class="deck-meta">
-        <span class="deck-section-pill" id="sectionPill">概览</span>
+        <span class="deck-section-pill" id="sectionPill">Title</span>
         <span class="deck-counter" id="slideCounter">01 / 12</span>
         <span class="deck-title" id="slideTitle">ARDY</span>
       </div>
-      <button class="deck-btn" id="nextBtn" title="下一页 (→)">下一页 →</button>
+      <button class="deck-btn" id="nextBtn" title="下一页 (→)">→</button>
+      <button class="deck-btn" id="notesBtn" title="讲稿备注 (N)">讲稿</button>
       <button class="deck-btn" id="overviewBtn" title="目录总览 (O)">目录</button>
       <button class="deck-btn" id="fullscreenBtn" title="全屏演示 (F)">全屏</button>
     </nav>
 
     <aside class="deck-overview" id="overviewDrawer" aria-label="Slide overview">
       <div class="deck-overview__head">
-        <h2>ARDY Paper Reading · 幻灯片目录（共 12 页）</h2>
-        <span class="deck-overview__hint">按 O 或 Esc 关闭 · 使用 ← / → 方向键翻页</span>
+        <h2>ARDY · Slide Outline (12)</h2>
+        <span class="deck-overview__hint">← / → 翻页 · N 讲稿 · O 目录 · F 全屏</span>
       </div>
       <div class="deck-overview__grid" id="overviewGrid"></div>
     </aside>
@@ -42,8 +82,7 @@
   <script src="slides/manifest.js"></script>
   <script>
     (function () {
-      var manifest = window.DECK_MANIFEST;
-      var slides = manifest.slides;
+      var slides = window.DECK_MANIFEST.slides;
       var current = 0;
 
       var frame = document.getElementById("slideFrame");
@@ -53,14 +92,15 @@
       var slideTitle = document.getElementById("slideTitle");
       var prevBtn = document.getElementById("prevBtn");
       var nextBtn = document.getElementById("nextBtn");
+      var notesBtn = document.getElementById("notesBtn");
+      var notesPanel = document.getElementById("notesPanel");
+      var notesBody = document.getElementById("notesBody");
       var overviewBtn = document.getElementById("overviewBtn");
       var fullscreenBtn = document.getElementById("fullscreenBtn");
       var overviewDrawer = document.getElementById("overviewDrawer");
       var overviewGrid = document.getElementById("overviewGrid");
 
-      function pad(n) {
-        return n < 10 ? "0" + n : String(n);
-      }
+      function pad(n) { return n < 10 ? "0" + n : String(n); }
 
       function renderOverview() {
         overviewGrid.innerHTML = "";
@@ -89,6 +129,12 @@
         if (open) renderOverview();
       }
 
+      function toggleNotes(force) {
+        var open = typeof force === "boolean" ? force : !notesPanel.classList.contains("is-open");
+        notesPanel.classList.toggle("is-open", open);
+        notesBtn.classList.toggle("deck-btn--active", open);
+      }
+
       function toggleFullscreen() {
         if (!document.fullscreenElement) {
           document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
@@ -106,6 +152,7 @@
         sectionPill.textContent = s.section;
         slideCounter.textContent = pad(current + 1) + " / " + pad(slides.length);
         slideTitle.textContent = s.title;
+        notesBody.textContent = s.notes || "";
         progressBar.style.width = (((current + 1) / slides.length) * 100) + "%";
         prevBtn.disabled = current === 0;
         nextBtn.disabled = current === slides.length - 1;
@@ -125,18 +172,10 @@
       }
 
       function handleKey(key) {
-        if (key === "Escape") {
-          toggleOverview(false);
-          return;
-        }
-        if (key === "o" || key === "O") {
-          toggleOverview();
-          return;
-        }
-        if (key === "f" || key === "F") {
-          toggleFullscreen();
-          return;
-        }
+        if (key === "Escape") { toggleOverview(false); toggleNotes(false); return; }
+        if (key === "o" || key === "O") { toggleOverview(); return; }
+        if (key === "n" || key === "N") { toggleNotes(); return; }
+        if (key === "f" || key === "F") { toggleFullscreen(); return; }
         if (overviewDrawer.classList.contains("is-open")) return;
         if (key === "ArrowRight" || key === "PageDown" || key === " ") goTo(current + 1);
         else if (key === "ArrowLeft" || key === "PageUp") goTo(current - 1);
@@ -146,6 +185,7 @@
 
       prevBtn.addEventListener("click", function () { goTo(current - 1); });
       nextBtn.addEventListener("click", function () { goTo(current + 1); });
+      notesBtn.addEventListener("click", function () { toggleNotes(); });
       overviewBtn.addEventListener("click", function () { toggleOverview(); });
       fullscreenBtn.addEventListener("click", toggleFullscreen);
 
@@ -157,15 +197,10 @@
       });
 
       window.addEventListener("message", function (e) {
-        if (e.data && e.data.type === "deck-key") {
-          handleKey(e.data.key);
-        }
+        if (e.data && e.data.type === "deck-key") handleKey(e.data.key);
       });
 
-      window.addEventListener("hashchange", function () {
-        goTo(parseHash(), false);
-      });
-
+      window.addEventListener("hashchange", function () { goTo(parseHash(), false); });
       goTo(parseHash(), false);
     })();
   </script>

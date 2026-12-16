@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>06 · Latency-Aware Replanning</title>
+  <link rel="stylesheet" href="../assets/slide.css" />
+  <style>
+    .sim-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .sim-stage {
+      background: var(--tint);
+      border-radius: 14px;
+      padding: 24px 26px 18px;
+    }
+    .sim-bottom {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+      padding-top: 20px;
+      border-top: 1px solid var(--hairline);
+    }
+    .metric-val {
+      font-size: 32px;
+      font-weight: 750;
+      letter-spacing: -0.025em;
+      font-family: var(--font-mono);
+    }
+    .metric-sub {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="slide-viewport">
+    <section class="slide">
+      <header class="hd">
+        <div class="hd__kicker">Runtime System · Streaming Inference</div>
+        <h1 class="hd__title">延迟感知重规划：以 B 帧预生成缓冲无缝掩盖扩散耗时</h1>
+      </header>
+
+      <div class="bd">
+        <div class="sim-top">
+          <div class="seg" id="rSeg">
+            <button class="is-active" data-m="4step">4-step (33ms, B=0)</button>
+            <button data-m="10step">10-step (63ms, B=1)</button>
+            <button data-m="stall">10-step 无缓冲 (B=0)</button>
+            <button data-m="heavy">重模型 (115ms, B=2)</button>
+          </div>
+          <span class="mono" style="font-size:13.5px; color:var(--muted);">20 fps · 单帧间隔 50 ms</span>
+        </div>
+
+        <div class="sim-stage">
+          <svg viewBox="0 0 1100 165" style="width:100%; height:172px; display:block;">
+            <text x="8" y="60" font-size="14" font-weight="600" fill="#6E6E73">播放线程</text>
+            <text x="8" y="122" font-size="14" font-weight="600" fill="#6E6E73">异步推理</text>
+
+            <rect x="98" y="36" width="232" height="38" rx="7" fill="#FFFFFF" stroke="#D2D2D7" stroke-width="1.4"/>
+            <text x="214" y="60" text-anchor="middle" font-size="13.5" fill="#424245">已播放历史 [0 .. i]</text>
+
+            <line x1="330" y1="18" x2="330" y2="152" stroke="#0071E3" stroke-width="2" stroke-dasharray="4 4"/>
+            <text x="330" y="13" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0071E3">触发重规划 (frame i)</text>
+
+            <rect id="bRect" x="330" y="36" width="0" height="38" rx="7" fill="#FFF4E5" stroke="#B25E09" stroke-width="1.6"/>
+            <text id="bTxt" x="330" y="60" text-anchor="middle" font-size="12.5" font-weight="700" fill="#B25E09"></text>
+
+            <rect id="sRect" x="330" y="36" width="0" height="38" rx="5" fill="#FFE8E8" stroke="#C92A2A" stroke-width="1.6"/>
+            <text id="sTxt" x="330" y="60" text-anchor="middle" font-size="12" font-weight="700" fill="#C92A2A"></text>
+
+            <rect id="nRect" x="330" y="36" width="520" height="38" rx="7" fill="#E8F3FF" stroke="#0071E3" stroke-width="1.6"/>
+            <text id="nTxt" x="590" y="60" text-anchor="middle" font-size="13.5" font-weight="650" fill="#0071E3">新生成序列 [i+B .. i+B+40] (2.0s)</text>
+
+            <rect id="iRect" x="330" y="98" width="80" height="38" rx="7" fill="#E6F4EA" stroke="#16794A" stroke-width="1.6"/>
+            <text id="iTxt" x="370" y="122" text-anchor="middle" font-size="13" font-weight="700" fill="#16794A">33 ms</text>
+
+            <line id="dLine" x1="450" y1="84" x2="450" y2="150" stroke="#16794A" stroke-width="1.8" stroke-dasharray="3 3"/>
+            <text id="dTxt" x="450" y="162" text-anchor="middle" font-size="12" font-weight="600" fill="#16794A">预算 50ms</text>
+          </svg>
+        </div>
+
+        <div class="sim-bottom">
+          <div>
+            <div class="metric-val" id="vLat" style="color:var(--accent);">33 ms</div>
+            <div class="metric-sub" id="vLatSub">RTX 4090 单次推理耗时</div>
+          </div>
+          <div>
+            <div class="metric-val" id="vBud">B = 0</div>
+            <div class="metric-sub" id="vBudSub">可用时间窗 50 ms</div>
+          </div>
+          <div>
+            <div class="metric-val" id="vStat" style="color:var(--good);">无掉帧 ✓</div>
+            <div class="metric-sub" id="vNote">缓冲帧同时用于播放与新窗口历史条件</div>
+          </div>
+        </div>
+      </div>
+
+      <span class="cite-foot">Sec. 4.1 · Fig. 5 · 滑动截断上下文 ≤ 8s · 每步原点归零防长程漂移</span>
+      <span class="pg">06 / 12</span>
+    </section>
+  </div>
+  <script src="../assets/slide-runtime.js"></script>
+  <script>
+    (function () {
+      var PX = 2.35, X0 = 330;
+      var cfg = {
+        "4step":  { lat: 33,  B: 0, note: "推理 < 50ms，无需缓冲帧即可在下一帧前无缝切换" },
+        "10step": { lat: 63,  B: 1, note: "1 帧缓冲将时间预算扩至 100ms，高精度模型零卡顿" },
+        "stall":  { lat: 63,  B: 0, note: "推理晚到 13ms，播放线程被迫等待或衔接跳变" },
+        "heavy":  { lat: 115, B: 2, note: "2 帧缓冲扩至 150ms，以轻微响应延迟换取流畅播放" }
+      };
+      var btns = document.querySelectorAll("#rSeg button");
+      function render(k) {
+        btns.forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-m") === k); });
+        var m = cfg[k], bud = (m.B + 1) * 50, ok = m.lat <= bud;
+        var bw = m.B * 50 * PX, iw = m.lat * PX, dx = X0 + bud * PX;
+
+        document.getElementById("bRect").setAttribute("width", bw);
+        document.getElementById("bTxt").setAttribute("x", X0 + bw / 2);
+        document.getElementById("bTxt").textContent = m.B > 0 ? ("缓冲 B=" + m.B) : "";
+
+        var nx = X0 + bw;
+        if (!ok) {
+          var sw = (m.lat - bud) * PX + 44;
+          document.getElementById("sRect").setAttribute("x", nx);
+          document.getElementById("sRect").setAttribute("width", sw);
+          document.getElementById("sTxt").setAttribute("x", nx + sw / 2);
+          document.getElementById("sTxt").textContent = "卡顿";
+          nx += sw;
+        } else {
+          document.getElementById("sRect").setAttribute("width", 0);
+          document.getElementById("sTxt").textContent = "";
+        }
+
+        var nw = Math.max(240, 1085 - nx);
+        document.getElementById("nRect").setAttribute("x", nx);
+        document.getElementById("nRect").setAttribute("width", nw);
+        document.getElementById("nTxt").setAttribute("x", nx + nw / 2);
+
+        var ir = document.getElementById("iRect"), it = document.getElementById("iTxt");
+        ir.setAttribute("width", iw);
+        ir.setAttribute("fill", ok ? "#E6F4EA" : "#FFE8E8");
+        ir.setAttribute("stroke", ok ? "#16794A" : "#C92A2A");
+        it.setAttribute("x", X0 + iw / 2);
+        it.setAttribute("fill", ok ? "#16794A" : "#C92A2A");
+        it.textContent = m.lat + " ms";
+
+        var dl = document.getElementById("dLine"), dt = document.getElementById("dTxt");
+        dl.setAttribute("x1", dx); dl.setAttribute("x2", dx);
+        dl.setAttribute("stroke", ok ? "#16794A" : "#C92A2A");
+        dt.setAttribute("x", dx); dt.setAttribute("fill", ok ? "#16794A" : "#C92A2A");
+        dt.textContent = "预算 " + bud + " ms";
+
+        document.getElementById("vLat").textContent = m.lat + " ms";
+        document.getElementById("vBud").textContent = "B = " + m.B;
+        document.getElementById("vBudSub").textContent = "可用时间窗 " + bud + " ms";
+        var st = document.getElementById("vStat");
+        st.textContent = ok ? "无掉帧 ✓" : ("超时 +" + (m.lat - bud) + "ms");
+        st.style.color = ok ? "var(--good)" : "var(--danger)";
+        document.getElementById("vNote").textContent = m.note;
+      }
+      btns.forEach(function (b) { b.addEventListener("click", function () { render(b.getAttribute("data-m")); }); });
+      render("4step");
+    })();
+  </script>
+</body>
+</html>

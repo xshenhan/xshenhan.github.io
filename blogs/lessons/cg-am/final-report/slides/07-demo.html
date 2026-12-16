@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>07 · Qualitative Results</title>
+  <link rel="stylesheet" href="../assets/slide.css" />
+  <style>
+    .showcase {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .showcase img {
+      max-width: 100%;
+      max-height: 495px;
+      object-fit: contain;
+    }
+  </style>
+</head>
+<body>
+  <div class="slide-viewport">
+    <section class="slide">
+      <header class="hd" style="margin-bottom: 14px;">
+        <div class="hd__kicker">Qualitative Results · Bones Rigplay (700h)</div>
+        <h1 class="hd__title">单一模型原生支持流式文本与四类运动学约束</h1>
+        <p class="hd__sub">按动作类别 90/10 严格零样本划分（315k 训练 / 35k 测试）· 灰→蓝表示时间推进，红色为输入目标</p>
+      </header>
+
+      <div class="bd">
+        <div class="showcase">
+          <img src="../media/fig6-qualitative.jpg" alt="Qualitative Results across 4 kinematic constraints" />
+        </div>
+      </div>
+
+      <span class="cite-foot">Sec. 4.2 &amp; 5.1 · Fig. 6 · 鼠标路点与键盘速度均平滑映射为 Root 轨迹输入</span>
+      <span class="pg">07 / 12</span>
+    </section>
+  </div>
+  <script src="../assets/slide-runtime.js"></script>
+</body>
+</html>

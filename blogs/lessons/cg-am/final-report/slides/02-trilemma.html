@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>02 · The Real-Time Trilemma</title>
+  <link rel="stylesheet" href="../assets/slide.css" />
+  <style>
+    .tri-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .tri-caption {
+      font-size: 14.5px;
+      color: var(--ink-2);
+      line-height: 1.5;
+      text-align: center;
+      max-width: 440px;
+      min-height: 46px;
+    }
+    .stat-inline {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--ink);
+    }
+  </style>
+</head>
+<body>
+  <div class="slide-viewport">
+    <section class="slide">
+      <header class="hd">
+        <div class="hd__kicker">Motivation · Core Challenge</div>
+        <h1 class="hd__title">实时可控动作生成面临“速度—连贯—精度”三重张力</h1>
+      </header>
+
+      <div class="bd">
+        <div class="cols-wide-r">
+          <!-- Left: Interactive Paradigm Triangle -->
+          <div class="tri-wrap">
+            <div class="seg" id="pSeg">
+              <button data-p="offline">离线扩散</button>
+              <button data-p="short">短窗在线</button>
+              <button data-p="latent">纯潜流式</button>
+              <button class="is-active" data-p="ardy">ARDY</button>
+            </div>
+
+            <svg viewBox="0 0 460 315" style="width:100%; max-width:450px;">
+              <polygon points="230,36 62,262 398,262" fill="#FAFAFC" stroke="#D2D2D7" stroke-width="1.5"/>
+              <polygon points="230,111 146,224 314,224" fill="none" stroke="#E5E5EA" stroke-dasharray="4 4"/>
+              <line x1="230" y1="186" x2="230" y2="36" stroke="#E5E5EA"/>
+              <line x1="230" y1="186" x2="62" y2="262" stroke="#E5E5EA"/>
+              <line x1="230" y1="186" x2="398" y2="262" stroke="#E5E5EA"/>
+
+              <polygon id="poly" points="230,58 88,250 372,250" fill="rgba(0,113,227,0.14)" stroke="#0071E3" stroke-width="2.6"/>
+              <circle id="cT" cx="230" cy="58" r="5.5" fill="#0071E3"/>
+              <circle id="cL" cx="88" cy="250" r="5.5" fill="#0071E3"/>
+              <circle id="cR" cx="372" cy="250" r="5.5" fill="#0071E3"/>
+
+              <text x="230" y="20" text-anchor="middle" font-size="15" font-weight="700" fill="#1D1D1F">低延迟实时性</text>
+              <text x="20" y="294" text-anchor="start" font-size="15" font-weight="700" fill="#1D1D1F">动作连贯与长语义</text>
+              <text x="440" y="294" text-anchor="end" font-size="15" font-weight="700" fill="#1D1D1F">精确空间控制</text>
+            </svg>
+
+            <p class="tri-caption" id="pCap"></p>
+          </div>
+
+          <!-- Right: 3 Minimalist Structural Tensions -->
+          <div class="stack" style="gap: 28px;">
+            <div class="point">
+              <div class="point__t">低延迟 ↔ 动作连贯 <span style="color:var(--subtle); font-weight:500;">· 因果视野悖论</span></div>
+              <p class="point__d">短预测窗易漂移（<span class="stat-inline">G=4 帧</span> 时 FID 恶化至 <span class="stat-inline">0.224</span>）；短历史无法追踪非周期多阶段语义（如“走→捡物→再走”）。</p>
+            </div>
+
+            <div class="point">
+              <div class="point__t">低延迟 ↔ 精确控制 <span style="color:var(--subtle); font-weight:500;">· 迭代开销冲突</span></div>
+              <p class="point__d">测试时优化精度高但极慢（MaskControl <span class="stat-inline">68.65 s</span>）；若强行压至 <span class="stat-inline">1–2 步</span>去噪，空间误差立即崩盘（<span class="stat-inline">1.04 m</span>）。</p>
+            </div>
+
+            <div class="point">
+              <div class="point__t">动作连贯 ↔ 精确控制 <span style="color:var(--subtle); font-weight:500;">· 表征与预判矛盾</span></div>
+              <p class="point__d">显式空间易覆写却高维难学；纯潜空间连贯却难写回全局 3D 坐标；缺失窗口外视野则无法提前调整步态（DiP 误差 <span class="stat-inline">17.64 cm</span>）。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <span class="cite-foot">数值依据：ARDY Tables 2–5（Bones Rigplay &amp; HumanML3D）</span>
+      <span class="pg">02 / 12</span>
+    </section>
+  </div>
+  <script src="../assets/slide-runtime.js"></script>
+  <script>
+    (function () {
+      function pt(vx, vy, s) { return [230 + (vx - 230) * s, 186 + (vy - 186) * s]; }
+      var modes = {
+        offline: { s: [0.16, 0.92, 0.95], c: "#B25E09", f: "rgba(178,94,9,0.13)", t: "MaskControl / Kimodo：全局并行去噪 + 测试优化，质量与精度高，但无法实时交互。" },
+        short:   { s: [0.86, 0.44, 0.46], c: "#C92A2A", f: "rgba(201,42,42,0.12)", t: "DiP / DartControl：响应快，但历史 ≤1s、未来 ≤2s，长程语义与远期目标明显退化。" },
+        latent:  { s: [0.86, 0.88, 0.16], c: "#6E6E73", f: "rgba(110,110,115,0.13)", t: "MotionStreamer：因果潜空间兼顾流式速度与长语义，但缺乏原生空间约束接口。" },
+        ardy:    { s: [0.86, 0.88, 0.90], c: "#0071E3", f: "rgba(0,113,227,0.14)", t: "ARDY：混合表征 + 两阶段去噪 + 8s/10s 上下文 + 缓冲重规划，将帕累托前沿整体外推。" }
+      };
+      var btns = document.querySelectorAll("#pSeg button");
+      function render(k) {
+        btns.forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-p") === k); });
+        var d = modes[k];
+        var t = pt(230, 36, d.s[0]), l = pt(62, 262, d.s[1]), r = pt(398, 262, d.s[2]);
+        var poly = document.getElementById("poly");
+        poly.setAttribute("points", t.join(",") + " " + l.join(",") + " " + r.join(","));
+        poly.setAttribute("fill", d.f);
+        poly.setAttribute("stroke", d.c);
+        [["cT", t], ["cL", l], ["cR", r]].forEach(function (item) {
+          var el = document.getElementById(item[0]);
+          el.setAttribute("cx", item[1][0]);
+          el.setAttribute("cy", item[1][1]);
+          el.setAttribute("fill", d.c);
+        });
+        document.getElementById("pCap").textContent = d.t;
+      }
+      btns.forEach(function (b) { b.addEventListener("click", function () { render(b.getAttribute("data-p")); }); });
+      render("ardy");
+    })();
+  </script>
+</body>
+</html>
