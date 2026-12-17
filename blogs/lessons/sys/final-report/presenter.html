@@ -226,9 +226,61 @@
       flex: 1;
       overflow-y: auto;
       font-size: 18px;
-      line-height: 1.72;
+      line-height: 1.66;
       color: #E5E5EA;
-      white-space: pre-wrap;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 4px;
+    }
+
+    .pv-note-step {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border-left: 3px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.03);
+      color: rgba(229, 229, 234, 0.65);
+      cursor: pointer;
+      transition: background 180ms ease, border-color 180ms ease, color 180ms ease, opacity 180ms ease;
+    }
+    .pv-note-step:hover { background: rgba(255, 255, 255, 0.06); }
+    .pv-note-step.is-done { opacity: 0.42; }
+    .pv-note-step.is-active {
+      border-left-color: var(--accent);
+      background: rgba(41, 151, 255, 0.14);
+      color: #FFFFFF;
+      opacity: 1;
+    }
+    .pv-note-cue {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .pv-note-step.is-active .pv-note-cue { color: #86B7FF; }
+    .pv-note-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.10);
+      color: #D1D1D6;
+    }
+    .pv-note-step.is-active .pv-note-badge {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+    .pv-note-next {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #86B7FF;
+    }
+    .pv-note-txt {
+      white-space: pre-line;
     }
 
     .pv-foot {
@@ -313,10 +365,10 @@
     </footer>
   </div>
 
-  <script src="slides/manifest.js?v=20261216a"></script>
+  <script src="slides/manifest.js?v=20261217a"></script>
   <script>
     (function () {
-      var VER = "20261216a";
+      var VER = "20261217a";
       var SYNC_KEY = "corki-deck-sync";
       var slides = window.DECK_MANIFEST.slides;
       var current = 0;
@@ -412,6 +464,7 @@
             curFrame.contentWindow.postMessage({ type: "deck-set-step", step: msg.step }, "*");
           }
           updateStepUI();
+          renderNotes();
         }
       }
 
@@ -430,6 +483,67 @@
           pvStep.classList.add("is-visible");
         } else {
           pvStep.classList.remove("is-visible");
+        }
+      }
+
+      function jumpToStep(idx) {
+        if (idx < 0 || idx >= currentTotalSteps) return;
+        currentStep = idx;
+        if (curFrame.contentWindow) {
+          curFrame.contentWindow.postMessage({ type: "deck-set-step", step: idx }, "*");
+        }
+        updateStepUI();
+        renderNotes();
+        broadcastState();
+      }
+
+      function renderNotes() {
+        var s = slides[current];
+        var list = (s && Array.isArray(s.stepNotes) && s.stepNotes.length) ? s.stepNotes : null;
+        notesBody.innerHTML = "";
+        if (!list) {
+          var plain = document.createElement("div");
+          plain.className = "pv-note-step is-active";
+          plain.style.cursor = "default";
+          plain.textContent = (s && (s.notes || s.claim)) ? (s.notes || s.claim) : "";
+          notesBody.appendChild(plain);
+          return;
+        }
+        var activeIdx = Math.max(0, Math.min(currentStep, list.length - 1));
+        var activeEl = null;
+        list.forEach(function (item, idx) {
+          var row = document.createElement("div");
+          row.className = "pv-note-step" + (idx === activeIdx ? " is-active" : (idx < activeIdx ? " is-done" : ""));
+          var cue = document.createElement("div");
+          cue.className = "pv-note-cue";
+          var badge = document.createElement("span");
+          badge.className = "pv-note-badge";
+          badge.textContent = (list.length > 1) ? ((idx + 1) + "/" + list.length) : "讲稿";
+          cue.appendChild(badge);
+          var label = document.createElement("span");
+          label.textContent = item.cue || ("Step " + (idx + 1));
+          cue.appendChild(label);
+          if (list.length > 1 && idx === activeIdx + 1) {
+            var nxt = document.createElement("span");
+            nxt.className = "pv-note-next";
+            nxt.textContent = "↓ 下一步";
+            cue.appendChild(nxt);
+          }
+          var txt = document.createElement("div");
+          txt.className = "pv-note-txt";
+          txt.textContent = item.text || "";
+          row.appendChild(cue);
+          row.appendChild(txt);
+          if (list.length > 1) {
+            row.addEventListener("click", function () { jumpToStep(idx); });
+          } else {
+            row.style.cursor = "default";
+          }
+          if (idx === activeIdx) activeEl = row;
+          notesBody.appendChild(row);
+        });
+        if (activeEl) {
+          activeEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
         }
       }
 
@@ -455,7 +569,7 @@
         pvCounter.textContent = pad(current + 1) + " / " + pad(slides.length);
         curSection.textContent = s.section;
         notesTitle.textContent = pad(current + 1) + " · " + s.title;
-        notesBody.textContent = s.notes || s.claim || "";
+        renderNotes();
         pvStep.classList.remove("is-visible");
         history.replaceState(null, "", "#" + (current + 1));
 
@@ -527,6 +641,7 @@
           currentStep = e.data.step;
           currentTotalSteps = e.data.total;
           updateStepUI();
+          renderNotes();
           if (!e.data.silent) broadcastState();
         }
       });
