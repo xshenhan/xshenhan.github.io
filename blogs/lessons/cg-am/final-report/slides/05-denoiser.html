@@ -6,56 +6,163 @@
   <link rel="stylesheet" href="../assets/slide.css?v=20261216g" />
   <style>
     .arch-img {
-      height: 270px;
+      height: 292px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
-    .arch-img img {
+    .arch-box {
+      position: relative;
+      height: 100%;
+      aspect-ratio: 2080 / 600;
       max-width: 100%;
-      max-height: 100%;
+    }
+    .arch-box img {
+      width: 100%;
+      height: 100%;
+      display: block;
       object-fit: contain;
+    }
+    .arch-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: visible;
+    }
+    #spotHole, #spotRing, #spotHole2, #spotRing2 {
+      transition: all 380ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .spot-extra {
+      opacity: 0;
+      transition: opacity 280ms ease;
+    }
+    .spot-extra.is-on {
+      opacity: 1;
+    }
+    @keyframes dashFlow {
+      from { stroke-dashoffset: 36; }
+      to   { stroke-dashoffset: 0; }
+    }
+    .flow-dash {
+      animation: dashFlow 1.1s linear infinite;
+    }
+    @keyframes pulseRing {
+      0%, 100% { stroke-opacity: 0.95; }
+      50%      { stroke-opacity: 0.45; }
+    }
+    #spotRing {
+      animation: pulseRing 2.2s ease-in-out infinite;
     }
     .step-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 20px;
-      margin-top: 22px;
-      padding-top: 20px;
+      margin-top: 16px;
+      padding-top: 16px;
       border-top: 1px solid var(--hairline);
     }
     .step-detail {
-      margin-top: 14px;
+      margin-top: 12px;
       display: grid;
-      grid-template-columns: 1.6fr 0.72fr;
-      gap: 28px;
+      grid-template-columns: 1.65fr 0.68fr;
+      gap: 26px;
       align-items: center;
     }
     .step-copy {
-      font-size: 15.5px;
+      font-size: 15.2px;
       line-height: 1.56;
       color: var(--ink-2);
+      padding: 11px 16px;
+      border-left: 3.5px solid var(--accent);
+      background: var(--accent-soft);
+      border-radius: 0 10px 10px 0;
     }
     .step-copy strong { color: var(--ink); }
     .gain-stat {
       text-align: right;
       border-left: 1px solid var(--hairline);
-      padding-left: 24px;
+      padding: 10px 16px 10px 22px;
+      border-radius: 10px;
+      transition: background 280ms ease, box-shadow 280ms ease, transform 280ms ease;
+    }
+    .gain-stat.is-highlight {
+      background: rgba(0, 113, 227, 0.08);
+      box-shadow: inset 0 0 0 1.5px rgba(0, 113, 227, 0.35);
+      transform: translateY(-2px);
     }
   </style>
 </head>
 <body>
   <div class="slide-viewport">
     <section class="slide">
-      <header class="hd">
+      <header class="hd" style="margin-bottom: 18px;">
         <div class="hd__kicker">3.3–3.4 Autoregressive Two-Stage Diffusion Model</div>
         <h1 class="hd__title">交错两阶段自回归扩散去噪器</h1>
       </header>
 
       <div class="bd">
         <div class="arch-img">
-          <img src="../media/fig3-denoiser.png" alt="Two-Stage Transformer Denoiser" />
+          <div class="arch-box">
+            <img src="../media/fig3-denoiser.png" alt="Two-Stage Transformer Denoiser" />
+            <svg class="arch-overlay" viewBox="0 0 2080 600" aria-hidden="true">
+              <defs>
+                <mask id="spotMask">
+                  <rect x="0" y="0" width="2080" height="600" fill="white" />
+                  <rect id="spotHole" x="14" y="266" width="806" height="328" rx="22" fill="black" />
+                  <rect id="spotHole2" x="0" y="0" width="0" height="0" rx="18" fill="black" />
+                </mask>
+                <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0071E3" />
+                </marker>
+                <marker id="arrowOrange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706" />
+                </marker>
+              </defs>
+
+              <!-- Soft dim veil outside active region -->
+              <rect x="0" y="0" width="2080" height="600" fill="rgba(255,255,255,0.72)" mask="url(#spotMask)" />
+
+              <!-- Primary & secondary animated spotlight frames -->
+              <rect id="spotRing" x="14" y="266" width="806" height="328" rx="22" fill="none" stroke="#0071E3" stroke-width="6" />
+              <rect id="spotRing2" x="0" y="0" width="0" height="0" rx="18" fill="none" stroke="#0071E3" stroke-width="5" stroke-dasharray="14 8" opacity="0" />
+
+              <!-- Step 0 extra callout: highlight Future Tokens C+1..C+F -->
+              <g id="extra0" class="spot-extra is-on">
+                <rect x="546" y="274" width="266" height="196" rx="16" fill="rgba(217,119,6,0.07)" stroke="#D97706" stroke-width="4.5" stroke-dasharray="12 8" />
+                <rect x="526" y="214" width="286" height="44" rx="22" fill="#D97706" />
+                <text x="669" y="244" text-anchor="middle" font-size="22" font-weight="700" fill="#FFFFFF">远期目标 · 追加为末尾 Token</text>
+              </g>
+
+              <!-- Step 1 extra callout: detach bridge arrow -->
+              <g id="extra1" class="spot-extra">
+                <path class="flow-dash" d="M 1322 146 C 1485 162, 1455 478, 1656 492" fill="none" stroke="#0071E3" stroke-width="6" stroke-dasharray="16 10" marker-end="url(#arrowBlue)" />
+                <rect x="1414" y="294" width="160" height="44" rx="22" fill="#0071E3" />
+                <text x="1494" y="324" text-anchor="middle" font-size="24" font-weight="700" fill="#FFFFFF">detach()</text>
+              </g>
+
+              <!-- Step 2 extra callout: no Dropout badge -->
+              <g id="extra2" class="spot-extra">
+                <rect x="1792" y="28" width="252" height="44" rx="22" fill="#0D6E43" />
+                <text x="1918" y="58" text-anchor="middle" font-size="22" font-weight="700" fill="#FFFFFF">禁用 Dropout 保约束</text>
+              </g>
+
+              <!-- Step 3 extra callout: interleaved re-noise loop -->
+              <g id="extra3" class="spot-extra">
+                <path class="flow-dash" d="M 1768 54 C 1768 -4, 1188 -4, 1188 52" fill="none" stroke="#0071E3" stroke-width="6" stroke-dasharray="16 10" marker-end="url(#arrowBlue)" />
+                <rect x="1238" y="-12" width="484" height="46" rx="23" fill="#0071E3" />
+                <text x="1480" y="19" text-anchor="middle" font-size="23" font-weight="700" fill="#FFFFFF">拼接 + 重加噪 → 下一去噪步 (4 / 10 步)</text>
+              </g>
+
+              <!-- Floating active step pill -->
+              <g id="spotPill" style="transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);">
+                <rect id="spotPillBg" x="0" y="0" width="260" height="44" rx="22" fill="#0071E3" />
+                <text id="spotPillTxt" x="130" y="30" text-anchor="middle" font-size="24" font-weight="700" fill="#FFFFFF">Step 1 · 约束注入</text>
+              </g>
+            </svg>
+          </div>
         </div>
 
         <div class="step-bar">
@@ -70,7 +177,7 @@
 
         <div class="step-detail">
           <div class="step-copy" id="stCopy"></div>
-          <div class="gain-stat">
+          <div class="gain-stat" id="gainStat">
             <div class="big-num big-num--accent">2.4 cm</div>
             <div style="font-size:13.5px; color:var(--muted); margin-top:4px;">两阶段路点误差<br>单阶段基线为 <span class="mono">16.4 cm</span></div>
           </div>
@@ -81,30 +188,94 @@
       <span class="pg">05 / 15</span>
     </section>
   </div>
-  <script src="../assets/slide-runtime.js?v=20261218a"></script>
+  <script src="../assets/slide-runtime.js?v=20261218c"></script>
   <script>
     (function () {
-      var texts = [
-        "<strong>约束注入：</strong>当前窗口带噪根特征用目标根约束直接覆写 <span class='mono'>m̃_root = (1−v_root)⊙m_root + v_root⊙g_root</span>；身体约束与掩码沿特征维拼接；窗口外远期约束作为额外变长 Token 输入。",
-        "<strong>Root 阶段：</strong>Root Transformer 结合扩散步 <span class='mono'>k</span>、LLM2Vec 文本特征、变长历史（≤8s）与空间约束，先预测当前窗口的干净全局根轨迹 <span class='mono'>m̂_root</span>，并对其梯度截断（<span class='mono'>detach</span>）。",
-        "<strong>Body 阶段：</strong>Body Transformer 以预测的干净全局根轨迹为条件，预测潜空间身体特征 <span class='mono'>x̂_body</span>；网络禁用 Dropout，防止稀疏根约束信息在训练中丢失。",
-        "<strong>交错迭代：</strong>将两阶段输出拼接后重新加噪进入下一步去噪（4 步或 10 步），使根节点与肢体在迭代中持续互相修正；最终经因果解码输出 <span class='mono'>G=40</span> 帧（2s）显式动作。"
+      var steps = [
+        {
+          hole: { x: 14, y: 266, w: 806, h: 326 },
+          hole2: null,
+          pill: { x: 26, y: 214, w: 256, label: "Step 1 · 约束注入" },
+          text: "<strong>约束注入：</strong>当前窗口带噪根特征用目标根约束直接覆写 <span class='mono'>m̃_root = (1−v_root)⊙m_root + v_root⊙g_root</span>；身体约束与掩码沿特征维拼接；窗口外远期约束作为额外变长 Token 追加到序列末尾。"
+        },
+        {
+          hole: { x: 916, y: 82, w: 562, h: 486 },
+          hole2: null,
+          pill: { x: 930, y: 28, w: 274, label: "Step 2 · Root 阶段" },
+          text: "<strong>Root 阶段：</strong>Root Transformer 结合扩散步 <span class='mono'>k</span>、LLM2Vec 文本特征、变长历史（≤8s）与空间约束，先预测当前窗口的干净全局根轨迹 <span class='mono'>m̂_root</span>，并对其梯度截断（<span class='mono'>detach</span>）。"
+        },
+        {
+          hole: { x: 1492, y: 82, w: 552, h: 486 },
+          hole2: null,
+          pill: { x: 1506, y: 28, w: 274, label: "Step 3 · Body 阶段" },
+          text: "<strong>Body 阶段：</strong>Body Transformer 以预测的干净全局根轨迹为条件，预测潜空间身体特征 <span class='mono'>x̂_body</span>；网络禁用 Dropout，防止稀疏根约束信息在训练中丢失。"
+        },
+        {
+          hole: { x: 882, y: 54, w: 1184, h: 530 },
+          hole2: { x: 308, y: 6, w: 300, h: 116 },
+          pill: { x: 322, y: 132, w: 272, label: "Step 4 · 交错输出" },
+          text: "<strong>交错迭代：</strong>将两阶段输出拼接后重新加噪进入下一步去噪（4 步或 10 步），使根节点与肢体在迭代中持续互相修正；最终经因果解码输出 <span class='mono'>G=40</span> 帧（2s）显式动作。"
+        }
       ];
+
       var btns = document.querySelectorAll("#stSeg button");
       var box = document.getElementById("stCopy");
+      var gainStat = document.getElementById("gainStat");
+      var spotHole = document.getElementById("spotHole");
+      var spotRing = document.getElementById("spotRing");
+      var spotHole2 = document.getElementById("spotHole2");
+      var spotRing2 = document.getElementById("spotRing2");
+      var spotPill = document.getElementById("spotPill");
+      var spotPillBg = document.getElementById("spotPillBg");
+      var spotPillTxt = document.getElementById("spotPillTxt");
+      var extras = [
+        document.getElementById("extra0"),
+        document.getElementById("extra1"),
+        document.getElementById("extra2"),
+        document.getElementById("extra3")
+      ];
+
+      function setRect(el, r) {
+        el.setAttribute("x", r.x);
+        el.setAttribute("y", r.y);
+        el.setAttribute("width", r.w);
+        el.setAttribute("height", r.h);
+      }
+
       function show(i) {
+        var s = steps[i] || steps[0];
         btns.forEach(function (b, idx) { b.classList.toggle("is-active", idx === i); });
-        box.innerHTML = texts[i];
+        setRect(spotHole, s.hole);
+        setRect(spotRing, s.hole);
+        if (s.hole2) {
+          setRect(spotHole2, s.hole2);
+          setRect(spotRing2, s.hole2);
+          spotRing2.setAttribute("opacity", "1");
+        } else {
+          setRect(spotHole2, { x: 0, y: 0, w: 0, h: 0 });
+          setRect(spotRing2, { x: 0, y: 0, w: 0, h: 0 });
+          spotRing2.setAttribute("opacity", "0");
+        }
+        spotPill.setAttribute("transform", "translate(" + s.pill.x + "," + s.pill.y + ")");
+        spotPillBg.setAttribute("width", s.pill.w);
+        spotPillTxt.setAttribute("x", s.pill.w / 2);
+        spotPillTxt.textContent = s.pill.label;
+
+        extras.forEach(function (el, idx) { el.classList.toggle("is-on", idx === i); });
+        gainStat.classList.toggle("is-highlight", i === 3);
+
+        box.innerHTML = s.text;
         box.classList.remove("anim-fade");
         void box.offsetWidth;
         box.classList.add("anim-fade");
       }
+
       btns.forEach(function (b) {
         b.addEventListener("click", function () {
           window.SLIDE_STEPS.set(parseInt(b.getAttribute("data-i"), 10));
         });
       });
-      window.SLIDE_STEPS.register(texts.length, show);
+      window.SLIDE_STEPS.register(steps.length, show);
     })();
   </script>
 </body>
