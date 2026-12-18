@@ -135,10 +135,31 @@
       stepBy(-1);
       return;
     }
-    var shellKeys = ["ArrowRight", "ArrowLeft", "Home", "End", "o", "O", "f", "F", "n", "N", "p", "P", "Escape"];
+    var shellKeys = ["ArrowRight", "ArrowLeft", "Home", "End", "o", "O", "f", "F", "n", "N", "p", "P", "m", "M", "Escape"];
     if (shellKeys.indexOf(e.key) !== -1 && window.parent && window.parent !== window) {
       e.preventDefault();
       window.parent.postMessage({ type: "deck-key", key: e.key }, "*");
     }
+  });
+
+  /* Single-click anywhere on slide page (except interactive controls or text selection) advances step/slide */
+  var pointerDown = null;
+  document.addEventListener("mousedown", function (e) {
+    if (e.button !== 0) {
+      pointerDown = null;
+      return;
+    }
+    pointerDown = { x: e.clientX, y: e.clientY };
+  });
+
+  document.addEventListener("click", function (e) {
+    if (e.button !== 0 || e.defaultPrevented) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+    if (pointerDown && Math.hypot(e.clientX - pointerDown.x, e.clientY - pointerDown.y) > 6) return;
+    var sel = window.getSelection && window.getSelection();
+    if (sel && String(sel).trim().length > 0) return;
+    var el = e.target && e.target.nodeType === 1 ? e.target : (e.target && e.target.parentElement);
+    if (el && el.closest("button, a, input, select, textarea, label, [role='button'], [data-no-advance]")) return;
+    stepBy(1);
   });
 })();

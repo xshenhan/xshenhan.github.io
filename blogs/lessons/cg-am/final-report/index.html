@@ -12,28 +12,128 @@
       bottom: 64px;
       transform: translateX(-50%);
       width: min(860px, calc(100vw - 40px));
-      background: rgba(29, 29, 31, 0.92);
+      max-height: 44vh;
+      background: rgba(29, 29, 31, 0.94);
       color: #F5F5F7;
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border-radius: 14px;
-      padding: 14px 20px;
-      font-size: 13.5px;
+      padding: 14px 18px;
+      font-size: 14px;
       line-height: 1.62;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.24);
       z-index: 55;
       display: none;
+      flex-direction: column;
     }
-    .notes-panel.is-open { display: block; }
+    .notes-panel.is-open { display: flex; }
     .notes-panel__hd {
       font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.06em;
       text-transform: uppercase;
       color: #86B7FF;
-      margin-bottom: 5px;
+      margin-bottom: 8px;
       display: flex;
       justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .notes-panel__tools {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .notes-mode-seg {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .notes-mode-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: #A1A1A6;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease;
+    }
+    .notes-mode-btn:hover { color: #F5F5F7; }
+    .notes-mode-btn.is-active {
+      background: #2997FF;
+      color: #FFFFFF;
+    }
+    #notesBody {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .note-step {
+      padding: 8px 12px;
+      border-radius: 9px;
+      border-left: 3px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.03);
+      color: rgba(245, 245, 247, 0.62);
+      cursor: pointer;
+      transition: background 180ms ease, border-color 180ms ease, color 180ms ease, opacity 180ms ease;
+    }
+    .note-step:hover { background: rgba(255, 255, 255, 0.07); }
+    .note-step.is-done { opacity: 0.45; }
+    .note-step.is-active {
+      border-left-color: #2997FF;
+      background: rgba(41, 151, 255, 0.16);
+      color: #FFFFFF;
+      opacity: 1;
+    }
+    .note-step__cue {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #86B7FF;
+      margin-bottom: 3px;
+    }
+    .note-step:not(.is-active) .note-step__cue { color: #A1A1A6; }
+    .note-step__badge {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.10);
+    }
+    .note-step.is-active .note-step__badge {
+      background: #2997FF;
+      color: #FFFFFF;
+    }
+    .note-step__next {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: #86B7FF;
+      opacity: 0.9;
+    }
+    .note-step__txt {
+      white-space: pre-line;
+      font-size: 13.8px;
+      line-height: 1.62;
+    }
+    .note-classic {
+      white-space: pre-wrap;
+      font-size: 13.8px;
+      line-height: 1.66;
+      color: #F5F5F7;
+      padding: 2px 2px 4px;
     }
     .step-pill {
       display: none;
@@ -60,7 +160,7 @@
       <div class="deck-progress__bar" id="progressBar"></div>
     </div>
 
-    <main class="deck-stage-wrap">
+    <main class="deck-stage-wrap" id="stageWrap">
       <div class="deck-stage">
         <iframe id="slideFrame" class="deck-frame" title="Slide viewport" src=""></iframe>
       </div>
@@ -68,8 +168,14 @@
 
     <div class="notes-panel" id="notesPanel" aria-live="polite">
       <div class="notes-panel__hd">
-        <span>Speaker Notes</span>
-        <span style="color:#A1A1A6; font-weight:500;">按 N 关闭</span>
+        <span id="notesHeader">Speaker Notes</span>
+        <div class="notes-panel__tools">
+          <div class="notes-mode-seg" id="notesModeSeg" role="tablist" aria-label="讲稿模式">
+            <button class="notes-mode-btn is-active" data-mode="step" title="按动画步骤同步高亮讲稿 (M)">分步同步</button>
+            <button class="notes-mode-btn" data-mode="classic" title="切换回原版整页讲稿 (M)">原版讲稿</button>
+          </div>
+          <span id="notesHint" style="color:#A1A1A6; font-weight:500;">点击可跳步 · 按 N 关闭</span>
+        </div>
       </div>
       <div id="notesBody"></div>
     </div>
@@ -92,24 +198,31 @@
     <aside class="deck-overview" id="overviewDrawer" aria-label="Slide overview">
       <div class="deck-overview__head">
         <h2>ARDY · Slide Outline (12)</h2>
-        <span class="deck-overview__hint">↓ / ↑ / Space 步进动画并翻页 · ← / → 切页 · P 演讲者模式 · N 讲稿 · O 目录 · F 全屏</span>
+        <span class="deck-overview__hint">单击页面 / ↓ / ↑ / Space 步进动画并翻页 · ← / → 切页 · P 演讲者模式 · N 讲稿 · M 切换原版讲稿 · O 目录 · F 全屏</span>
       </div>
       <div class="deck-overview__grid" id="overviewGrid"></div>
     </aside>
   </div>
 
-  <script src="slides/manifest.js?v=20261216g"></script>
+  <script src="slides/manifest.js?v=20261218a"></script>
   <script>
     (function () {
-      var VER = "20261216g";
+      var VER = "20261218a";
+      var NOTES_MODE_KEY = "ardy-notes-mode";
       var slides = window.DECK_MANIFEST.slides;
       var current = 0;
       var currentStep = 0;
       var currentTotalSteps = 1;
+      var notesMode = "step";
+      try {
+        var savedMode = localStorage.getItem(NOTES_MODE_KEY);
+        if (savedMode === "classic" || savedMode === "step") notesMode = savedMode;
+      } catch (e) {}
       var senderId = "aud-" + Math.random().toString(36).slice(2);
       var presenterWin = null;
       var channel = ("BroadcastChannel" in window) ? new BroadcastChannel("ardy-deck-sync") : null;
 
+      var stageWrap = document.getElementById("stageWrap");
       var frame = document.getElementById("slideFrame");
       var deckBar = document.getElementById("deckBar");
       var progressBar = document.getElementById("progressBar");
@@ -122,6 +235,9 @@
       var presenterBtn = document.getElementById("presenterBtn");
       var notesBtn = document.getElementById("notesBtn");
       var notesPanel = document.getElementById("notesPanel");
+      var notesHeader = document.getElementById("notesHeader");
+      var notesHint = document.getElementById("notesHint");
+      var notesModeBtns = document.querySelectorAll("#notesModeSeg .notes-mode-btn");
       var notesBody = document.getElementById("notesBody");
       var overviewBtn = document.getElementById("overviewBtn");
       var fullscreenBtn = document.getElementById("fullscreenBtn");
@@ -211,6 +327,7 @@
             frame.contentWindow.postMessage({ type: "deck-set-step", step: msg.step }, "*");
           }
           updateStepPill();
+          renderNotes();
         }
       }
 
@@ -220,6 +337,10 @@
       window.addEventListener("storage", function (e) {
         if (e.key === "ardy-deck-sync" && e.newValue) {
           try { applyRemoteState(JSON.parse(e.newValue)); } catch (err) {}
+        } else if (e.key === NOTES_MODE_KEY && (e.newValue === "step" || e.newValue === "classic")) {
+          notesMode = e.newValue;
+          updateNotesModeUI();
+          renderNotes();
         }
       });
 
@@ -240,6 +361,98 @@
           stepPill.classList.remove("is-visible");
         }
       }
+
+      function updateNotesModeUI() {
+        notesModeBtns.forEach(function (btn) {
+          btn.classList.toggle("is-active", btn.getAttribute("data-mode") === notesMode);
+        });
+      }
+
+      function setNotesMode(mode) {
+        if (mode !== "step" && mode !== "classic") return;
+        notesMode = mode;
+        try { localStorage.setItem(NOTES_MODE_KEY, mode); } catch (e) {}
+        updateNotesModeUI();
+        renderNotes();
+      }
+
+      function jumpToStep(idx) {
+        if (idx < 0 || idx >= currentTotalSteps) return;
+        currentStep = idx;
+        if (frame.contentWindow) {
+          frame.contentWindow.postMessage({ type: "deck-set-step", step: idx }, "*");
+        }
+        updateStepPill();
+        renderNotes();
+        broadcastState();
+      }
+
+      function renderNotes() {
+        var s = slides[current];
+        var list = (s && Array.isArray(s.stepNotes) && s.stepNotes.length) ? s.stepNotes : null;
+        notesBody.innerHTML = "";
+        if (notesMode === "classic" || !list) {
+          if (notesHeader) notesHeader.textContent = "Speaker Notes · 原版讲稿";
+          if (notesHint) notesHint.textContent = "按 M 切换分步 · 按 N 关闭";
+          var classic = document.createElement("div");
+          classic.className = "note-classic";
+          classic.textContent = (s && s.notes) ? s.notes : "";
+          notesBody.appendChild(classic);
+          return;
+        }
+        if (notesHeader) {
+          notesHeader.textContent = (list.length > 1)
+            ? ("Speaker Notes · 动画 " + (Math.min(currentStep, list.length - 1) + 1) + "/" + list.length)
+            : "Speaker Notes · 分步同步";
+        }
+        if (notesHint) {
+          notesHint.textContent = (list.length > 1) ? "点击可跳步 · 按 N 关闭" : "按 N 关闭";
+        }
+        var activeIdx = Math.max(0, Math.min(currentStep, list.length - 1));
+        var activeEl = null;
+        list.forEach(function (item, idx) {
+          var row = document.createElement("div");
+          row.className = "note-step" + (idx === activeIdx ? " is-active" : (idx < activeIdx ? " is-done" : ""));
+          var cue = document.createElement("div");
+          cue.className = "note-step__cue";
+          var badge = document.createElement("span");
+          badge.className = "note-step__badge";
+          badge.textContent = (list.length > 1) ? ((idx + 1) + "/" + list.length) : "讲稿";
+          cue.appendChild(badge);
+          var label = document.createElement("span");
+          label.textContent = item.cue || ("Step " + (idx + 1));
+          cue.appendChild(label);
+          if (list.length > 1 && idx === activeIdx + 1) {
+            var nxt = document.createElement("span");
+            nxt.className = "note-step__next";
+            nxt.textContent = "↓ 下一步";
+            cue.appendChild(nxt);
+          }
+          var txt = document.createElement("div");
+          txt.className = "note-step__txt";
+          txt.textContent = item.text || "";
+          row.appendChild(cue);
+          row.appendChild(txt);
+          if (list.length > 1) {
+            row.addEventListener("click", function () { jumpToStep(idx); });
+          } else {
+            row.style.cursor = "default";
+          }
+          if (idx === activeIdx) activeEl = row;
+          notesBody.appendChild(row);
+        });
+        if (activeEl && notesPanel.classList.contains("is-open")) {
+          activeEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        }
+      }
+
+      notesModeBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          setNotesMode(btn.getAttribute("data-mode"));
+          btn.blur();
+        });
+      });
+      updateNotesModeUI();
 
       function renderOverview() {
         overviewGrid.innerHTML = "";
@@ -273,6 +486,7 @@
         var open = typeof force === "boolean" ? force : !notesPanel.classList.contains("is-open");
         notesPanel.classList.toggle("is-open", open);
         notesBtn.classList.toggle("deck-btn--active", open);
+        if (open) renderNotes();
         updateBarVisibility();
       }
 
@@ -305,7 +519,7 @@
         sectionPill.textContent = s.section;
         slideCounter.textContent = pad(current + 1) + " / " + pad(slides.length);
         slideTitle.textContent = s.title;
-        notesBody.textContent = s.notes || "";
+        renderNotes();
         progressBar.style.width = (((current + 1) / slides.length) * 100) + "%";
         prevBtn.disabled = current === 0;
         nextBtn.disabled = current === slides.length - 1;
@@ -329,6 +543,7 @@
         if (key === "Escape") { toggleOverview(false); toggleNotes(false); return; }
         if (key === "o" || key === "O") { toggleOverview(); return; }
         if (key === "n" || key === "N") { toggleNotes(); return; }
+        if (key === "m" || key === "M") { setNotesMode(notesMode === "step" ? "classic" : "step"); return; }
         if (key === "p" || key === "P") { openPresenter(); return; }
         if (key === "f" || key === "F") { toggleFullscreen(); return; }
         if (overviewDrawer.classList.contains("is-open")) return;
@@ -356,6 +571,11 @@
       overviewBtn.addEventListener("click", function () { toggleOverview(); });
       fullscreenBtn.addEventListener("click", toggleFullscreen);
 
+      stageWrap.addEventListener("click", function (e) {
+        if (e.target !== stageWrap || overviewDrawer.classList.contains("is-open")) return;
+        sendStep(1);
+      });
+
       window.addEventListener("keydown", function (e) {
         if (["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "].indexOf(e.key) !== -1) {
           e.preventDefault();
@@ -382,6 +602,7 @@
           currentStep = e.data.step;
           currentTotalSteps = e.data.total;
           updateStepPill();
+          renderNotes();
           if (!e.data.silent) broadcastState();
         }
       });
