@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>12 · 人工评价与实验小结</title>
+  <link rel="stylesheet" href="../assets/slide.css?v=20261218b" />
+  <link rel="stylesheet" href="../assets/experiments.css?v=20261218b" />
+</head>
+<body>
+<div class="slide-viewport">
+  <section class="slide experiment" data-total="1">
+    <header class="hd">
+      <div class="hd__kicker">6.3  Perceptual study    /    HumanML3D</div>
+      <h1 class="hd__title">三项人工评价中，ARDY 的偏好率均超过六成</h1>
+      <p class="hd__sub">沿用只给终点的任务。评价者并排观看两种方法生成的动画，共做了 240 组成对比较，每一项都允许平局。</p>
+    </header>
+    <div class="bd ">
+      <div class="votes">
+        <span><i class="choice-a"></i>偏好 ARDY</span>
+        <span><i class="choice-t"></i>平局</span>
+        <span><i class="choice-d"></i>偏好 DiP</span>
+      </div>
+      <div class="vote">
+        <strong>动作质量</strong>
+        <div class="preference-bar"><span class="choice-a" style="width:65.8%">65.8%</span><span class="choice-t" style="width:25.0%">25.0%</span><span class="choice-d" style="width:9.2%"></span></div>
+        <b class="warm">9.2%</b>
+      </div>
+      <div class="vote">
+        <strong>文本匹配</strong>
+        <div class="preference-bar"><span class="choice-a" style="width:67.5%">67.5%</span><span class="choice-t" style="width:25.0%">25.0%</span><span class="choice-d" style="width:7.5%"></span></div>
+        <b class="warm">7.5%</b>
+      </div>
+      <div class="vote">
+        <strong>目标准确性</strong>
+        <div class="preference-bar"><span class="choice-a" style="width:64.6%">64.6%</span><span class="choice-t" style="width:31.2%">31.2%</span><span class="choice-d" style="width:4.2%"></span></div>
+        <b class="warm">4.2%</b>
+      </div>
+
+    </div>
+    <div class="finding" aria-live="polite">
+      <p data-show="0">对同一个远期目标任务，<b>2.92 厘米</b> 是 ARDY 的平均关节误差，<b>64.6%</b> 是认为它更准的比例。</p>
+    </div>
+    <span class="cite-foot">Zhao et al. · ARDY (SIGGRAPH 2026)　 §6.3  ·  Tables 5–6  ·  p. 12</span>
+    <span class="pg">12 / 15</span>
+  </section>
+</div>
+<script src="../assets/slide-runtime.js?v=20261218b"></script>
+<script src="../assets/experiments.js?v=20261218b"></script>
+</body>
+</html>

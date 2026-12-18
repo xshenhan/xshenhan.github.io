@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ARDY [SIGGRAPH 2026] — Paper Reading</title>
-  <link rel="stylesheet" href="assets/deck.css?v=20261216g" />
+  <link rel="stylesheet" href="assets/deck.css?v=20261218b" />
   <style>
     .notes-panel {
       position: fixed;
@@ -116,6 +116,15 @@
       background: #2997FF;
       color: #FFFFFF;
     }
+    .note-step__range {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 550;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      color: #B6BFCA;
+      margin-left: auto;
+    }
     .note-step__next {
       margin-left: auto;
       font-family: var(--font-mono);
@@ -123,10 +132,18 @@
       color: #86B7FF;
       opacity: 0.9;
     }
+    .note-step__range + .note-step__next { margin-left: 8px; }
     .note-step__txt {
       white-space: pre-line;
       font-size: 13.8px;
       line-height: 1.62;
+    }
+    .note-step.is-active .note-step__txt strong {
+      color: #96D1FF;
+      font-weight: 700;
+    }
+    .note-step:not(.is-active) .note-step__txt strong {
+      font-weight: 600;
     }
     .note-classic {
       white-space: pre-wrap;
@@ -134,6 +151,28 @@
       line-height: 1.66;
       color: #F5F5F7;
       padding: 2px 2px 4px;
+    }
+    .deck-bar { width: max-content; max-width: calc(100vw - 26px); }
+    .deck-meta { min-width: 0; }
+    .deck-bar :is(.deck-btn, .step-pill, .deck-counter, .deck-section-pill) {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .guided-notes .deck-app:has(.notes-panel.is-open) {
+      --copy-height: clamp(185px, 24vh, 236px);
+      --stage-width: calc((100vh - var(--copy-height) - 106px) * 16 / 9);
+    }
+    .guided-notes .deck-stage-wrap:has(+ .notes-panel.is-open) .deck-stage {
+      max-width: min(1480px, var(--stage-width));
+    }
+    .guided-notes .notes-panel.is-open {
+      position: static;
+      transform: none;
+      width: min(1130px, calc(100vw - 48px), max(850px, var(--stage-width)));
+      flex: 0 0 var(--copy-height);
+      max-height: none;
+      margin: 0 auto 70px;
+      border-radius: 12px;
     }
     .step-pill {
       display: none;
@@ -184,7 +223,7 @@
       <button class="deck-btn" id="prevBtn" title="上一页 (←)">←</button>
       <div class="deck-meta">
         <span class="deck-section-pill" id="sectionPill">Title</span>
-        <span class="deck-counter" id="slideCounter">01 / 12</span>
+        <span class="deck-counter" id="slideCounter">01 / 15</span>
         <span class="deck-title" id="slideTitle">ARDY</span>
         <button class="step-pill" id="stepPill" title="触发下一步动画 (↓ / Space)">↓ 1/4</button>
       </div>
@@ -197,17 +236,17 @@
 
     <aside class="deck-overview" id="overviewDrawer" aria-label="Slide overview">
       <div class="deck-overview__head">
-        <h2>ARDY · Slide Outline (12)</h2>
+        <h2>ARDY · Slide Outline (15)</h2>
         <span class="deck-overview__hint">单击页面 / ↓ / ↑ / Space 步进动画并翻页 · ← / → 切页 · P 演讲者模式 · N 讲稿 · M 切换原版讲稿 · O 目录 · F 全屏</span>
       </div>
       <div class="deck-overview__grid" id="overviewGrid"></div>
     </aside>
   </div>
 
-  <script src="slides/manifest.js?v=20261218a"></script>
+  <script src="slides/manifest.js?v=20261218b"></script>
   <script>
     (function () {
-      var VER = "20261218a";
+      var VER = "20261218b";
       var NOTES_MODE_KEY = "ardy-notes-mode";
       var slides = window.DECK_MANIFEST.slides;
       var current = 0;
@@ -387,9 +426,27 @@
         broadcastState();
       }
 
+      function appendNoteText(container, text, key) {
+        var str = text || "";
+        var pos = key ? str.indexOf(key) : -1;
+        if (pos < 0) {
+          container.textContent = str;
+          return;
+        }
+        if (pos > 0) container.appendChild(document.createTextNode(str.slice(0, pos)));
+        var strong = document.createElement("strong");
+        strong.textContent = key;
+        container.appendChild(strong);
+        if (pos + key.length < str.length) {
+          container.appendChild(document.createTextNode(str.slice(pos + key.length)));
+        }
+      }
+
       function renderNotes() {
         var s = slides[current];
         var list = (s && Array.isArray(s.stepNotes) && s.stepNotes.length) ? s.stepNotes : null;
+        var hasGuided = !!(list && list.some(function (it) { return !!(it && (it.range || it.key)); }));
+        document.body.classList.toggle("guided-notes", hasGuided);
         notesBody.innerHTML = "";
         if (notesMode === "classic" || !list) {
           if (notesHeader) notesHeader.textContent = "Speaker Notes · 原版讲稿";
@@ -422,6 +479,12 @@
           var label = document.createElement("span");
           label.textContent = item.cue || ("Step " + (idx + 1));
           cue.appendChild(label);
+          if (item.range) {
+            var rng = document.createElement("span");
+            rng.className = "note-step__range";
+            rng.textContent = item.range;
+            cue.appendChild(rng);
+          }
           if (list.length > 1 && idx === activeIdx + 1) {
             var nxt = document.createElement("span");
             nxt.className = "note-step__next";
@@ -430,7 +493,7 @@
           }
           var txt = document.createElement("div");
           txt.className = "note-step__txt";
-          txt.textContent = item.text || "";
+          appendNoteText(txt, item.text || "", item.key);
           row.appendChild(cue);
           row.appendChild(txt);
           if (list.length > 1) {
@@ -508,9 +571,11 @@
         if (index < 0) index = 0;
         if (index >= slides.length) index = slides.length - 1;
         current = index;
-        currentStep = (targetStep === "end") ? 0 : (typeof targetStep === "number" ? targetStep : 0);
-        currentTotalSteps = 1;
         var s = slides[current];
+        currentStep = (targetStep === "end")
+          ? (s && Array.isArray(s.stepNotes) && s.stepNotes.length ? s.stepNotes.length - 1 : 0)
+          : (typeof targetStep === "number" ? targetStep : 0);
+        currentTotalSteps = 1;
         stepPill.classList.remove("is-visible");
         var q = "?v=" + VER;
         if (targetStep === "end") q += "&step=end";

@@ -311,14 +311,31 @@
       background: var(--accent);
       color: #FFFFFF;
     }
+    .pv-note-range {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 550;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      color: #B6BFCA;
+      margin-left: auto;
+    }
     .pv-note-next {
       margin-left: auto;
       font-family: var(--font-mono);
       font-size: 11px;
       color: #86B7FF;
     }
+    .pv-note-range + .pv-note-next { margin-left: 8px; }
     .pv-note-txt {
       white-space: pre-line;
+    }
+    .pv-note-step.is-active .pv-note-txt strong {
+      color: #96D1FF;
+      font-weight: 750;
+    }
+    .pv-note-step:not(.is-active) .pv-note-txt strong {
+      font-weight: 600;
     }
     .pv-note-classic {
       white-space: pre-wrap;
@@ -349,7 +366,7 @@
       </div>
 
       <div class="pv-group">
-        <span class="pv-counter" id="pvCounter">01 / 12</span>
+        <span class="pv-counter" id="pvCounter">01 / 15</span>
         <span class="pv-step" id="pvStep">Step 1/1</span>
         <span class="pv-status"><i class="pv-dot"></i><span id="syncText">同步就绪</span></span>
       </div>
@@ -382,7 +399,7 @@
         <div>
           <div class="pv-label">
             <span>下一页预览 · Next Slide（点击直切）</span>
-            <span id="nextLabel">02 / 12</span>
+            <span id="nextLabel">02 / 15</span>
           </div>
           <div class="pv-frame-wrap pv-frame-wrap--next" id="nextWrap" title="点击直接切到下一页">
             <iframe id="nextFrame" class="pv-frame pv-frame--next" title="Next slide preview" src=""></iframe>
@@ -414,10 +431,10 @@
     </footer>
   </div>
 
-  <script src="slides/manifest.js?v=20261218a"></script>
+  <script src="slides/manifest.js?v=20261218b"></script>
   <script>
     (function () {
-      var VER = "20261218a";
+      var VER = "20261218b";
       var NOTES_MODE_KEY = "ardy-notes-mode";
       var slides = window.DECK_MANIFEST.slides;
       var current = 0;
@@ -575,6 +592,22 @@
         broadcastState();
       }
 
+      function appendNoteText(container, text, key) {
+        var str = text || "";
+        var pos = key ? str.indexOf(key) : -1;
+        if (pos < 0) {
+          container.textContent = str;
+          return;
+        }
+        if (pos > 0) container.appendChild(document.createTextNode(str.slice(0, pos)));
+        var strong = document.createElement("strong");
+        strong.textContent = key;
+        container.appendChild(strong);
+        if (pos + key.length < str.length) {
+          container.appendChild(document.createTextNode(str.slice(pos + key.length)));
+        }
+      }
+
       function renderNotes() {
         var s = slides[current];
         var list = (s && Array.isArray(s.stepNotes) && s.stepNotes.length) ? s.stepNotes : null;
@@ -606,6 +639,12 @@
           var label = document.createElement("span");
           label.textContent = item.cue || ("Step " + (idx + 1));
           cue.appendChild(label);
+          if (item.range) {
+            var rng = document.createElement("span");
+            rng.className = "pv-note-range";
+            rng.textContent = item.range;
+            cue.appendChild(rng);
+          }
           if (list.length > 1 && idx === activeIdx + 1) {
             var nxt = document.createElement("span");
             nxt.className = "pv-note-next";
@@ -614,7 +653,7 @@
           }
           var txt = document.createElement("div");
           txt.className = "pv-note-txt";
-          txt.textContent = item.text || "";
+          appendNoteText(txt, item.text || "", item.key);
           row.appendChild(cue);
           row.appendChild(txt);
           if (list.length > 1) {
@@ -648,10 +687,11 @@
         if (index < 0) index = 0;
         if (index >= slides.length) index = slides.length - 1;
         current = index;
-        currentStep = (targetStep === "end") ? 0 : (typeof targetStep === "number" ? targetStep : 0);
-        currentTotalSteps = 1;
-
         var s = slides[current];
+        currentStep = (targetStep === "end")
+          ? (s && Array.isArray(s.stepNotes) && s.stepNotes.length ? s.stepNotes.length - 1 : 0)
+          : (typeof targetStep === "number" ? targetStep : 0);
+        currentTotalSteps = 1;
         var q = "?v=" + VER;
         if (targetStep === "end") q += "&step=end";
         else if (typeof targetStep === "number" && targetStep > 0) q += "&step=" + targetStep;

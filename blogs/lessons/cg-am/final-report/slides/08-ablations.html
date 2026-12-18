@@ -1,217 +1,55 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <title>08 · Ablation & Hyperparameter Analysis</title>
-  <link rel="stylesheet" href="../assets/slide.css?v=20261216g" />
-  <style>
-    .ab-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 16px;
-    }
-    .ab-legend {
-      display: flex;
-      gap: 18px;
-      font-size: 13px;
-      color: var(--muted);
-    }
-    .dot {
-      display: inline-block;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      margin-right: 6px;
-      vertical-align: middle;
-    }
-    .chart-stage {
-      flex: 1;
-      min-height: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .ab-takeaway {
-      margin-top: 10px;
-      margin-bottom: 22px;
-      padding-top: 12px;
-      border-top: 1px solid var(--hairline);
-      font-size: 14.8px;
-      color: var(--ink-2);
-      line-height: 1.5;
-    }
-    .ab-takeaway strong { color: var(--ink); }
-  </style>
+  <title>08 · 三项设计分别起了什么作用？</title>
+  <link rel="stylesheet" href="../assets/slide.css?v=20261218b" />
+  <link rel="stylesheet" href="../assets/experiments.css?v=20261218b" />
 </head>
 <body>
-  <div class="slide-viewport">
-    <section class="slide">
-      <header class="hd" style="margin-bottom: 20px;">
-        <div class="hd__kicker">5.2–5.3 Ablation Study &amp; Hyperparameter Analysis</div>
-        <h1 class="hd__title">消融实验与超参数分析</h1>
-      </header>
-
-      <div class="bd">
-        <div class="ab-head">
-          <div class="seg" id="abSeg">
-            <button class="is-active" data-k="arch">架构消融 (Tab. 2)</button>
-            <button data-k="horizon">生成窗口 G</button>
-            <button data-k="steps">扩散步数 K</button>
-            <button data-k="patch">Patch 大小 P</button>
-          </div>
-          <div class="ab-legend" id="abLegend"></div>
-        </div>
-
-        <div class="chart-stage">
-          <svg id="abSvg" viewBox="0 0 1120 330" style="width:100%; height:300px;"></svg>
-        </div>
-
-        <div class="ab-takeaway" id="abNote"></div>
+<div class="slide-viewport">
+  <section class="slide experiment" data-total="3">
+    <header class="hd">
+      <div class="hd__kicker">5.2  Architecture ablation    /    Bones Rigplay</div>
+      <h1 class="hd__title">三项设计都能减小路点和关键帧误差</h1>
+      <p class="hd__sub">每次只替换一项设计。路点看人走到了哪里，关键帧看全身姿势摆得准不准。两组图刻度相同，越短越好。</p>
+    </header>
+    <div class="bd ">
+      <div class="variants head">
+        <span>结构配置</span><b>路点误差 <small>（厘米）↓</small></b><b>全身关键帧误差 <small>（厘米）↓</small></b>
+      </div>
+      <div class="variants variant baseline" >
+        <span class="label">ARDY 完整模型<small>混合表征、两阶段、局部解码</small></span>
+        <div class="measure"><i style="--w: 9.6%"></i><b>2.4</b></div>
+        <div class="measure"><i style="--w: 9.2%"></i><b>2.3</b></div>
+      </div>
+      <div class="variants variant" data-focus="0">
+        <button class="label" data-pick="0">改用纯显式表征<small>直接预测全身关节特征</small></button>
+        <div class="measure"><i style="--w: 81.2%"></i><b>20.3</b></div>
+        <div class="measure"><i style="--w: 54.4%"></i><b>13.6</b></div>
+      </div>
+      <div class="variants variant" data-focus="1">
+        <button class="label" data-pick="1">改用单阶段预测<small>同时预测路线与姿势</small></button>
+        <div class="measure"><i style="--w: 65.6%"></i><b>16.4</b></div>
+        <div class="measure"><i style="--w: 31.6%"></i><b>7.9</b></div>
+      </div>
+      <div class="variants variant" data-focus="2">
+        <button class="label" data-pick="2">改用全局坐标解码<small>直接使用全局位置和朝向</small></button>
+        <div class="measure"><i style="--w: 24.0%"></i><b>6.0</b></div>
+        <div class="measure"><i style="--w: 17.6%"></i><b>4.4</b></div>
       </div>
 
-      <span class="cite-foot">Tables 2 &amp; 3 · Bones Rigplay（5k 唯一动作类别检索评测）· Tokenizer 默认选用训练最稳定的 FSQ 64-128</span>
-      <span class="pg">08 / 12</span>
-    </section>
-  </div>
-  <script src="../assets/slide-runtime.js?v=20261218a"></script>
-  <script>
-    (function () {
-      var views = {
-        arch: {
-          type: "bar",
-          legend: '<span><i class="dot" style="background:#0071E3;"></i>Waypoint Error (cm, ↓)</span><span><i class="dot" style="background:#86868B;"></i>Keyframe Body Error (cm, ↓)</span>',
-          items: [
-            { name: "ARDY (Ours)", wp: 2.4, kf: 2.3, extra: "FID 0.027 · R-Prec 65.5%", ours: true },
-            { name: "去 Global2Local", wp: 6.0, kf: 4.4, extra: "Text Skate 0.264 → 0.303" },
-            { name: "单阶段联合去噪", wp: 16.4, kf: 7.9, extra: "Joint Pos 2.5 → 10.1 cm" },
-            { name: "纯显式表征", wp: 20.3, kf: 13.6, extra: "FID 0.065 · R-Prec 53.9%" }
-          ],
-          note: "混合表征将路点误差从 <strong>20.3 cm</strong> 降至 <strong>2.4 cm</strong>（FID 0.065→0.027）；两阶段较单阶段将路点误差从 <strong>16.4 cm</strong> 降至 <strong>2.4 cm</strong>；Global2Local 将文本生成滑步从 0.303 降至 0.264 m/s。"
-        },
-        horizon: {
-          type: "line",
-          legend: '<span><i class="dot" style="background:#0071E3;"></i>R-Precision (%, ↑)</span><span><i class="dot" style="background:#C92A2A;"></i>Waypoint Error (cm, ↓ 对数轴)</span>',
-          labels: ["4 帧", "8 帧", "12 帧", "20 帧", "40 帧*"],
-          rprec: [33.42, 56.70, 59.54, 63.80, 65.47],
-          wp: [85.0, 2.0, 3.1, 5.9, 2.4],
-          defIdx: 4,
-          note: "窗口 <strong>G=4 帧（0.2s）</strong> 时训练失稳且动作漂移（FID 0.224，路点误差 85.0 cm）；增大至 <strong>G=40 帧（2s）</strong> 语义对齐与动作质量最佳；G=8 帧在在线改词时切换更快。"
-        },
-        steps: {
-          type: "line",
-          legend: '<span><i class="dot" style="background:#0071E3;"></i>R-Precision (%, ↑)</span><span><i class="dot" style="background:#C92A2A;"></i>Waypoint Error (cm, ↓ 对数轴)</span>',
-          labels: ["1 步", "2 步", "3 步", "4 步 (33ms)", "10 步* (63ms)", "100 步"],
-          rprec: [56.74, 61.28, 63.59, 64.41, 65.47, 65.49],
-          wp: [100.2, 16.3, 4.4, 2.7, 2.4, 2.8],
-          defIdx: 4,
-          note: "1–2 步去噪下位置误差（100.2 / 16.3 cm）与滑步明显恶化；<strong>4 步（33 ms）</strong> 可降至 2.7 cm；<strong>10 步（63 ms）</strong> 各项指标已接近 100 步结果（R-Prec 65.47 vs 65.49）。"
-        },
-        patch: {
-          type: "line",
-          legend: '<span><i class="dot" style="background:#0071E3;"></i>R-Precision (%, ↑)</span><span><i class="dot" style="background:#C92A2A;"></i>Waypoint Error (cm, ↓ 对数轴)</span>',
-          labels: ["Patch 1 (50ms)", "Patch 4* (200ms)", "Patch 8 (400ms)"],
-          rprec: [44.45, 65.47, 68.01],
-          wp: [77.5, 2.4, 10.0],
-          defIdx: 1,
-          note: "<strong>P=1</strong>（逐帧）后期训练发散（误差 77.5 cm）；<strong>P=8</strong> 虽小幅提高 R-Prec（68.01%），但压缩过重导致滑步升至 0.317、路点误差升至 10.0 cm；<strong>P=4（200 ms）</strong> 综合表现最均衡。"
-        }
-      };
-
-      var svg = document.getElementById("abSvg");
-      var btns = document.querySelectorAll("#abSeg button");
-
-      function renderBar(v) {
-        var maxV = 22.0;
-        var leftX = 210, barMaxW = 630, rowH = 74, topY = 20;
-        var out = [];
-        [0, 5, 10, 15, 20].forEach(function (g) {
-          var x = leftX + (g / maxV) * barMaxW;
-          out.push('<line x1="' + x + '" y1="10" x2="' + x + '" y2="302" stroke="#EBEBF0" stroke-dasharray="3 3"/>');
-          out.push('<text x="' + x + '" y="322" text-anchor="middle" font-size="12" fill="#86868B">' + g + ' cm</text>');
-        });
-
-        v.items.forEach(function (it, i) {
-          var y = topY + i * rowH;
-          if (it.ours) {
-            out.push('<rect x="0" y="' + (y - 6) + '" width="1120" height="62" rx="10" fill="rgba(0,113,227,0.06)"/>');
-          }
-          out.push('<text x="16" y="' + (y + 22) + '" font-size="15.5" font-weight="' + (it.ours ? "700" : "600") + '" fill="' + (it.ours ? "#0071E3" : "#1D1D1F") + '">' + it.name + '</text>');
-          out.push('<text x="16" y="' + (y + 42) + '" font-size="12" fill="#6E6E73">' + it.extra + '</text>');
-
-          var w1 = (it.wp / maxV) * barMaxW;
-          var w2 = (it.kf / maxV) * barMaxW;
-          out.push('<rect x="' + leftX + '" y="' + (y + 4) + '" width="' + w1 + '" height="18" rx="4" fill="' + (it.ours ? "#0071E3" : "#5A9BF0") + '"/>');
-          out.push('<text x="' + (leftX + w1 + 10) + '" y="' + (y + 18) + '" font-size="13" font-weight="700" fill="' + (it.ours ? "#0071E3" : "#1D1D1F") + '">' + it.wp.toFixed(1) + ' cm</text>');
-
-          out.push('<rect x="' + leftX + '" y="' + (y + 28) + '" width="' + w2 + '" height="16" rx="4" fill="#AEAEB2"/>');
-          out.push('<text x="' + (leftX + w2 + 10) + '" y="' + (y + 41) + '" font-size="12.5" fill="#6E6E73">' + it.kf.toFixed(1) + ' cm</text>');
-        });
-        svg.innerHTML = out.join("");
-      }
-
-      function renderLine(v) {
-        var n = v.labels.length;
-        var padL = 95, padR = 115, padT = 36, padB = 46;
-        var W = 1120 - padL - padR, H = 330 - padT - padB;
-        var stepX = W / (n - 1);
-        function yR(val) { return padT + H * (1 - (val - 28) / 46); }
-        function yE(val) { return padT + H * (1 - Math.log10(val + 1) / Math.log10(115)); }
-
-        var out = [];
-        [35, 50, 65].forEach(function (g) {
-          var y = yR(g);
-          out.push('<line x1="' + padL + '" y1="' + y + '" x2="' + (padL + W) + '" y2="' + y + '" stroke="#EBEBF0" stroke-dasharray="4 4"/>');
-          out.push('<text x="' + (padL - 14) + '" y="' + (y + 4) + '" text-anchor="end" font-size="12.5" fill="#0071E3">' + g + '%</text>');
-        });
-        [2, 10, 50, 100].forEach(function (g) {
-          var y = yE(g);
-          out.push('<text x="' + (padL + W + 38) + '" y="' + (y + 4) + '" text-anchor="start" font-size="12.5" fill="#C92A2A">' + g + ' cm</text>');
-        });
-
-        var defX = padL + v.defIdx * stepX;
-        out.push('<rect x="' + (defX - 38) + '" y="' + (padT - 12) + '" width="76" height="' + (H + 22) + '" rx="10" fill="rgba(0,113,227,0.07)"/>');
-
-        var pR = v.rprec.map(function (val, i) { return (padL + i * stepX).toFixed(1) + "," + yR(val).toFixed(1); }).join(" ");
-        var pE = v.wp.map(function (val, i) { return (padL + i * stepX).toFixed(1) + "," + yE(val).toFixed(1); }).join(" ");
-        out.push('<polyline fill="none" stroke="#0071E3" stroke-width="3" points="' + pR + '"/>');
-        out.push('<polyline fill="none" stroke="#C92A2A" stroke-width="2.6" stroke-dasharray="7 5" points="' + pE + '"/>');
-
-        v.labels.forEach(function (lb, i) {
-          var x = padL + i * stepX, yr = yR(v.rprec[i]), ye = yE(v.wp[i]);
-          out.push('<circle cx="' + x + '" cy="' + yr + '" r="6" fill="#0071E3" stroke="#FFF" stroke-width="2"/>');
-          out.push('<text x="' + x + '" y="' + (yr - 13) + '" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0071E3">' + v.rprec[i].toFixed(1) + '%</text>');
-
-          out.push('<circle cx="' + x + '" cy="' + ye + '" r="5.5" fill="#C92A2A" stroke="#FFF" stroke-width="2"/>');
-          var dy = Math.abs(ye - yr) < 28 ? 22 : -12;
-          out.push('<text x="' + x + '" y="' + (ye + dy) + '" text-anchor="middle" font-size="13" font-weight="650" fill="#C92A2A">' + v.wp[i].toFixed(1) + ' cm</text>');
-
-          out.push('<text x="' + x + '" y="' + (330 - 12) + '" text-anchor="middle" font-size="14" font-weight="' + (i === v.defIdx ? '700' : '500') + '" fill="' + (i === v.defIdx ? '#0071E3' : '#424245') + '">' + lb + '</text>');
-        });
-        svg.innerHTML = out.join("");
-      }
-
-      var order = ["arch", "horizon", "steps", "patch"];
-      function renderByIdx(idx) {
-        var k = order[idx] || "arch";
-        btns.forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-k") === k); });
-        var v = views[k];
-        document.getElementById("abLegend").innerHTML = v.legend;
-        document.getElementById("abNote").innerHTML = v.note;
-        if (v.type === "bar") renderBar(v); else renderLine(v);
-        svg.classList.remove("anim-fade");
-        void svg.offsetWidth;
-        svg.classList.add("anim-fade");
-      }
-
-      btns.forEach(function (b) {
-        b.addEventListener("click", function () {
-          var idx = order.indexOf(b.getAttribute("data-k"));
-          window.SLIDE_STEPS.set(idx >= 0 ? idx : 0);
-        });
-      });
-      window.SLIDE_STEPS.register(order.length, renderByIdx);
-    })();
-  </script>
+    </div>
+    <div class="finding" aria-live="polite">
+      <p data-show="0">作者推测，<b>压缩身体特征</b>能降低学习难度，尤其是在去噪步数较少时。</p>
+      <p data-show="1" hidden><b>每一步先预测路线，再预测姿势</b>，身体就能参考刚刚预测出的路线来调整步伐。</p>
+      <p data-show="2" hidden>解码时用<b>局部速度</b>等信息，纯文本任务的滑脚速度从 <span class="warm">0.303</span> 降至 <b>0.264 米/秒</b>。</p>
+    </div>
+    <span class="cite-foot">Zhao et al. · ARDY (SIGGRAPH 2026)　 §§3.1–3.4, 5.2  ·  Table 2  ·  pp. 9–10</span>
+    <span class="pg">08 / 15</span>
+  </section>
+</div>
+<script src="../assets/slide-runtime.js?v=20261218b"></script>
+<script src="../assets/experiments.js?v=20261218b"></script>
 </body>
 </html>
