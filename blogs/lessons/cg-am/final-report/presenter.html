@@ -245,6 +245,7 @@
       flex-shrink: 0;
     }
   </style>
+  <link rel="stylesheet" href="assets/step-notes.css?v=20261218b" />
 </head>
 <body>
   <div class="pv-app">
@@ -257,7 +258,7 @@
       </div>
 
       <div class="pv-group">
-        <span class="pv-counter" id="pvCounter">01 / 12</span>
+        <span class="pv-counter" id="pvCounter">01 / 15</span>
         <span class="pv-step" id="pvStep">Step 1/1</span>
         <span class="pv-status"><i class="pv-dot"></i><span id="syncText">同步就绪</span></span>
       </div>
@@ -290,7 +291,7 @@
         <div>
           <div class="pv-label">
             <span>下一页预览 · Next Slide</span>
-            <span id="nextLabel">02 / 12</span>
+            <span id="nextLabel">02 / 15</span>
           </div>
           <div class="pv-frame-wrap pv-frame-wrap--next">
             <iframe id="nextFrame" class="pv-frame pv-frame--next" title="Next slide preview" src=""></iframe>
@@ -318,10 +319,11 @@
     </footer>
   </div>
 
-  <script src="slides/manifest.js?v=20261216g"></script>
+  <script src="assets/step-notes.js?v=20261218b"></script>
+  <script src="slides/manifest.js?v=20261218b"></script>
   <script>
     (function () {
-      var VER = "20261216g";
+      var VER = "20261218b";
       var slides = window.DECK_MANIFEST.slides;
       var current = 0;
       var currentStep = 0;
@@ -337,7 +339,6 @@
       var pvStep = document.getElementById("pvStep");
       var curSection = document.getElementById("curSection");
       var nextLabel = document.getElementById("nextLabel");
-      var notesTitle = document.getElementById("notesTitle");
       var notesBody = document.getElementById("notesBody");
       var syncText = document.getElementById("syncText");
 
@@ -432,6 +433,7 @@
       });
 
       function updateStepUI() {
+        showDeckNotes(slides[current], currentStep, pad(current + 1));
         if (currentTotalSteps > 1) {
           pvStep.textContent = "Step " + (currentStep + 1) + "/" + currentTotalSteps;
           pvStep.classList.add("is-visible");
@@ -450,6 +452,9 @@
         if (index < 0) index = 0;
         if (index >= slides.length) index = slides.length - 1;
         current = index;
+        if (targetStep === "end" && slides[current].stepNotes) {
+          targetStep = slides[current].stepNotes.length - 1;
+        }
         currentStep = (targetStep === "end") ? 0 : (typeof targetStep === "number" ? targetStep : 0);
         currentTotalSteps = 1;
 
@@ -461,8 +466,7 @@
 
         pvCounter.textContent = pad(current + 1) + " / " + pad(slides.length);
         curSection.textContent = s.section;
-        notesTitle.textContent = pad(current + 1) + " · " + s.title;
-        notesBody.textContent = s.notes || s.claim || "";
+        showDeckNotes(slides[current], currentStep, pad(current + 1));
         pvStep.classList.remove("is-visible");
         history.replaceState(null, "", "#" + (current + 1));
 

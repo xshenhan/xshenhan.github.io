@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>09 · 窗口、去噪步数和压缩粒度</title>
+  <link rel="stylesheet" href="../assets/slide.css?v=20261218b" />
+  <link rel="stylesheet" href="../assets/experiments.css?v=20261218b" />
+</head>
+<body>
+<div class="slide-viewport">
+  <section class="slide experiment" data-total="3">
+    <header class="hd">
+      <div class="hd__kicker">5.3  Hyperparameters    /    Bones Rigplay</div>
+      <h1 class="hd__title">窗口长度、去噪步数和压缩粒度该怎么选？</h1>
+      <p class="hd__sub">文本匹配率看正确配对能否排进前三（Top-3）。FID 越低，生成动作的分布越接近真实数据。</p>
+    </header>
+    <div class="bd params">
+      <div class="param-tabs">
+        <button data-focus="0" data-pick="0">生成窗口 G</button>
+        <button data-focus="1" data-pick="1">去噪步数 K</button>
+        <button data-focus="2" data-pick="2">压缩粒度 P</button>
+        <small>蓝色为默认配置，橙色标出对照值</small>
+      </div>
+      <table class="param-table" data-show="0">
+        <tr><th scope="row">每次生成的帧数</th><th>4</th><th class="compare">8</th><th>12</th><th>20</th><th class="default">40</th></tr>
+        <tr><th scope="row">文本匹配率 ↑</th><td>33.42%</td><td class="compare">56.70%</td><td>59.54%</td><td>63.80%</td><td class="default">65.47%</td></tr>
+        <tr><th scope="row">动作分布差异 FID ↓</th><td>0.224</td><td class="compare">0.037</td><td>0.033</td><td>0.030</td><td class="default">0.027</td></tr>
+        <tr><th scope="row">路点误差（厘米）↓</th><td>85.0</td><td>2.0</td><td>3.1</td><td>5.9</td><td class="default">2.4</td></tr>
+      </table>
+      <table class="param-table" data-show="1" hidden>
+        <tr><th scope="row">每个窗口的去噪步数</th><th>1</th><th class="compare">2</th><th>3</th><th class="compare">4</th><th class="default">10</th><th>100</th></tr>
+        <tr><th scope="row">文本匹配率 ↑</th><td>56.74%</td><td>61.28%</td><td>63.59%</td><td>64.41%</td><td class="default">65.47%</td><td>65.49%</td></tr>
+        <tr><th scope="row">动作分布差异 FID ↓</th><td>0.079</td><td>0.052</td><td>0.041</td><td>0.034</td><td class="default">0.027</td><td>0.025</td></tr>
+        <tr><th scope="row">路点误差（厘米）↓</th><td>100.2</td><td class="compare">16.3</td><td>4.4</td><td class="compare">2.7</td><td class="default">2.4</td><td>2.8</td></tr>
+      </table>
+      <table class="param-table" data-show="2" hidden>
+        <tr><th scope="row">每个单元的帧数</th><th>1</th><th class="default">4</th><th class="compare">8</th></tr>
+        <tr><th scope="row">文本匹配率 ↑</th><td>44.45%</td><td class="default">65.47%</td><td class="compare">68.01%</td></tr>
+        <tr><th scope="row">动作分布差异 FID ↓</th><td>0.152</td><td class="default">0.027</td><td>0.022</td></tr>
+        <tr><th scope="row">路点误差（厘米）↓</th><td>77.5</td><td class="default">2.4</td><td class="compare">10.0</td></tr>
+      </table>
+
+    </div>
+    <div class="finding" aria-live="polite">
+      <p data-show="0"><b>40 帧（2 秒）</b> 的文本匹配率和 FID 最好。作者观察到，<b>8 帧</b> 的模型切换动作更快。</p>
+      <p data-show="1" hidden>从 4 步增至 10 步，路点误差仅减少 <b>0.3 厘米</b>。在 RTX 4090 演示中，平均耗时从 <b>33</b> 增至 <b>63 毫秒</b>。</p>
+      <p data-show="2" hidden>每个单元从 <b>4 帧</b> 增至 8 帧，文本匹配率提高了，但姿势细节减少，路点误差升至 <span class="warm">10 厘米</span>。</p>
+    </div>
+    <span class="cite-foot">Zhao et al. · ARDY (SIGGRAPH 2026)　 §§4.2, 5.3  ·  Table 3  ·  pp. 8, 10–11</span>
+    <span class="pg">09 / 15</span>
+  </section>
+</div>
+<script src="../assets/slide-runtime.js?v=20261218b"></script>
+<script src="../assets/experiments.js?v=20261218b"></script>
+</body>
+</html>

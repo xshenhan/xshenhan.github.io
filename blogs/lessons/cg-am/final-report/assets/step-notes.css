@@ -1,0 +1,59 @@
+/* Only slides with a timed script change the notes layout. */
+.guided-notes #notesBody strong {
+  color: #96d1ff;
+  font-weight: 750;
+}
+.guided-notes .pv-notes-body {
+  color: #e0e2e7;
+  line-height: 1.59;
+  word-break: normal;
+}
+.guided-notes .pv-notes-title {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  justify-content: space-between;
+  letter-spacing: .01em;
+  font-size: 16px;
+}
+.guided-notes .step-timing {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: #b6bfca;
+}
+.guided-notes .pv-frame-wrap--next {
+  max-height: min(28vh, 250px);
+}
+.guided-notes .notes-panel { font-size: 16px; }
+.guided-notes .notes-panel__hd { font-size: 13px; text-transform: none; }
+.guided-notes .notes-panel .step-timing { margin-left: 18px; }
+@media (max-height: 730px) {
+  .guided-notes .pv-frame-wrap--next { max-height: 24vh; }
+  .guided-notes .pv-notes-box { padding-block: 12px; gap: 8px; }
+}
+
+/* Keep the deck controls on a single line when the title is long. */
+.guided-notes .deck-bar { width: max-content; max-width: calc(100vw - 26px); }
+.guided-notes .deck-meta { min-width: 0; }
+.guided-notes .deck-bar :is(.deck-btn, .step-pill, .deck-counter, .deck-section-pill) { white-space: nowrap; flex-shrink: 0; }
+
+/* Reserve an equal-height script area so rehearsal never covers chart labels. */
+.guided-notes .deck-app:has(.notes-panel.is-open) {
+  --copy-height: clamp(165px, 20vh, 192px);
+  --stage-width: calc((100vh - var(--copy-height) - 106px) * 16 / 9);
+}
+.guided-notes .deck-stage-wrap:has(+ .notes-panel.is-open) .deck-stage {
+  max-width: min(1480px, var(--stage-width));
+}
+.guided-notes .notes-panel.is-open {
+  position: static;
+  transform: none;
+  width: min(1130px, calc(100vw - 48px), max(850px, var(--stage-width)));
+  flex: 0 0 var(--copy-height);
+  margin: 0 auto 70px;
+  overflow-y: auto;
+  border-radius: 12px;
+}

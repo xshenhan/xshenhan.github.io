@@ -1,157 +1,42 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <title>09 · Benchmark Evaluation</title>
-  <link rel="stylesheet" href="../assets/slide.css?v=20261216g" />
-  <style>
-    .bench-3 {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1.05fr;
-      gap: 36px;
-      flex: 1;
-      align-items: stretch;
-    }
-    .col-block {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 18px;
-    }
-    .col-block + .col-block {
-      border-left: 1px solid var(--hairline);
-      padding-left: 34px;
-    }
-    .cmp-row {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-    .cmp-lbl {
-      display: flex;
-      justify-content: space-between;
-      font-size: 14px;
-      color: var(--ink-2);
-    }
-    .cmp-lbl strong { color: var(--ink); }
-    .track {
-      height: 14px;
-      background: var(--tint);
-      border-radius: 7px;
-      overflow: hidden;
-    }
-    .fill-gray { height: 100%; background: #C7C7CC; border-radius: 7px; }
-    .fill-blue { height: 100%; background: var(--accent); border-radius: 7px; }
-    .sub-stat {
-      font-size: 13px;
-      color: var(--muted);
-      line-height: 1.48;
-    }
-    .pref-bar {
-      height: 28px;
-      border-radius: 8px;
-      overflow: hidden;
-      display: flex;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 700;
-    }
-    .p-ours { background: var(--accent); color: #FFF; display:flex; align-items:center; justify-content:center; }
-    .p-tie  { background: #DCDCE1; color: #424245; display:flex; align-items:center; justify-content:center; }
-    .p-dip  { background: #E55353; color: #FFF; display:flex; align-items:center; justify-content:center; }
-  </style>
+  <title>10 · 与离线方法 MaskControl 对比</title>
+  <link rel="stylesheet" href="../assets/slide.css?v=20261218b" />
+  <link rel="stylesheet" href="../assets/experiments.css?v=20261218b" />
 </head>
 <body>
-  <div class="slide-viewport">
-    <section class="slide">
-      <header class="hd">
-        <div class="hd__kicker">6. Benchmark Evaluation (HumanML3D)</div>
-        <h1 class="hd__title">公开基准对比与人工感知评测</h1>
-      </header>
-
-      <div class="bd">
-        <div class="bench-3">
-          <div class="col-block">
-            <div>
-              <div class="eyebrow">Table 4 · 对比离线方法 MaskControl</div>
-              <div class="big-num big-num--accent">4.15 cm</div>
-              <p class="sub-stat" style="margin-top:4px;">无测试时优化 · 生成延迟 <span class="mono">0.15 s</span></p>
-            </div>
-
-            <div class="cmp-row">
-              <div class="cmp-lbl"><span>MaskControl*（无优化）</span><strong class="mono">46.18 cm</strong></div>
-              <div class="track"><div class="fill-gray" style="width:100%;"></div></div>
-            </div>
-            <div class="cmp-row">
-              <div class="cmp-lbl"><strong>ARDY*（无优化）</strong><strong class="mono hi">4.15 cm</strong></div>
-              <div class="track"><div class="fill-blue" style="width:9%;"></div></div>
-            </div>
-
-            <p class="sub-stat" style="padding-top:10px; border-top:1px solid var(--hairline);">
-              加入测试时优化后：ARDY 为 <span class="mono">0.30 cm（9.25 s）</span>，MaskControl 为 <span class="mono">0.45 cm（68.65 s）</span>，ARDY 滑步率更低（<span class="mono">5.87% vs 7.87%</span>）。
-            </p>
-          </div>
-
-          <div class="col-block" data-reveal="1">
-            <div>
-              <div class="eyebrow">Table 5 · 对比在线方法 DiP</div>
-              <div class="big-num big-num--accent">2.92 cm</div>
-              <p class="sub-stat" style="margin-top:4px;">9s 末尾窗口外目标 · FID <span class="mono">0.100</span></p>
-            </div>
-
-            <div class="cmp-row">
-              <div class="cmp-lbl"><span>DiP（窗口外目标）</span><strong class="mono">17.64 cm</strong></div>
-              <div class="track"><div class="fill-gray" style="width:100%;"></div></div>
-            </div>
-            <div class="cmp-row">
-              <div class="cmp-lbl"><strong>ARDY（窗口外目标）</strong><strong class="mono hi">2.92 cm</strong></div>
-              <div class="track"><div class="fill-blue" style="width:16.5%;"></div></div>
-            </div>
-
-            <p class="sub-stat" style="padding-top:10px; border-top:1px solid var(--hairline);">
-              同为 <span class="mono">0.15 s</span> 延迟：窗口内目标误差 <span class="mono">2.48 vs 9.20 cm</span>；窗口外目标 R-Prec 为 <span class="mono">0.684 vs 0.599</span>，滑步率 <span class="mono">7.63% vs 11.07%</span>。
-            </p>
-          </div>
-
-          <div class="col-block" data-reveal="2">
-            <div>
-              <div class="eyebrow">Table 6 · 人工感知盲测（240 组对比）</div>
-              <div class="big-num">64.6–67.5%</div>
-              <p class="sub-stat" style="margin-top:4px;">蓝 = ARDY · 灰 = 平局 · 红 = DiP（窗口外目标）</p>
-            </div>
-
-            <div class="cmp-row">
-              <div class="cmp-lbl"><strong>动作质量 (Motion Quality)</strong><span class="mono hi">65.8% vs 9.2%</span></div>
-              <div class="pref-bar">
-                <div class="p-ours" style="width:65.8%;">65.8%</div>
-                <div class="p-tie" style="width:25.0%;">25%</div>
-                <div class="p-dip" style="width:9.2%;"></div>
-              </div>
-            </div>
-            <div class="cmp-row">
-              <div class="cmp-lbl"><strong>文本对齐 (Semantic)</strong><span class="mono hi">67.5% vs 7.5%</span></div>
-              <div class="pref-bar">
-                <div class="p-ours" style="width:67.5%;">67.5%</div>
-                <div class="p-tie" style="width:25.0%;">25%</div>
-                <div class="p-dip" style="width:7.5%;"></div>
-              </div>
-            </div>
-            <div class="cmp-row">
-              <div class="cmp-lbl"><strong>目标精度 (Goal Accuracy)</strong><span class="mono hi">64.6% vs 4.2%</span></div>
-              <div class="pref-bar">
-                <div class="p-ours" style="width:64.6%;">64.6%</div>
-                <div class="p-tie" style="width:31.2%;">31.2%</div>
-                <div class="p-dip" style="width:4.2%;"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <span class="cite-foot">Sec. 6 · 剔除无原生旋转的 HumanAct12，保留原生 SMPL 旋转（免 IK 后处理）· 单卡 A100 计时</span>
-      <span class="pg">09 / 12</span>
-    </section>
-  </div>
-  <script src="../assets/slide-runtime.js?v=20261216g"></script>
+<div class="slide-viewport">
+  <section class="slide experiment" data-total="3">
+    <header class="hd">
+      <div class="hd__kicker">6.1–6.2  Offline comparison    /    HumanML3D</div>
+      <h1 class="hd__title">关节对得更准，为什么 FID 反而升高了？</h1>
+      <p class="hd__sub">给定文字和任意帧的关节位置。误差衡量关节偏离目标多远，FID 衡量动作分布的差异。计时设备为单张 A100。</p>
+    </header>
+    <div class="bd ">
+      <table class="offline">
+        <thead><tr><th>测试时优化</th><th>方法</th><th class="num">关节误差（厘米）↓</th><th class="num">生成延迟（秒）↓</th><th class="num">FID ↓</th></tr></thead>
+        <tbody data-focus="0">
+          <tr><td rowspan="2">直接生成</td><td>MaskControl</td><td class="num">46.18</td><td class="num">0.46</td><td class="num">0.050</td></tr>
+          <tr><td>ARDY</td><td class="num">4.15</td><td class="num">0.15</td><td class="num">0.044</td></tr>
+        </tbody>
+        <tbody data-focus="1">
+          <tr><td rowspan="2">生成后再优化</td><td>MaskControl</td><td class="num">0.45</td><td class="num">68.65</td><td class="num">0.047</td></tr>
+          <tr><td>ARDY</td><td class="num">0.30</td><td class="num">9.25</td><td class="num">0.088</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="finding" aria-live="polite">
+      <p data-show="0">直接生成时，MaskControl 的平均关节误差为 46.18 厘米，ARDY 为 <b>4.15 厘米</b>。</p>
+      <p data-show="1" hidden><b>测试时优化</b>会反复调整生成的动作，让关节靠近目标。两种方法的误差都降至半厘米以内。</p>
+      <p data-show="2" hidden>只看 ARDY，关节误差减少了 <b>3.85 厘米</b>，代价是多等 <span class="warm">9.10 秒</span>，FID 也从 <b>0.044</b> 升至 <span class="warm">0.088</span>。</p>
+    </div>
+    <span class="cite-foot">Zhao et al. · ARDY (SIGGRAPH 2026)　 §§6.1–6.2  ·  Table 4  ·  p. 11</span>
+    <span class="pg">10 / 15</span>
+  </section>
+</div>
+<script src="../assets/slide-runtime.js?v=20261218b"></script>
+<script src="../assets/experiments.js?v=20261218b"></script>
 </body>
 </html>

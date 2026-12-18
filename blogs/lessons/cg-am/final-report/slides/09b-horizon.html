@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>11 · 与在线方法 DiP 对比</title>
+  <link rel="stylesheet" href="../assets/slide.css?v=20261218b" />
+  <link rel="stylesheet" href="../assets/experiments.css?v=20261218b" />
+</head>
+<body>
+<div class="slide-viewport">
+  <section class="slide experiment" data-total="4">
+    <header class="hd">
+      <div class="hd__kicker">6.3  Autoregressive comparison    /    HumanML3D</div>
+      <h1 class="hd__title">只给第 9 秒的目标，角色还能准确到位吗？</h1>
+      <p class="hd__sub">总长 9 秒，开头 1 秒为真实动作。两种方法都分 4 轮生成后续动作，每轮 2 秒。</p>
+    </header>
+    <div class="bd ">
+      <div class="timeline">
+        <div>
+          <div class="axis"><span style="left:0.000%">0</span><span style="left:11.111%">1</span><span style="left:33.333%">3</span><span style="left:55.556%">5</span><span style="left:77.778%">7</span><span style="left:100.000%">9 秒</span></div>
+          <div class="track" data-focus="0"><strong>窗口内目标<small>每段一个目标</small></strong>
+            <div class="fragments"><span>历史</span><span class="goal" style="--delay:0ms">第 1 段</span><span class="goal" style="--delay:90ms">第 2 段</span><span class="goal" style="--delay:180ms">第 3 段</span><span class="goal" style="--delay:270ms">第 4 段</span></div>
+          </div>
+          <div data-delay="1" class="track waiting" data-focus="1"><strong>窗口外目标<small>全程一个目标</small></strong>
+            <div class="fragments"><span>历史</span><span>第 1 段</span><span>第 2 段</span><span>第 3 段</span><span class="goal" style="--delay:0ms">第 4 段</span></div>
+          </div>
+          <div class="legend-time"><span class="dot"></span>指定的关节目标<i></i>第一轮生成的 2 秒</div>
+        </div>
+        <div class="aside">
+          <div class="intro" data-show="0">
+            <span>窗口内目标</span>
+            <b>每隔 2 秒<br>给一个位置要求</b>
+            <p>目标落在第 3、5、7、9 秒。每次生成，都有一个目标落在当前窗口末尾。</p>
+          </div>
+          <div class="intro" data-show="1" hidden>
+            <span>窗口外目标 · 举例</span>
+            <b>第 9 秒时，右手<br>要碰到门把手</b>
+            <p>一开始就知道最终目标，中间没有指定位置。第一轮只生成到第 3 秒。</p>
+          </div>
+          <div class="delta" data-show="3" hidden>
+            <div class="pair names"><span>DiP</span><b>ARDY</b></div>
+            <div class="pair"><span>9.20</span><b>2.48</b></div>
+            <div class="pair"><span>17.64</span><b>2.92</b></div>
+            <small>平均关节误差（厘米）↓</small>
+          </div>
+        </div>
+      </div>      <div class="reach" data-show="2" hidden>
+        <div class="reach-chart">
+          <h2>从第 1 秒结束算起，模型能提前多久利用目标？</h2>
+          <div class="reach-plot">
+            <div class="reach-axis"><span>现在</span><span>+2 秒</span><span>+4 秒</span><span>+6 秒</span><span>+8 秒</span><span>+10 秒</span></div>
+            <div class="reach-marker"><b>第 9 秒的目标</b></div>
+            <div class="reach-row"><b>DiP</b><div class="reach-bar"><span>2 秒</span></div></div>
+            <div class="reach-row"><b>ARDY</b><div class="reach-bar"><span>2 秒</span><em>额外 8 秒</em></div></div>
+          </div>
+          <div class="reach-legend"><i></i>当前生成窗口<i></i>可额外参考的未来目标范围</div>
+        </div>
+        <div class="reach-note">
+          <span>第一轮开始时</span>
+          <strong>距目标还有 8 秒</strong>
+          <p>DiP 的范围是未来 2 秒。ARDY 最多能参考未来 10 秒的目标，第一轮就能利用终点信息。</p>
+        </div>
+      </div>
+    </div>
+    <div class="finding" aria-live="polite">
+      <p data-show="0">第一种任务在<b>每个窗口末尾</b>指定一个关节位置，目标关节从骨盆、手腕和脚中选取。</p>
+      <p data-show="1" hidden>第二种任务只给<b>最后一个目标</b>。生成第一段时，这个目标还在当前窗口之外。</p>
+      <p data-show="2" hidden>两种模型都只生成眼前的 <b>2 秒</b>。区别在于，<b>ARDY 能提前参考当前窗口之后的目标</b>。</p>
+      <p data-show="3" hidden>两种方法的延迟都是 <b>0.15 秒</b>。只给终点时，ARDY 的误差为 <b>2.92 厘米</b>，DiP 为 17.64 厘米。</p>
+    </div>
+    <span class="cite-foot">Zhao et al. · ARDY (SIGGRAPH 2026)　 §6.3  ·  Tables 1, 5  ·  pp. 3, 12</span>
+    <span class="pg">11 / 15</span>
+  </section>
+</div>
+<script src="../assets/slide-runtime.js?v=20261218b"></script>
+<script src="../assets/experiments.js?v=20261218b"></script>
+</body>
+</html>
