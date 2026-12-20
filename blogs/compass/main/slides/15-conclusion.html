@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>15 · Conclusion, RPS &amp; Beyond</title>
+  <link rel="stylesheet" href="../assets/slide.css?v=20261220a" />
+  <style>
+    .end-cols {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+      flex: 1;
+      min-height: 0;
+      align-items: start;
+    }
+    .col-block {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .col-head {
+      font-size: 20px;
+      font-weight: 720;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      padding-bottom: 10px;
+      border-bottom: 1.5px solid var(--ink);
+    }
+    .pill-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .pill {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+      background: var(--tint);
+      border: 1px solid var(--hairline);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .pill--hi {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-color: var(--accent-line);
+    }
+    .foot-banner {
+      background: var(--tint);
+      border-radius: 10px;
+      padding: 13px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      color: var(--ink-2);
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="slide-viewport">
+    <section class="slide">
+      <header class="hd" style="margin-bottom: 20px;">
+        <div class="hd__kicker">5. Conclusion, Open-Source Infrastructure &amp; Outlook</div>
+        <h1 class="hd__title">Takeaways, Limitations, and Toward Dynamic Agentic Fields</h1>
+      </header>
+
+      <div class="bd" style="justify-content: space-between;">
+        <div class="end-cols">
+          <div class="col-block">
+            <div>
+              <div class="eyebrow">1 &middot; PAPER SUMMARY &amp; LIMITATIONS</div>
+              <div class="col-head">Compiled Task Fields</div>
+            </div>
+            <div class="point point--accent">
+              <div class="point__t">6.7% &rarr; 76.7% Across 585 Trials</div>
+              <p class="point__d">Carries task decisions and memory into 30 Hz closed-loop execution with <strong>zero online VLM queries</strong>, scaling cleanly with both stronger agents and stronger contact policies.</p>
+            </div>
+            <div class="point">
+              <div class="point__t">Current Boundaries (Sec. 5)</div>
+              <p class="point__d">(1) Single-shot compilation assumes a static layout unless re-triggered on disturbances; (2) monocular depth / mask drift can shift <span class="mono">p<sub>k</sub><sup>*</sup></span>; (3) requires a policy with viable local contact inside <span class="mono">W<sub>k</sub></span>.</p>
+            </div>
+          </div>
+
+          <div class="col-block" data-reveal="1">
+            <div>
+              <div class="eyebrow">2 &middot; OPEN-SOURCE HARDWARE SUITE</div>
+              <div class="col-head">Robot Policy Suite (RPS)</div>
+            </div>
+            <div class="point point--accent">
+              <div class="point__t">Unified Training &amp; Deployment</div>
+              <p class="point__d">One standardized workflow (<span class="mono">rps prepare &rarr; train &rarr; serve</span>) powering all real-robot evaluations via a vendor-independent, PyTorch-free ZMQ controller SDK.</p>
+            </div>
+            <div class="pill-wrap">
+              <span class="pill">Diffusion Policy</span>
+              <span class="pill">ACT</span>
+              <span class="pill">OpenVLA-OFT</span>
+              <span class="pill pill--hi">&pi;<sub>0</sub> / &pi;<sub>0.5</sub></span>
+              <span class="pill">SmolVLA</span>
+              <span class="pill">GR00T</span>
+              <span class="pill">WALL</span>
+              <span class="pill">LingBot-VLA</span>
+              <span class="pill pill--hi">Xiaomi Robotics 1</span>
+            </div>
+          </div>
+
+          <div class="col-block" data-reveal="2">
+            <div>
+              <div class="eyebrow">3 &middot; ONGOING EVOLUTION</div>
+              <div class="col-head">From COMPASS to COMPASS 2</div>
+            </div>
+            <div class="point point--accent">
+              <div class="point__t">Coding Agents for Episodic Memory</div>
+              <p class="point__d">Synthesizing per-task geometry-first perception, explicit memory ledgers, and online premise checkers to steer frozen &pi;<sub>0.5</sub> across 16 video- &amp; permanence-conditioned tasks (<em>RoboMME-Plus</em>).</p>
+            </div>
+            <div class="point">
+              <div class="point__t">Dynamic Scenes &amp; Online Re-Compile</div>
+              <p class="point__d">Extending static potentials to co-moving dynamic task fields with gated on-demand recompilation—invoking VLM reasoning only when visual or geometric premises break.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="foot-banner">
+          <div><strong>Project &amp; Paper:</strong> <span class="mono">compass-field.github.io</span> &nbsp;&middot;&nbsp; <span class="mono">arXiv:2611.37941</span></div>
+          <div><strong>Code &amp; Suite:</strong> <span class="mono">github.com/compass-field/compass</span> &nbsp;&middot;&nbsp; <span class="mono">github.com/xshenhan/robot-policy-suite</span></div>
+        </div>
+      </div>
+
+      <span class="cite-foot">Thank you! &middot; Questions &amp; Discussion &middot; Xiaoshen Han (hxs001@sjtu.edu.cn)</span>
+      <span class="pg">15 / 15</span>
+    </section>
+  </div>
+  <script src="../assets/slide-runtime.js?v=20261220a"></script>
+</body>
+</html>

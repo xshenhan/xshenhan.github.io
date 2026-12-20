@@ -1,0 +1,151 @@
+{
+  "paper": {
+    "title": "COMPASS: Bridging Agentic Reasoning and Dexterous Policies via Compiled Task Fields",
+    "authors": [
+      "Xiaoshen Han",
+      "Jiahang Cao",
+      "Xinghang Li",
+      "Tao Kong",
+      "Hang Lai",
+      "Weinan Zhang"
+    ],
+    "affiliations": [
+      "Shanghai Jiao Tong University",
+      "Xiaomi Robotics"
+    ],
+    "arxiv": "2611.37941",
+    "year": 2026,
+    "project_url": "https://compass-field.github.io"
+  },
+  "overall_four_tasks": {
+    "success_rate_pct": {
+      "base_policy": 6.7,
+      "voxposer": 0.0,
+      "online_agent": 0.0,
+      "compass_waypoint": 28.3,
+      "compass": 76.7
+    },
+    "progress_pct": {
+      "base_policy": 33.4,
+      "voxposer": 14.0,
+      "online_agent": 8.1,
+      "compass_waypoint": 47.7,
+      "compass": 84.5
+    },
+    "total_real_robot_trials": 585,
+    "operator_hours": 200,
+    "policy_post_training_h200_gpu_hours": 6000,
+    "total_vlm_api_cost_usd": 1200
+  },
+  "fig4_main_results": {
+    "tasks": ["Pack box", "Pack earphone", "Count fruit", "Puzzle"],
+    "capabilities": [
+      "Instruction following",
+      "Similar distractors",
+      "Long-horizon memory",
+      "Spatial planning"
+    ],
+    "success_of_15": {
+      "base_policy": [0, 3, 1, 0],
+      "voxposer": [0, 0, 0, 0],
+      "online_agent": [0, 0, 0, 0],
+      "compass_waypoint": [10, 1, 4, 2],
+      "compass": [12, 11, 12, 11]
+    },
+    "progress_pct": {
+      "base_policy": [16.3, 40.6, 61.5, 15.0],
+      "voxposer": [27.6, 0.0, 28.3, 0.0],
+      "online_agent": [28.4, 0.0, 4.0, 0.0],
+      "compass_waypoint": [75.4, 30.3, 63.9, 21.0],
+      "compass": [83.3, 82.8, 95.2, 77.0]
+    }
+  },
+  "table1_execution_time": {
+    "pack_box": {
+      "base_policy": { "sr": "0/15", "prog": 16.3, "time_subgoal": "19.4±14.8", "time_trial": "23.0±37.4" },
+      "voxposer": { "sr": "0/15", "prog": 27.6, "time_subgoal": "380.0±167.8", "time_trial": "465.8±207.4" },
+      "online_agent": { "sr": "0/15", "prog": 28.4, "time_subgoal": "863.6±377.2", "time_trial": "1200.0±0.0" },
+      "compass_waypoint": { "sr": "10/15", "prog": 75.4, "time_subgoal": "20.1±11.9", "time_trial": "65.2±23.1" },
+      "compass": { "sr": "12/15", "prog": 83.3, "time_subgoal": "38.1±29.9", "time_trial": "154.0±51.4" }
+    },
+    "pack_earphone": {
+      "base_policy": { "sr": "3/15", "prog": 40.6, "time_subgoal": "208.9±85.2", "time_trial": "176.3±94.3" },
+      "voxposer": { "sr": "0/15", "prog": 0.0, "time_subgoal": "–", "time_trial": "1200.0±0.0" },
+      "online_agent": { "sr": "0/15", "prog": 0.0, "time_subgoal": "–", "time_trial": "1200.0±0.0" },
+      "compass_waypoint": { "sr": "1/15", "prog": 30.3, "time_subgoal": "350.1±154.8", "time_trial": "228.4±120.9" },
+      "compass": { "sr": "11/15", "prog": 82.8, "time_subgoal": "376.1±226.9", "time_trial": "598.9±212.5" }
+    },
+    "count_fruit": {
+      "base_policy": { "sr": "1/15", "prog": 61.5, "time_subgoal": "18.3±14.8", "time_trial": "74.8±36.2" },
+      "voxposer": { "sr": "0/15", "prog": 28.3, "time_subgoal": "197.7±83.7", "time_trial": "458.3±209.2" },
+      "online_agent": { "sr": "0/15", "prog": 4.0, "time_subgoal": "1733.3±679.9", "time_trial": "1200.0±0.0" },
+      "compass_waypoint": { "sr": "4/15", "prog": 63.9, "time_subgoal": "13.7±5.4", "time_trial": "111.6±50.5" },
+      "compass": { "sr": "12/15", "prog": 95.2, "time_subgoal": "17.7±11.0", "time_trial": "119.6±36.7" }
+    },
+    "extended_online_agent_30min_pack_box": {
+      "sr": "1/15",
+      "prog_pct": 42.7,
+      "time_subgoal_s": 947.7,
+      "compass_time_subgoal_s": 38.1
+    }
+  },
+  "table2_agent_models_pack_earphone": [
+    { "model": "GPT-6-Astra (online)", "sr": "0/15", "prog": 0.0, "cost_usd": "17.87", "compile_s": "–", "tokens": "12.91M / 19.0k" },
+    { "model": "Qwen3.8-27B (self-hosted)", "sr": "7/15", "prog": 59.4, "cost_usd": "0", "compile_s": "2629±810", "tokens": "8.20M / 91.4k" },
+    { "model": "GPT-6-Luna", "sr": "3/15", "prog": 36.7, "cost_usd": "0.035", "compile_s": "299±144", "tokens": "1.91M / 15.7k" },
+    { "model": "Gemini-4-Argon", "sr": "5/15", "prog": 53.9, "cost_usd": "0.716", "compile_s": "424±125", "tokens": "0.84M / 14.8k" },
+    { "model": "Opus 5.5", "sr": "7/15", "prog": 76.7, "cost_usd": "4.000", "compile_s": "574±147", "tokens": "1.80M / 37.0k" },
+    { "model": "GPT-6.1-Sol", "sr": "10/15", "prog": 88.6, "cost_usd": "0.225", "compile_s": "270±74", "tokens": "0.62M / 4.9k" },
+    { "model": "GPT-6-Astra (default)", "sr": "11/15", "prog": 82.8, "cost_usd": "1.437", "compile_s": "339±55", "tokens": "0.67M / 4.9k" }
+  ],
+  "fig6_policy_ablation": {
+    "policies": ["ACT", "π0", "π0.5", "XR1"],
+    "count_fruit": {
+      "base_sr_pct": [0, 13, 7, 0],
+      "base_prog_pct": [0, 57, 62, 62],
+      "compass_sr_pct": [0, 47, 80, 80],
+      "compass_prog_pct": [0, 89, 95, 96]
+    },
+    "pack_earphone": {
+      "base_sr_pct": [0, 0, 0, 20],
+      "base_prog_pct": [0, 8, 14, 41],
+      "compass_sr_pct": [0, 0, 7, 73],
+      "compass_prog_pct": [0, 14, 32, 83]
+    }
+  },
+  "fig7_interface_ablation": {
+    "tasks": ["Pack box", "Count fruit"],
+    "compass_language": { "sr_of_15": [0, 0], "prog_pct": [15.1, 63.8] },
+    "compass_waypoint": { "sr_of_15": [10, 4], "prog_pct": [75.4, 63.9] },
+    "compass_field": { "sr_of_15": [12, 12], "prog_pct": [83.3, 95.2] }
+  },
+  "fig12_control_sharing": {
+    "pack_earphone": {
+      "total_chunks": 10809,
+      "inside_Wk_pct": 19.1,
+      "kept_outside_Wk_pct": 67.9,
+      "corrected_pct": 13.0,
+      "unmodified_total_pct": 87.0,
+      "contact_insertion_chunks_modified": "0 / 5,030"
+    },
+    "count_fruit": {
+      "total_chunks": 1656,
+      "inside_Wk_pct": 45.9,
+      "kept_outside_Wk_pct": 31.8,
+      "corrected_pct": 22.3,
+      "unmodified_total_pct": 77.7
+    }
+  },
+  "calibration_sec7_1": {
+    "landmarks": 4,
+    "poses_per_arm": "15–16",
+    "realsense_d405_rmse_px": { "left": 2.47, "right": 2.42, "res": "640×480", "valid_poses": 31 },
+    "fisheye_rmse_px": { "left": 2.68, "right": 2.69, "res": "960×720", "valid_poses": 32 }
+  },
+  "fig13_compilation_time_s": {
+    "pack_box": { "total": 280, "parsing_pct": 59, "tool_s": 6, "tool_pct": 2.0, "synthesis_pct": 39 },
+    "pack_earphone": { "total": 339, "parsing_pct": 55, "tool_s": 7, "tool_pct": 2.1, "synthesis_pct": 43 },
+    "count_fruit": { "total": 172, "parsing_pct": 44, "tool_s": 5, "tool_pct": 2.9, "synthesis_pct": 53 },
+    "puzzle": { "total": 764, "parsing_pct": 71, "tool_s": 3, "tool_pct": 0.4, "synthesis_pct": 29 }
+  }
+}

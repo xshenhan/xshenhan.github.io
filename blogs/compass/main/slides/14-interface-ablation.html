@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>14 · Effect of the Guidance Interface</title>
+  <link rel="stylesheet" href="../assets/slide.css?v=20261220a" />
+  <style>
+    .if-charts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .if-box {
+      background: #FAFAFC;
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      padding: 12px 14px 8px;
+    }
+    .if-box__t {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .if-leg {
+      display: flex;
+      gap: 16px;
+      font-size: 12.5px;
+      color: var(--ink-2);
+      margin-top: 10px;
+    }
+    .if-leg span { display: inline-flex; align-items: center; gap: 6px; }
+    .if-leg i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+    .point { transition: border-left-color 220ms ease, opacity 220ms ease; cursor: pointer; }
+    .point.is-dim { opacity: 0.38; }
+    .point.is-focus { border-left-color: var(--accent); opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="slide-viewport">
+    <section class="slide">
+      <header class="hd" style="margin-bottom: 16px;">
+        <div class="hd__kicker">4.6 &amp; Sec. 9.4 Effect of the Interface (Fig. 7)</div>
+        <h1 class="hd__title">Same High-Level Plan, Three Guidance Interfaces</h1>
+        <p class="hd__sub">Isolating the interface channel: identical compiled targets, instance bindings, quotas, and stage transition predicates E<sub>k</sub>.</p>
+      </header>
+
+      <div class="bd">
+        <div class="cols-wide-l">
+          <div>
+            <div class="seg" id="ifSeg" style="margin-bottom: 12px;">
+              <button class="is-active" data-k="0">1. Language Subgoals</button>
+              <button data-k="1">2. One-Shot Waypoint</button>
+              <button data-k="2">3. Compiled Task Field</button>
+            </div>
+
+            <div class="if-charts">
+              <div class="if-box">
+                <div class="if-box__t">Success (out of 15)</div>
+                <div id="ifSr"></div>
+              </div>
+              <div class="if-box">
+                <div class="if-box__t">Task Progress (%)</div>
+                <div id="ifProg"></div>
+              </div>
+            </div>
+
+            <div class="if-leg">
+              <span><i style="background:#D9A441"></i>COMPASS-language</span>
+              <span><i style="background:#5F92D3"></i>COMPASS-waypoint</span>
+              <span><i style="background:#0071E3"></i><strong>COMPASS (Task Field)</strong></span>
+            </div>
+          </div>
+
+          <div class="stack" style="gap: 20px;" id="ifPts">
+            <div class="point" data-idx="0">
+              <div class="point__t">1. Language Subgoals Cannot Stop Drift (0 / 30)</div>
+              <p class="point__d">Updating training-template prompts at every transition <span class="mono">E<sub>k</sub></span> to list only remaining items yields <span class="mono">0/15</span> on both tasks (<span class="mono">15.1%</span> &amp; <span class="mono">63.8%</span> progress, matching Base <span class="mono">16.3%</span> &amp; <span class="mono">61.5%</span>).</p>
+            </div>
+            <div class="point" data-idx="1">
+              <div class="point__t">2. Pre-Grasp Waypoints Lose Post-Handoff Control (14 / 30)</div>
+              <p class="point__d">Moving to 2.5 cm above each target helps Pack box (<span class="mono">10/15</span>), but on Count fruit (<span class="mono">4/15</span>) the unguided policy still drifts toward adjacent already-counted produce.</p>
+            </div>
+            <div class="point" data-idx="2">
+              <div class="point__t">3. Action-Space Potentials Enforce Plans Continuously (24 / 30)</div>
+              <p class="point__d">Evaluating every chunk against <span class="mono">V<sub>z</sub></span> and dynamic <span class="mono">&Nscr;<sub>z</sub></span> reaches <span class="mono">12/15</span> on both tasks (<span class="mono">83.3%</span> and <span class="mono">95.2%</span> progress) while preserving contact freedom inside <span class="mono">W<sub>k</sub></span>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <span class="cite-foot">Fig. 7, Sec. 4.6 &amp; Table 6 &middot; Evaluated on object-prompted tasks (Pack box &amp; Count fruit; Earphone &amp; Puzzle use fixed task tokens)</span>
+      <span class="pg">14 / 15</span>
+    </section>
+  </div>
+  <script src="../assets/slide-runtime.js?v=20261220a"></script>
+  <script>
+    (function () {
+      var NS = "http://www.w3.org/2000/svg";
+      var tasks = ["Pack box", "Count fruit"];
+      var series = [
+        { k: "lang", c: "#D9A441" },
+        { k: "way",  c: "#5F92D3" },
+        { k: "ours", c: "#0071E3" }
+      ];
+      var D = {
+        sr:   { max: 15,  ticks: [0, 5, 10, 15], suf: "",  v: { lang: [0, 0], way: [10, 4], ours: [12, 12] } },
+        prog: { max: 100, ticks: [0, 50, 100],   suf: "%", v: { lang: [15.1, 63.8], way: [75.4, 63.9], ours: [83.3, 95.2] } }
+      };
+
+      function drawPanel(id, mode, focusSi) {
+        var d = D[mode];
+        var W = 310, H = 225, m = { l: 38, r: 12, t: 22, b: 30 };
+        var iw = W - m.l - m.r, ih = H - m.t - m.b;
+        var svg = document.createElementNS(NS, "svg");
+        svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+        svg.style.width = "100%";
+
+        d.ticks.forEach(function (tk) {
+          var y = m.t + ih - ih * tk / d.max;
+          var ln = document.createElementNS(NS, "line");
+          ln.setAttribute("x1", m.l); ln.setAttribute("x2", W - m.r);
+          ln.setAttribute("y1", y); ln.setAttribute("y2", y);
+          ln.setAttribute("stroke", tk === 0 ? "#86868B" : "#E5E5EA");
+          svg.appendChild(ln);
+
+          var tx = document.createElementNS(NS, "text");
+          tx.setAttribute("x", m.l - 6); tx.setAttribute("y", y + 4);
+          tx.setAttribute("text-anchor", "end");
+          tx.setAttribute("font-size", "11");
+          tx.setAttribute("fill", "#6E6E73");
+          tx.textContent = tk + d.suf;
+          svg.appendChild(tx);
+        });
+
+        var gw = iw / 2, pad = gw * 0.16, bw = (gw - 2 * pad) / 3;
+        tasks.forEach(function (tName, gi) {
+          var gx = m.l + gi * gw;
+          var lbl = document.createElementNS(NS, "text");
+          lbl.setAttribute("x", gx + gw / 2); lbl.setAttribute("y", H - 8);
+          lbl.setAttribute("text-anchor", "middle");
+          lbl.setAttribute("font-size", "12.5");
+          lbl.setAttribute("font-weight", "650");
+          lbl.setAttribute("fill", "#1D1D1F");
+          lbl.textContent = tName;
+          svg.appendChild(lbl);
+
+          series.forEach(function (s, si) {
+            var val = d.v[s.k][gi];
+            var bh = Math.max(2, ih * val / d.max);
+            var x = gx + pad + si * bw;
+            var y = val === 0 ? (m.t + ih - 2) : (m.t + ih - ih * val / d.max);
+            var dim = (focusSi !== si);
+
+            var r = document.createElementNS(NS, "rect");
+            r.setAttribute("x", x + 2); r.setAttribute("y", y);
+            r.setAttribute("width", bw - 4); r.setAttribute("height", bh);
+            r.setAttribute("rx", "3");
+            r.setAttribute("fill", s.c);
+            r.setAttribute("opacity", dim ? "0.38" : "1");
+            svg.appendChild(r);
+
+            var vt = document.createElementNS(NS, "text");
+            vt.setAttribute("x", x + bw / 2); vt.setAttribute("y", y - 5);
+            vt.setAttribute("text-anchor", "middle");
+            vt.setAttribute("font-size", "11");
+            vt.setAttribute("font-weight", dim ? "500" : "750");
+            vt.setAttribute("fill", dim ? "#86868B" : "#1D1D1F");
+            vt.textContent = mode === "prog" ? Math.round(val) + "%" : val;
+            svg.appendChild(vt);
+          });
+        });
+
+        var el = document.getElementById(id);
+        el.innerHTML = "";
+        el.appendChild(svg);
+      }
+
+      var btns = document.querySelectorAll("#ifSeg button");
+      var pts = document.querySelectorAll("#ifPts .point");
+      function render(idx) {
+        btns.forEach(function (b, i) { b.classList.toggle("is-active", i === idx); });
+        pts.forEach(function (p, i) {
+          p.classList.toggle("is-focus", i === idx);
+          p.classList.toggle("is-dim", i !== idx);
+        });
+        drawPanel("ifSr", "sr", idx);
+        drawPanel("ifProg", "prog", idx);
+      }
+      btns.forEach(function (b) {
+        b.addEventListener("click", function () { window.SLIDE_STEPS.set(parseInt(b.getAttribute("data-k"), 10)); });
+      });
+      pts.forEach(function (p, i) {
+        p.addEventListener("click", function () { window.SLIDE_STEPS.set(i); });
+      });
+      window.SLIDE_STEPS.register(3, render);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>10 · Execution Efficiency &amp; Latency</title>
+  <link rel="stylesheet" href="../assets/slide.css?v=20261220a" />
+  <style>
+    .booktabs th, .booktabs td { padding: 8.5px 8px; font-size: 13.3px; }
+    .sub-th {
+      font-size: 11.5px !important;
+      color: var(--muted) !important;
+      border-top: 0 !important;
+      padding-top: 4px !important;
+    }
+    .grp-th {
+      border-bottom: 1px solid var(--hairline-strong) !important;
+      text-align: center !important;
+    }
+    .eff-notes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="slide-viewport">
+    <section class="slide">
+      <header class="hd" style="margin-bottom: 18px;">
+        <div class="hd__kicker">4.3 &amp; Sec. 11.2 Execution Time Comparison (Table 1)</div>
+        <h1 class="hd__title">Execution Efficiency vs. Closed-Loop VLM Latency</h1>
+        <p class="hd__sub">Active robot runtime across 15 trials per task (20 min hardware timeout; Puzzle omitted as baselines terminate too early).</p>
+      </header>
+
+      <div class="bd" style="justify-content: space-between;">
+        <table class="booktabs">
+          <thead>
+            <tr>
+              <th rowspan="2" style="vertical-align:bottom;">Method</th>
+              <th colspan="3" class="grp-th">Pack box</th>
+              <th colspan="3" class="grp-th">Pack earphone</th>
+              <th colspan="3" class="grp-th">Count fruit</th>
+            </tr>
+            <tr>
+              <th class="r sub-th">SR</th>
+              <th class="r sub-th">Prog.</th>
+              <th class="r sub-th">Time / sub-goal (s)</th>
+              <th class="r sub-th">SR</th>
+              <th class="r sub-th">Prog.</th>
+              <th class="r sub-th">Time / sub-goal (s)</th>
+              <th class="r sub-th">SR</th>
+              <th class="r sub-th">Prog.</th>
+              <th class="r sub-th">Time / sub-goal (s)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Base policy</strong></td>
+              <td class="r">0/15</td><td class="r">16.3%</td><td class="r">19.4 &plusmn; 14.8</td>
+              <td class="r">3/15</td><td class="r">40.6%</td><td class="r">208.9 &plusmn; 85.2</td>
+              <td class="r">1/15</td><td class="r">61.5%</td><td class="r">18.3 &plusmn; 14.8</td>
+            </tr>
+            <tr>
+              <td><strong>VoxPoser</strong></td>
+              <td class="r">0/15</td><td class="r">27.6%</td><td class="r">380.0 &plusmn; 167.8</td>
+              <td class="r">0/15</td><td class="r">0.0%</td><td class="r">&ndash;</td>
+              <td class="r">0/15</td><td class="r">28.3%</td><td class="r">197.7 &plusmn; 83.7</td>
+            </tr>
+            <tr>
+              <td><strong>Online agent</strong> (20 min)</td>
+              <td class="r">0/15</td><td class="r">28.4%</td><td class="r" style="color:var(--danger);font-weight:700;">863.6 &plusmn; 377.2</td>
+              <td class="r">0/15</td><td class="r">0.0%</td><td class="r">&ndash;</td>
+              <td class="r">0/15</td><td class="r">4.0%</td><td class="r" style="color:var(--danger);font-weight:700;">1733.3 &plusmn; 679.9</td>
+            </tr>
+            <tr>
+              <td><strong>COMPASS-waypoint</strong></td>
+              <td class="r">10/15</td><td class="r">75.4%</td><td class="r">20.1 &plusmn; 11.9</td>
+              <td class="r">1/15</td><td class="r">30.3%</td><td class="r">350.1 &plusmn; 154.8</td>
+              <td class="r">4/15</td><td class="r">63.9%</td><td class="r">13.7 &plusmn; 5.4</td>
+            </tr>
+            <tr class="is-ours">
+              <td><strong>COMPASS (Ours)</strong></td>
+              <td class="r hi">12/15</td><td class="r hi">83.3%</td><td class="r">38.1 &plusmn; 29.9</td>
+              <td class="r hi">11/15</td><td class="r hi">82.8%</td><td class="r">376.1 &plusmn; 226.9</td>
+              <td class="r hi">12/15</td><td class="r hi">95.2%</td><td class="r hi">17.7 &plusmn; 11.0</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="eff-notes">
+          <div class="point point--accent" data-reveal="1">
+            <div class="point__t">Negligible Closed-Loop Field Overhead</div>
+            <p class="point__d">On Count fruit, COMPASS matches the base policy’s speed per completed item (<span class="mono">17.7 s</span> vs. <span class="mono">18.3 s</span>) while lifting success from <span class="mono">1/15</span> to <span class="mono">12/15</span>. Longer sub-goal times on Earphone reflect deviation corrections and grasp retries rather than early failure.</p>
+          </div>
+
+          <div class="point" data-reveal="2">
+            <div class="point__t">Extended 30-Minute Online Agent Diagnostic (Sec. 11.2)</div>
+            <p class="point__d">Extending Pack box timeout from 20 min to 30 min lifts Online Agent progress from <span class="mono">28.4%</span> to <span class="mono">42.7%</span> (<span class="mono">1/15</span> SR) at <span class="mono">947.7 s / sub-goal</span> (vs. <span class="mono">38.1 s</span> for COMPASS)—confirming the bottleneck is in-loop VLM latency, not visual reasoning.</p>
+          </div>
+        </div>
+      </div>
+
+      <span class="cite-foot">Table 1 &amp; Sec. 11.2 &middot; Mean trial duration on Count fruit: 119.6 s (COMPASS) vs. 74.8 s (Base, terminates early) vs. 1200.0 s (Online agent timeout)</span>
+      <span class="pg">10 / 15</span>
+    </section>
+  </div>
+  <script src="../assets/slide-runtime.js?v=20261220a"></script>
+</body>
+</html>

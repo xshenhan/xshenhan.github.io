@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>02 · Motivating Question</title>
+  <link rel="stylesheet" href="../assets/slide.css?v=20261220a" />
+  <style>
+    .prob-left {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .schem-box {
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--hairline);
+      padding-bottom: 14px;
+    }
+    .schem-box img {
+      width: 100%;
+      max-height: 205px;
+      object-fit: contain;
+      display: block;
+    }
+    .profile-card {
+      background: var(--tint);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+    .bars-mini {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .b-row {
+      display: grid;
+      grid-template-columns: 142px 1fr 84px;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .b-lbl { color: var(--ink-2); font-weight: 600; }
+    .b-track {
+      height: 8px;
+      background: rgba(0, 0, 0, 0.07);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .b-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1), background 240ms ease;
+    }
+    .b-val {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: right;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .point {
+      transition: border-left-color 220ms ease, opacity 220ms ease;
+    }
+    .point.is-dim { opacity: 0.38; }
+    .point.is-focus { border-left-color: var(--accent); opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="slide-viewport">
+    <section class="slide">
+      <header class="hd" style="margin-bottom: 20px;">
+        <div class="hd__kicker">1. Introduction &middot; Starting From One Question</div>
+        <h1 class="hd__title">Why Do Capable Visuomotor Policies Fail Everyday Tasks?</h1>
+        <p class="hd__sub">Post-trained on 4.6–13.3 h of bimanual demonstrations, frozen policies master contact skills (33.4% progress) yet succeed in only 6.7% of trials.</p>
+      </header>
+
+      <div class="bd">
+        <div class="cols-wide-l">
+          <div class="prob-left">
+            <div class="schem-box">
+              <img src="../media/fig1-schematic.png" alt="Base policy drifts to wrong puzzle piece vs COMPASS task field" />
+            </div>
+
+            <div>
+              <div class="seg" id="roleSeg" style="margin-bottom: 12px;">
+                <button class="is-active" data-k="policy">Visuomotor Policy</button>
+                <button data-k="vlm">Frontier VLM Agent</button>
+                <button data-k="compass">Ideal Bridge (COMPASS)</button>
+              </div>
+
+              <div class="profile-card">
+                <div style="display:flex; justify-content:space-between; align-items:baseline;">
+                  <span class="eyebrow" id="roleTag" style="margin:0;">FROZEN VLA / DIFFUSION POLICY</span>
+                  <span class="mono" id="roleMetric" style="font-size:13px; font-weight:700; color:var(--danger);">6.7% Success &middot; 30 Hz</span>
+                </div>
+                <div class="bars-mini">
+                  <div class="b-row">
+                    <span class="b-lbl">Semantic &amp; Spatial</span>
+                    <div class="b-track"><div class="b-fill" id="bf0" style="width:18%; background:#C92A2A;"></div></div>
+                    <span class="b-val" id="bv0">Low</span>
+                  </div>
+                  <div class="b-row">
+                    <span class="b-lbl">Episodic Memory</span>
+                    <div class="b-track"><div class="b-fill" id="bf1" style="width:12%; background:#C92A2A;"></div></div>
+                    <span class="b-val" id="bv1">None</span>
+                  </div>
+                  <div class="b-row">
+                    <span class="b-lbl">30 Hz Contact Skill</span>
+                    <div class="b-track"><div class="b-fill" id="bf2" style="width:92%; background:#16794A;"></div></div>
+                    <span class="b-val" id="bv2">High</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stack" style="gap: 22px;" id="gapPoints">
+            <div class="point" data-idx="0">
+              <div class="point__t">1. Brittle Grounding Among Distractors</div>
+              <p class="point__d">Policies handle fine grasping and insertion, but fail on out-of-distribution object orders (<span class="mono">0/15</span> on Pack box), duplicate-color earphone sets (<span class="mono">3/15</span>), or jigsaw mating rules (<span class="mono">0/15</span>).</p>
+            </div>
+
+            <div class="point" data-idx="1">
+              <div class="point__t">2. No Working Memory Under Occlusion</div>
+              <p class="point__d">Conditioned on current frames, a memoryless policy cannot count items dropped inside an opaque deep bag—reaching <span class="mono">61.5%</span> progress on Count fruit yet <span class="mono">1/15</span> exact-quota success.</p>
+            </div>
+
+            <div class="point" data-idx="2">
+              <div class="point__t">3. Opposite Strengths of VLM Agents</div>
+              <p class="point__d">Frontier VLMs resolve open-ended instructions, spatial layouts, and quotas—but at <span class="mono">~25 s/query</span> and coarse 3D precision, they cannot directly drive 30 Hz contact-rich manipulation.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <span class="cite-foot">Sec. 1 &amp; Fig. 1 &middot; Base policies: &pi;<sub>0.5</sub> (Pack box, Count fruit) and XR1 (Pack earphone, Puzzle) on bimanual ARX X5</span>
+      <span class="pg">02 / 15</span>
+    </section>
+  </div>
+  <script src="../assets/slide-runtime.js?v=20261220a"></script>
+  <script>
+    (function () {
+      var order = ["policy", "vlm", "compass"];
+      var cfg = {
+        policy: {
+          tag: "FROZEN VISUOMOTOR POLICY (\u03c00.5 / XR1)",
+          metric: "6.7% Success \u00b7 30 Hz Control",
+          mCol: "var(--danger)",
+          bars: [[18, "#C92A2A", "Brittle"], [12, "#C92A2A", "1-Frame"], [92, "#16794A", "30 Hz"]],
+          focus: 0
+        },
+        vlm: {
+          tag: "FRONTIER VLM AGENT + PLANNER",
+          metric: "0.0% Success \u00b7 ~25 s / Query",
+          mCol: "var(--warn)",
+          bars: [[90, "#16794A", "Strong"], [88, "#16794A", "Explicit"], [10, "#C92A2A", "Coarse"]],
+          focus: 1
+        },
+        compass: {
+          tag: "COMPASS: FIELD + FROZEN POLICY",
+          metric: "76.7% SR \u00b7 0 Online VLM",
+          mCol: "var(--accent)",
+          bars: [[90, "#0071E3", "Compiled"], [92, "#0071E3", "Ledger z"], [92, "#0071E3", "Inside W_k"]],
+          focus: 2
+        }
+      };
+      var btns = document.querySelectorAll("#roleSeg button");
+      var pts = document.querySelectorAll("#gapPoints .point");
+      function render(idx) {
+        var k = order[idx] || "policy";
+        var d = cfg[k];
+        btns.forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-k") === k); });
+        document.getElementById("roleTag").textContent = d.tag;
+        var m = document.getElementById("roleMetric");
+        m.textContent = d.metric;
+        m.style.color = d.mCol;
+        d.bars.forEach(function (b, i) {
+          var fill = document.getElementById("bf" + i);
+          fill.style.width = b[0] + "%";
+          fill.style.background = b[1];
+          document.getElementById("bv" + i).textContent = b[2];
+        });
+        pts.forEach(function (p, i) {
+          p.classList.toggle("is-focus", idx === 2 || d.focus === i);
+          p.classList.toggle("is-dim", idx !== 2 && d.focus !== i);
+        });
+      }
+      btns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          window.SLIDE_STEPS.set(order.indexOf(b.getAttribute("data-k")));
+        });
+      });
+      window.SLIDE_STEPS.register(order.length, render);
+    })();
+  </script>
+</body>
+</html>

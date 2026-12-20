@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>09 · Main Results</title>
+  <link rel="stylesheet" href="../assets/slide.css?v=20261220a" />
+  <style>
+    .res-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .legend-row {
+      display: flex;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--ink-2);
+      align-items: center;
+    }
+    .legend-row span { display: inline-flex; align-items: center; gap: 6px; }
+    .sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+    .chart-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .qual-stage {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .qual-stage img {
+      max-width: 100%;
+      max-height: 390px;
+      object-fit: contain;
+    }
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      padding-top: 14px;
+      border-top: 1px solid var(--hairline);
+    }
+  </style>
+</head>
+<body>
+  <div class="slide-viewport">
+    <section class="slide">
+      <header class="hd" style="margin-bottom: 14px;">
+        <div class="hd__kicker">4.2 Effect of the Task Field (Fig. 4 &amp; Fig. 5)</div>
+        <h1 class="hd__title">Task Success and Sub-Goal Progress Across Four Tasks</h1>
+      </header>
+
+      <div class="bd">
+        <div class="res-top">
+          <div class="seg" id="mSeg">
+            <button class="is-active" data-m="sr">1. Success (of 15)</button>
+            <button data-m="prog">2. Task Progress (%)</button>
+            <button data-m="qual">3. Puzzle Trajectory (Fig. 5)</button>
+          </div>
+
+          <div class="legend-row" id="mainLegend">
+            <span><i class="sw" style="background:#BC4C3B"></i>Base policy</span>
+            <span><i class="sw" style="background:#5FA864"></i>VoxPoser</span>
+            <span><i class="sw" style="background:#A8C6EC"></i>Online agent</span>
+            <span><i class="sw" style="background:#5F92D3"></i>COMPASS-waypoint</span>
+            <span><i class="sw" style="background:#0071E3"></i><strong>COMPASS</strong></span>
+          </div>
+        </div>
+
+        <div class="chart-stage" id="chartStage">
+          <div id="barWrap" style="width:100%;"></div>
+
+          <div class="summary-strip">
+            <div class="point point--accent">
+              <div class="eyebrow">Pack box &middot; Order</div>
+              <div class="point__t">0/15 &rarr; 12/15 (83.3%)</div>
+              <p class="point__d">Base drops from 34.7% (3–4 items) to 4.1% (5–6 items).</p>
+            </div>
+            <div class="point point--accent">
+              <div class="eyebrow">Earphone &middot; Distractors</div>
+              <div class="point__t">3/15 &rarr; 11/15 (82.8%)</div>
+              <p class="point__d">Rejects 62 chunks drifting to duplicate-color sets.</p>
+            </div>
+            <div class="point point--accent">
+              <div class="eyebrow">Count fruit &middot; Memory</div>
+              <div class="point__t">1/15 &rarr; 12/15 (95.2%)</div>
+              <p class="point__d">3 failed trials still average 76% sub-goal progress.</p>
+            </div>
+            <div class="point point--accent">
+              <div class="eyebrow">Puzzle &middot; Spatial Plan</div>
+              <div class="point__t">0/15 &rarr; 11/15 (77.0%)</div>
+              <p class="point__d">No baseline exceeds 2/15 amidst 48 distractor pieces.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="qual-stage" id="qualStage">
+          <img src="../media/fig5-qualitative.jpg" alt="Qualitative trajectory comparison on Puzzle (Fig. 5)" />
+          <p style="font-size:13.5px; color:var(--ink-2); text-align:center;">
+            <strong>Fig. 5:</strong> Base policy (top) immediately grasps a non-matching green grape distractor; COMPASS (bottom) repels distractor bumps (red) and fits every strawberry piece in sequence.
+          </p>
+        </div>
+      </div>
+
+      <span class="cite-foot">Fig. 4 &amp; Fig. 5 (Sec. 4.2) &middot; Overall mean across 60 trials per method: 6.7% &rarr; 76.7% success (+70.0 pp), 33.4% &rarr; 84.5% progress</span>
+      <span class="pg">09 / 15</span>
+    </section>
+  </div>
+  <script src="../assets/slide-runtime.js?v=20261220a"></script>
+  <script>
+    (function () {
+      var NS = "http://www.w3.org/2000/svg";
+      var tasks = ["Pack box", "Pack earphone", "Count fruit", "Puzzle"];
+      var series = [
+        { k: "base", c: "#BC4C3B" },
+        { k: "vox",  c: "#5FA864" },
+        { k: "onl",  c: "#A8C6EC" },
+        { k: "way",  c: "#5F92D3" },
+        { k: "ours", c: "#0071E3" }
+      ];
+      var data = {
+        sr: {
+          max: 15, ticks: [0, 5, 10, 15], suf: "",
+          v: { base: [0, 3, 1, 0], vox: [0, 0, 0, 0], onl: [0, 0, 0, 0], way: [10, 1, 4, 2], ours: [12, 11, 12, 11] }
+        },
+        prog: {
+          max: 100, ticks: [0, 25, 50, 75, 100], suf: "%",
+          v: { base: [16.3, 40.6, 61.5, 15.0], vox: [27.6, 0.0, 28.3, 0.0], onl: [28.4, 0.0, 4.0, 0.0], way: [75.4, 30.3, 63.9, 21.0], ours: [83.3, 82.8, 95.2, 77.0] }
+        }
+      };
+
+      function drawBars(mode) {
+        var d = data[mode];
+        var W = 1152, H = 292, m = { l: 48, r: 16, t: 24, b: 36 };
+        var iw = W - m.l - m.r, ih = H - m.t - m.b;
+        var svg = document.createElementNS(NS, "svg");
+        svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+        svg.style.width = "100%";
+
+        d.ticks.forEach(function (tk) {
+          var y = m.t + ih - (ih * tk / d.max);
+          var ln = document.createElementNS(NS, "line");
+          ln.setAttribute("x1", m.l); ln.setAttribute("x2", W - m.r);
+          ln.setAttribute("y1", y); ln.setAttribute("y2", y);
+          ln.setAttribute("stroke", tk === 0 ? "#86868B" : "#E5E5EA");
+          svg.appendChild(ln);
+
+          var tx = document.createElementNS(NS, "text");
+          tx.setAttribute("x", m.l - 10); tx.setAttribute("y", y + 4);
+          tx.setAttribute("text-anchor", "end");
+          tx.setAttribute("font-size", "12.5");
+          tx.setAttribute("fill", "#6E6E73");
+          tx.textContent = tk + d.suf;
+          svg.appendChild(tx);
+        });
+
+        var gw = iw / tasks.length, pad = gw * 0.14, bw = (gw - 2 * pad) / series.length;
+        tasks.forEach(function (tName, gi) {
+          var gx = m.l + gi * gw;
+          var lbl = document.createElementNS(NS, "text");
+          lbl.setAttribute("x", gx + gw / 2); lbl.setAttribute("y", H - 10);
+          lbl.setAttribute("text-anchor", "middle");
+          lbl.setAttribute("font-size", "14.5");
+          lbl.setAttribute("font-weight", "650");
+          lbl.setAttribute("fill", "#1D1D1F");
+          lbl.textContent = tName;
+          svg.appendChild(lbl);
+
+          series.forEach(function (s, si) {
+            var val = d.v[s.k][gi];
+            var bh = Math.max(1.5, ih * val / d.max);
+            var x = gx + pad + si * bw;
+            var y = m.t + ih - (ih * val / d.max);
+
+            var rect = document.createElementNS(NS, "rect");
+            rect.setAttribute("x", x + 2);
+            rect.setAttribute("y", val === 0 ? m.t + ih - 1.5 : y);
+            rect.setAttribute("width", bw - 4);
+            rect.setAttribute("height", bh);
+            rect.setAttribute("rx", "3");
+            rect.setAttribute("fill", s.c);
+            svg.appendChild(rect);
+
+            var vt = document.createElementNS(NS, "text");
+            vt.setAttribute("x", x + bw / 2);
+            vt.setAttribute("y", (val === 0 ? m.t + ih - 1.5 : y) - 6);
+            vt.setAttribute("text-anchor", "middle");
+            vt.setAttribute("font-size", "12");
+            vt.setAttribute("font-weight", s.k === "ours" ? "750" : "500");
+            vt.setAttribute("fill", s.k === "ours" ? "#0071E3" : "#6E6E73");
+            vt.textContent = mode === "prog" ? Math.round(val) + "%" : val;
+            svg.appendChild(vt);
+          });
+        });
+
+        var wrap = document.getElementById("barWrap");
+        wrap.innerHTML = "";
+        wrap.appendChild(svg);
+      }
+
+      var order = ["sr", "prog", "qual"];
+      var btns = document.querySelectorAll("#mSeg button");
+      function render(idx) {
+        var m = order[idx] || "sr";
+        btns.forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-m") === m); });
+        var isQual = (m === "qual");
+        document.getElementById("chartStage").style.display = isQual ? "none" : "flex";
+        document.getElementById("qualStage").style.display = isQual ? "flex" : "none";
+        document.getElementById("mainLegend").style.visibility = isQual ? "hidden" : "visible";
+        if (!isQual) drawBars(m);
+      }
+      btns.forEach(function (b) {
+        b.addEventListener("click", function () { window.SLIDE_STEPS.set(order.indexOf(b.getAttribute("data-m"))); });
+      });
+      window.SLIDE_STEPS.register(order.length, render);
+    })();
+  </script>
+</body>
+</html>

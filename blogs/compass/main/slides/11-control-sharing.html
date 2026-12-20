@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>11 · Control Sharing &amp; Compilation Time</title>
+  <link rel="stylesheet" href="../assets/slide.css?v=20261220a" />
+  <style>
+    .dual-panes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 44px;
+      flex: 1;
+      min-height: 0;
+      align-items: start;
+    }
+    .pane-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      height: 100%;
+    }
+    .donut-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 238px;
+      padding: 6px 0 12px;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .donut-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+    .comp-bars {
+      height: 238px;
+      padding: 4px 0 12px;
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .cb-item { display: flex; flex-direction: column; gap: 4px; }
+    .cb-hd {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.8px;
+      color: var(--ink-2);
+    }
+    .cb-hd strong { color: var(--ink); }
+    .cb-track {
+      height: 18px;
+      border-radius: 5px;
+      overflow: hidden;
+      display: flex;
+      background: #E5E5EA;
+    }
+    .cb-seg {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+    .cb-leg {
+      display: flex;
+      gap: 14px;
+      font-size: 11.5px;
+      color: var(--ink-2);
+      padding-top: 2px;
+    }
+    .cb-leg span { display: inline-flex; align-items: center; gap: 5px; }
+    .cb-leg i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+  </style>
+</head>
+<body>
+  <div class="slide-viewport">
+    <section class="slide">
+      <header class="hd" style="margin-bottom: 16px;">
+        <div class="hd__kicker">11.1 &amp; 11.3 Runtime Control Sharing &amp; Compilation Breakdown</div>
+        <h1 class="hd__title">Minimal Runtime Intervention and Negligible Tool Latency</h1>
+      </header>
+
+      <div class="bd">
+        <div class="dual-panes">
+          <div class="pane-col" data-reveal="1">
+            <div>
+              <div class="eyebrow">FIG. 12 &middot; WHO CONTROLS THE ROBOT AT RUN TIME?</div>
+              <div style="font-size:19.5px; font-weight:700; color:var(--ink);">77.7%–87.0% of Policy Chunks Run Unmodified</div>
+            </div>
+
+            <div class="donut-box">
+              <img src="../media/fig12-chunks.png" alt="Chunk execution breakdown (Fig. 12)" />
+            </div>
+
+            <div class="stack" style="gap: 12px;">
+              <div class="point point--accent">
+                <div class="point__t">0 / 5,030 Contact Chunks Modified</div>
+                <p class="point__d">On Pack earphone (<span class="mono">10,809</span> chunks), field corrections replace only <span class="mono">13.0%</span> (<span class="mono">865 / 1,407</span> during approach)—never modifying earbud insertion or case handling.</p>
+              </div>
+              <div class="point">
+                <div class="point__t">Approach Steering Only on Count Fruit</div>
+                <p class="point__d">Across <span class="mono">1,656</span> chunks, <span class="mono">22.3%</span> are corrected during pre-grasp approach; grasping inside <span class="mono">W<sub>k</sub></span>, lifting, and bag drop remain 100% policy-driven.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="pane-col" data-reveal="2">
+            <div>
+              <div class="eyebrow">FIG. 13 &amp; TABLE 7 &middot; WHERE DOES COMPILATION TIME GO?</div>
+              <div style="font-size:19.5px; font-weight:700; color:var(--ink);">Perception &amp; Field Tools Take Only 3–7 s (0.4%–2.9%)</div>
+            </div>
+
+            <div class="comp-bars">
+              <div class="cb-item">
+                <div class="cb-hd"><strong>Count fruit (172 s total)</strong><span class="mono">Tools: 5 s (2.9%)</span></div>
+                <div class="cb-track">
+                  <div class="cb-seg" style="width:44.1%;background:#2A5594;">44%</div>
+                  <div class="cb-seg" style="width:2.9%;background:#D97A24;"></div>
+                  <div class="cb-seg" style="width:53.0%;background:#6796D4;">53%</div>
+                </div>
+              </div>
+              <div class="cb-item">
+                <div class="cb-hd"><strong>Pack box (280 s total)</strong><span class="mono">Tools: 6 s (2.0%)</span></div>
+                <div class="cb-track">
+                  <div class="cb-seg" style="width:59.0%;background:#2A5594;">59%</div>
+                  <div class="cb-seg" style="width:2.0%;background:#D97A24;"></div>
+                  <div class="cb-seg" style="width:39.0%;background:#6796D4;">39%</div>
+                </div>
+              </div>
+              <div class="cb-item">
+                <div class="cb-hd"><strong>Pack earphone (339 s total)</strong><span class="mono">Tools: 7 s (2.1%)</span></div>
+                <div class="cb-track">
+                  <div class="cb-seg" style="width:55.0%;background:#2A5594;">55%</div>
+                  <div class="cb-seg" style="width:2.1%;background:#D97A24;"></div>
+                  <div class="cb-seg" style="width:42.9%;background:#6796D4;">43%</div>
+                </div>
+              </div>
+              <div class="cb-item">
+                <div class="cb-hd"><strong>Puzzle (764 s total)</strong><span class="mono">Tools: 3 s (0.4%)</span></div>
+                <div class="cb-track">
+                  <div class="cb-seg" style="width:70.6%;background:#2A5594;">71%</div>
+                  <div class="cb-seg" style="width:0.8%;background:#D97A24;"></div>
+                  <div class="cb-seg" style="width:28.6%;background:#6796D4;">29%</div>
+                </div>
+              </div>
+              <div class="cb-leg">
+                <span><i style="background:#2A5594"></i>Parsing &amp; prompting</span>
+                <span><i style="background:#D97A24"></i><strong>Tool exec (3–7 s)</strong></span>
+                <span><i style="background:#6796D4"></i>Field synthesis &amp; verify</span>
+              </div>
+            </div>
+
+            <div class="stack" style="gap: 12px;">
+              <div class="point point--accent">
+                <div class="point__t">Fast Perception &amp; Field Construction</div>
+                <p class="point__d">Home capture (&le; <span class="mono">2.3 s</span>), remote SAM 3 + Depth Anything 3 (<span class="mono">0.4–1.1 s</span>), and field build + overlay render (<span class="mono">0.3–5.4 s</span>) total <span class="mono">3–7 s</span> per layout.</p>
+              </div>
+              <div class="point">
+                <div class="point__t">Governed by Offline VLM Inference</div>
+                <p class="point__d"><span class="mono">97.1%–99.6%</span> is VLM reasoning (Puzzle inspects fine jigsaw contours), paid once offline before robot motion starts.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <span class="cite-foot">Fig. 12, Fig. 13 &amp; Table 7 (Sec. 11.1 &amp; Sec. 11.3) &middot; Default compiler: GPT-6-Astra (medium reasoning effort)</span>
+      <span class="pg">11 / 15</span>
+    </section>
+  </div>
+  <script src="../assets/slide-runtime.js?v=20261220a"></script>
+</body>
+</html>

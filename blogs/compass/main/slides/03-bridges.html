@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>03 · Existing Bridge Paradigms</title>
+  <link rel="stylesheet" href="../assets/slide.css?v=20261220a" />
+  <style>
+    .booktabs thead th { padding: 9px 10px; }
+    .booktabs tbody td { padding: 9px 10px; font-size: 13.8px; }
+    .why-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 26px;
+      margin-top: 14px;
+    }
+    .tag-bad {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--danger);
+    }
+    .tag-mid {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--warn);
+    }
+  </style>
+</head>
+<body>
+  <div class="slide-viewport">
+    <section class="slide">
+      <header class="hd" style="margin-bottom: 20px;">
+        <div class="hd__kicker">2. Related Work &middot; Why Existing Bridges Break on Hardware</div>
+        <h1 class="hd__title">Existing Paradigms for Bridging Reasoning and Control</h1>
+        <p class="hd__sub">All baselines share the same robot, SAM 3 + Depth Anything 3 perception, and GPT-6-Astra VLM where applicable.</p>
+      </header>
+
+      <div class="bd" style="justify-content: space-between;">
+        <table class="booktabs">
+          <thead>
+            <tr>
+              <th>Bridge Paradigm</th>
+              <th>Interface to Robot / Policy</th>
+              <th class="c">Learned Contact</th>
+              <th class="c">Online VLM Latency</th>
+              <th class="c">Continuous Steering</th>
+              <th class="r">Hardware Success</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Base Policy</strong> (&pi;<sub>0.5</sub> / XR1)</td>
+              <td>Training-template text prompt only</td>
+              <td class="c ok">Yes</td>
+              <td class="c ok">0 s</td>
+              <td class="c no">No</td>
+              <td class="r">4 / 60 (6.7%)</td>
+            </tr>
+            <tr>
+              <td><strong>VoxPoser</strong> [Huang et al., 2023]</td>
+              <td>3D VLM value maps + A* motion planner</td>
+              <td class="c no">No</td>
+              <td class="c ok">0 s</td>
+              <td class="c">Open-loop</td>
+              <td class="r tag-bad">0 / 60 (0.0%)</td>
+            </tr>
+            <tr>
+              <td><strong>Online Agent</strong> [Galbot, 2026]</td>
+              <td>VLM inspects &amp; overrides every chunk</td>
+              <td class="c ok">Yes</td>
+              <td class="c tag-bad">~25 s / chunk</td>
+              <td class="c ok">Yes</td>
+              <td class="r tag-bad">0 / 60 (0.0%)</td>
+            </tr>
+            <tr>
+              <td><strong>Language Subgoals</strong> (COMPASS-lang)</td>
+              <td>Stage-updated remaining-target prompt</td>
+              <td class="c ok">Yes</td>
+              <td class="c ok">0 s</td>
+              <td class="c no">No</td>
+              <td class="r tag-bad">0 / 30 (0.0%)</td>
+            </tr>
+            <tr>
+              <td><strong>Waypoint Handoff</strong> (COMPASS-wp)</td>
+              <td>Planner to 2.5 cm pre-grasp, then unguided</td>
+              <td class="c ok">Yes</td>
+              <td class="c ok">0 s</td>
+              <td class="c tag-mid">Pre-grasp only</td>
+              <td class="r tag-mid">17 / 60 (28.3%)</td>
+            </tr>
+            <tr class="is-ours" data-reveal="1">
+              <td><strong>COMPASS (Ours)</strong></td>
+              <td>Offline-compiled stateful action-space field</td>
+              <td class="c ok">Yes (in W<sub>k</sub>)</td>
+              <td class="c hi">0 s (CPU)</td>
+              <td class="c hi">Every chunk</td>
+              <td class="r hi">46 / 60 (76.7%)</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="why-grid" data-reveal="2">
+          <div class="point">
+            <div class="point__t">Planners Lack Fine Contact</div>
+            <p class="point__d">VoxPoser reaches <span class="mono">0.0%</span> progress on Earphone &amp; Puzzle: 4 mm voxel A* trajectories cannot insert earbuds or mate tight jigsaw tabs.</p>
+          </div>
+          <div class="point">
+            <div class="point__t">In-Loop VLM Stalls Hardware</div>
+            <p class="point__d">Unlike paused simulators, real robots wait ~25 s per query and hit the 20 min limit (<span class="mono">864–1733 s</span> per sub-goal vs. <span class="mono">17.7–38.1 s</span>).</p>
+          </div>
+          <div class="point point--accent">
+            <div class="point__t">Key Design Requirement</div>
+            <p class="point__d">Compile semantic decisions and memory <strong>once before execution</strong> into an action-space potential that checks every chunk at control rate.</p>
+          </div>
+        </div>
+      </div>
+
+      <span class="cite-foot">Sec. 2, Sec. 4.3, Sec. 4.6 &amp; Sec. 10 &middot; COMPASS-language evaluated on object-prompted tasks (Pack box &amp; Count fruit, 30 trials)</span>
+      <span class="pg">03 / 15</span>
+    </section>
+  </div>
+  <script src="../assets/slide-runtime.js?v=20261220a"></script>
+</body>
+</html>

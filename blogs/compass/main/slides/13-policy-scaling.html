@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>13 · Effect of the Visuomotor Policy</title>
+  <link rel="stylesheet" href="../assets/slide.css?v=20261220a" />
+  <style>
+    .pol-charts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    .pol-card {
+      background: #FAFAFC;
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      padding: 12px 14px 8px;
+    }
+    .pol-card__t {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .leg-bar {
+      display: flex;
+      gap: 16px;
+      font-size: 12.5px;
+      color: var(--ink-2);
+      margin-top: 10px;
+      align-items: center;
+    }
+    .leg-bar span { display: inline-flex; align-items: center; gap: 6px; }
+    .point { transition: border-left-color 220ms ease, opacity 220ms ease; cursor: pointer; }
+    .point.is-dim { opacity: 0.38; }
+    .point.is-focus { border-left-color: var(--accent); opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="slide-viewport">
+    <section class="slide">
+      <header class="hd" style="margin-bottom: 16px;">
+        <div class="hd__kicker">4.5 Effect of the Policy (Fig. 6)</div>
+        <h1 class="hd__title">Complementarity of Task Fields and Dexterous Motor Skills</h1>
+        <p class="hd__sub">Agent and compiled fields held fixed while swapping frozen policies post-trained on identical task demonstrations.</p>
+      </header>
+
+      <div class="bd">
+        <div class="cols-wide-l">
+          <div>
+            <div class="seg" id="polSeg" style="margin-bottom: 12px;">
+              <button class="is-active" data-k="0">1. Missing Contact (ACT)</button>
+              <button data-k="1">2. Grasp Scaling (Fruit)</button>
+              <button data-k="2">3. Precision Insertion (Earphone)</button>
+            </div>
+
+            <div class="pol-charts">
+              <div class="pol-card" id="cardFruit">
+                <div class="pol-card__t"><span>Count fruit</span><span class="mono" style="font-size:12px;color:var(--muted);">Grasp &amp; Bag Drop</span></div>
+                <div id="svgFruit"></div>
+              </div>
+              <div class="pol-card" id="cardEar">
+                <div class="pol-card__t"><span>Pack earphone</span><span class="mono" style="font-size:12px;color:var(--muted);">Sub-cm Insertion</span></div>
+                <div id="svgEar"></div>
+              </div>
+            </div>
+
+            <div class="leg-bar">
+              <span><i style="width:12px;height:12px;border-radius:3px;background:#BC4C3B;display:inline-block;"></i>Base policy</span>
+              <span><i style="width:12px;height:12px;border-radius:3px;background:#0071E3;display:inline-block;"></i><strong>COMPASS</strong></span>
+              <span><i style="width:18px;border-top:2.5px solid #424245;display:inline-block;"></i>Success rate (%)</span>
+              <span><i style="width:18px;border-top:2.5px dashed #424245;display:inline-block;"></i>Progress (%)</span>
+            </div>
+          </div>
+
+          <div class="stack" style="gap: 20px;" id="polPts">
+            <div class="point" data-idx="0">
+              <div class="point__t">1. Fields Cannot Replace Contact Skill</div>
+              <p class="point__d">Paired with <strong>ACT</strong> (<span class="mono">0/15</span> on both tasks), COMPASS brings the arm to <span class="mono">W<sub>k</sub></span>, but grasping and insertion still fail inside <span class="mono">W<sub>k</sub></span>.</p>
+            </div>
+            <div class="point" data-idx="1">
+              <div class="point__t">2. Strong Policies Still Need Task Memory</div>
+              <p class="point__d">On Count fruit, base &pi;<sub>0</sub>, &pi;<sub>0.5</sub>, and XR1 plateau at <span class="mono">57%–62%</span> progress (<span class="mono">&le; 13%</span> SR); COMPASS unlocks <span class="mono">47% &rarr; 80% &rarr; 80%</span> (<span class="mono">12/15</span>) success.</p>
+            </div>
+            <div class="point" data-idx="2">
+              <div class="point__t">3. Embodiment Pretraining Matters</div>
+              <p class="point__d">Fitting tiny earbuds into molded cases requires millimeter precision: only <strong>XR1</strong> (pretrained on ARX X5) jumps from <span class="mono">20%</span> (<span class="mono">3/15</span>) to <span class="mono">73%</span> (<span class="mono">11/15</span>).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <span class="cite-foot">Fig. 6 &amp; Sec. 4.5 &middot; Answer to Q3: Everyday manipulation requires both strong task-level reasoning and capable low-level contact policies</span>
+      <span class="pg">13 / 15</span>
+    </section>
+  </div>
+  <script src="../assets/slide-runtime.js?v=20261220a"></script>
+  <script>
+    (function () {
+      var NS = "http://www.w3.org/2000/svg";
+      var names = ["ACT", "\u03c00", "\u03c00.5", "XR1"];
+      var P = {
+        fruit: { base: { sr: [0, 13, 7, 0], prog: [0, 57, 62, 62] }, ours: { sr: [0, 47, 80, 80], prog: [0, 89, 95, 96] } },
+        ear:   { base: { sr: [0, 0, 0, 20], prog: [0, 8, 14, 41] },  ours: { sr: [0, 0, 7, 73],  prog: [0, 14, 32, 83] } }
+      };
+
+      function draw(containerId, key, hiIdx) {
+        var W = 310, H = 225, m = { l: 38, r: 16, t: 18, b: 30 };
+        var iw = W - m.l - m.r, ih = H - m.t - m.b;
+        var X = function (i) { return m.l + iw * (i + 0.5) / 4; };
+        var Y = function (v) { return m.t + ih - ih * v / 100; };
+        var svg = document.createElementNS(NS, "svg");
+        svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+        svg.style.width = "100%";
+
+        if (hiIdx !== null) {
+          var band = document.createElementNS(NS, "rect");
+          var x0 = hiIdx === 0 ? X(0) - 24 : (hiIdx === 1 ? X(1) - 20 : X(3) - 26);
+          var bw = hiIdx === 1 ? (X(3) - X(1) + 40) : 50;
+          band.setAttribute("x", x0); band.setAttribute("y", m.t - 6);
+          band.setAttribute("width", bw); band.setAttribute("height", ih + 10);
+          band.setAttribute("rx", "6");
+          band.setAttribute("fill", "rgba(0,113,227,0.08)");
+          svg.appendChild(band);
+        }
+
+        [0, 50, 100].forEach(function (tk) {
+          var ln = document.createElementNS(NS, "line");
+          ln.setAttribute("x1", m.l); ln.setAttribute("x2", W - m.r);
+          ln.setAttribute("y1", Y(tk)); ln.setAttribute("y2", Y(tk));
+          ln.setAttribute("stroke", tk === 0 ? "#86868B" : "#E5E5EA");
+          svg.appendChild(ln);
+
+          var tx = document.createElementNS(NS, "text");
+          tx.setAttribute("x", m.l - 6); tx.setAttribute("y", Y(tk) + 4);
+          tx.setAttribute("text-anchor", "end");
+          tx.setAttribute("font-size", "11");
+          tx.setAttribute("fill", "#6E6E73");
+          tx.textContent = tk + "%";
+          svg.appendChild(tx);
+        });
+
+        names.forEach(function (nm, i) {
+          var tx = document.createElementNS(NS, "text");
+          tx.setAttribute("x", X(i)); tx.setAttribute("y", H - 8);
+          tx.setAttribute("text-anchor", "middle");
+          tx.setAttribute("font-size", "12.5");
+          tx.setAttribute("font-weight", "650");
+          tx.setAttribute("fill", "#1D1D1F");
+          tx.textContent = nm;
+          svg.appendChild(tx);
+        });
+
+        var d = P[key];
+        [["base", "#BC4C3B"], ["ours", "#0071E3"]].forEach(function (pair) {
+          var who = pair[0], col = pair[1];
+          [["prog", "5 4"], ["sr", null]].forEach(function (mp) {
+            var met = mp[0], dash = mp[1];
+            var pts = d[who][met].map(function (v, i) { return X(i) + "," + Y(v); }).join(" ");
+            var pl = document.createElementNS(NS, "polyline");
+            pl.setAttribute("points", pts);
+            pl.setAttribute("fill", "none");
+            pl.setAttribute("stroke", col);
+            pl.setAttribute("stroke-width", "2.4");
+            if (dash) pl.setAttribute("stroke-dasharray", dash);
+            svg.appendChild(pl);
+
+            d[who][met].forEach(function (v, i) {
+              var mk = document.createElementNS(NS, met === "sr" ? "circle" : "rect");
+              if (met === "sr") {
+                mk.setAttribute("cx", X(i)); mk.setAttribute("cy", Y(v)); mk.setAttribute("r", "3.8");
+              } else {
+                mk.setAttribute("x", X(i) - 3.5); mk.setAttribute("y", Y(v) - 3.5);
+                mk.setAttribute("width", "7"); mk.setAttribute("height", "7");
+              }
+              mk.setAttribute("fill", col);
+              svg.appendChild(mk);
+
+              if (v > 0 && (met === "sr" || who === "ours")) {
+                var lb = document.createElementNS(NS, "text");
+                var dx = 0, anchor = "middle", dy = (met === "prog") ? -8 : 15;
+                if (key === "ear" && i === 2 && met === "sr" && who === "ours") {
+                  dy = 13; dx = 6; anchor = "start";
+                } else if (key === "ear" && i === 3) {
+                  dx = -8; anchor = "end"; dy = (met === "prog") ? -7 : 4;
+                } else if (key === "fruit" && i === 1 && met === "sr" && who === "ours") {
+                  dx = 8; anchor = "start"; dy = 13;
+                }
+                lb.setAttribute("x", X(i) + dx);
+                lb.setAttribute("y", Y(v) + dy);
+                lb.setAttribute("text-anchor", anchor);
+                lb.setAttribute("font-size", "10.5");
+                lb.setAttribute("font-weight", "700");
+                lb.setAttribute("fill", col);
+                lb.textContent = v + "%";
+                svg.appendChild(lb);
+              }
+            });
+          });
+        });
+
+        var el = document.getElementById(containerId);
+        el.innerHTML = "";
+        el.appendChild(svg);
+      }
+
+      var btns = document.querySelectorAll("#polSeg button");
+      var pts = document.querySelectorAll("#polPts .point");
+      function render(idx) {
+        btns.forEach(function (b, i) { b.classList.toggle("is-active", i === idx); });
+        pts.forEach(function (p, i) {
+          p.classList.toggle("is-focus", i === idx);
+          p.classList.toggle("is-dim", i !== idx);
+        });
+        draw("svgFruit", "fruit", idx === 2 ? null : idx);
+        draw("svgEar", "ear", idx === 1 ? null : idx);
+      }
+      btns.forEach(function (b) {
+        b.addEventListener("click", function () { window.SLIDE_STEPS.set(parseInt(b.getAttribute("data-k"), 10)); });
+      });
+      pts.forEach(function (p, i) {
+        p.addEventListener("click", function () { window.SLIDE_STEPS.set(i); });
+      });
+      window.SLIDE_STEPS.register(3, render);
+    })();
+  </script>
+</body>
+</html>
