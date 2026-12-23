@@ -103,6 +103,14 @@ workflow and real conference/seminar decks.
 - `reference/design-tokens.md` — Palette, typography, layout rules, and anti-clutter checklist.
 - `reference/writing-style.md` — Academic title conventions, banned AI clichés, and copy rigor checks.
 - `templates/` — Drop-in audience shell (`index.html`), dual-screen `presenter.html`,
-  `assets/{deck.css,slide.css,slide-runtime.js}`, and `manifest.example.js`.
+  `assets/{deck.css,slide.css,slide-runtime.js,deck-preload.js}`, and `manifest.example.js`.
+  - **Adjacent-slide & video preloading**: `index.html` wires `assets/deck-preload.js`
+    (`createDeckPreloader({ ahead: 2, behind: 1 })`) to keep adjacent slides rendered in
+    hidden iframes, set `<video preload="auto">` to warm buffers while pausing background
+    media, and filter `postMessage` events with `preloader.isCurrentWindow(e.source)`.
+  - **Bero `/blogs/` origin & floating nav**: `xshan.site/blogs/*` is served from Bero
+    (`/srv/xshan-blogs/public/blogs/`) and auto-synced on push to `main` via
+    `.github/workflows/sync-blogs-bero.yml`. Keep `<script src="/blogs/__nav/nav.js" defer></script>`
+    before `</body>` in deck `index.html` files for the floating breadcrumb bar.
 - `scripts/verify_deck.py` — Automated manifest + local asset + link checker.
 - `scripts/render_qa.sh` — Headless Chrome 1280×720 batch screenshot script for visual QA.

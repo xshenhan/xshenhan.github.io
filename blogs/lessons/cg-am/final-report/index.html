@@ -243,6 +243,7 @@
     </aside>
   </div>
 
+  <script src="assets/deck-preload.js?v=1"></script>
   <script src="slides/manifest.js?v=20261218c"></script>
   <script>
     (function () {
@@ -263,6 +264,15 @@
 
       var stageWrap = document.getElementById("stageWrap");
       var frame = document.getElementById("slideFrame");
+      var preloader = window.createDeckPreloader ? window.createDeckPreloader({
+        stage: document.querySelector(".deck-stage"),
+        initialFrame: frame,
+        slides: slides,
+        ver: VER,
+        ahead: 2,
+        behind: 1,
+        onActiveChange: function (activeFrame) { frame = activeFrame; }
+      }) : null;
       var deckBar = document.getElementById("deckBar");
       var progressBar = document.getElementById("progressBar");
       var sectionPill = document.getElementById("sectionPill");
@@ -580,7 +590,11 @@
         var q = "?v=" + VER;
         if (targetStep === "end") q += "&step=end";
         else if (typeof targetStep === "number" && targetStep > 0) q += "&step=" + targetStep;
-        frame.src = s.file + q;
+        if (preloader) {
+          preloader.show(current, targetStep);
+        } else {
+          frame.src = s.file + q;
+        }
         sectionPill.textContent = s.section;
         slideCounter.textContent = pad(current + 1) + " / " + pad(slides.length);
         slideTitle.textContent = s.title;
@@ -652,7 +666,10 @@
         if (!e.data) return;
         if (e.data.type === "sync-state" || e.data.type === "sync-hello") {
           applyRemoteState(e.data);
-        } else if (e.data.type === "deck-hover-bottom") {
+          return;
+        }
+        if (preloader && e.source && !preloader.isCurrentWindow(e.source)) return;
+        if (e.data.type === "deck-hover-bottom") {
           hoveringBottom = !!e.data.active;
           updateBarVisibility();
         } else if (e.data.type === "deck-key") {
@@ -676,5 +693,6 @@
       goTo(parseHash(), false, 0, false);
     })();
   </script>
+  <script src="/blogs/__nav/nav.js" defer></script>
 </body>
 </html>

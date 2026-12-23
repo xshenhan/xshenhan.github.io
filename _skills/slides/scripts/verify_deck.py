@@ -13,7 +13,7 @@ from pathlib import Path
 def check_links(file_path: Path, base_dir: Path, errors: list[str]) -> None:
     text = file_path.read_text(encoding="utf-8")
     for ref in re.findall(r'(?:src|href)="([^"]+)"', text):
-        if not ref or ref.startswith(("http://", "https://", "#", "mailto:", "data:")):
+        if not ref or ref.startswith(("http://", "https://", "#", "mailto:", "data:", "/blogs/__")):
             continue
         clean = ref.split("?")[0].split("#")[0]
         if not clean:
