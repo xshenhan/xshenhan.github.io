@@ -24,19 +24,19 @@ window.DECK_MANIFEST = {
       claim: "Even a single everyday task—custom gift-box packing—splits into agentic reasoning (selecting targets in clutter, tracking quotas) and 30 Hz contact-rich manipulation (bimanual lid alignment & closure).",
       stepNotes: [
         {
-          cue: "1/3 · 同一任务的两半：策略擅长接触，却缺 Agentic Reasoning",
-          text: "看左上角同一个日常任务的两步拆解——定制礼盒打包：A 步要在满桌相似干扰物里挑对目标并记住配额（Agentic Reasoning），B 步要双手精细对准并压紧合上盒盖（Contact-Rich Control）。\n冻结的 VLA 策略（π0.5 / XR1）在 5 到 13 小时遥操作后掌握了 B 步的 30 Hz 局部接触（子目标进度 33.4%），却缺 A 步的语义接地与遮挡记忆——遇到干扰物会抓偏（0/15），深袋计数会失忆（1/15），完整任务成功率仅 6.7%。"
+          cue: "1/3 · 先看左半段 A：前沿 VLM 擅长 Agentic Reasoning，却进不了接触环",
+          text: "看左上角同一个日常任务的前后两步——定制礼盒打包：先看左边 A 步，要在满桌相似干扰物里挑对目标并记住配额（Agentic Reasoning）；再看右边 B 步，要双手精细对准并压紧合上盒盖（Contact-Rich Control）。\n前沿 VLM 智能体天然擅长左边 A 步的开放指令理解、干扰物分辨和显式记账；但面对右边 B 步的毫米级双手合盖，~25 秒/次的查询延迟和粗糙 3D 精度让它无法进入 30 Hz 闭环，真机 60 次试验全部失败。"
         },
         {
-          cue: "2/3 · 另一极：前沿 VLM 擅长 A 步推理，却做不了 B 步接触",
-          text: "切到前沿 VLM 智能体则恰恰相反：它轻松搞定 A 步的开放指令理解、干扰物分辨和显式记账。\n但面对 B 步的毫米级双手对准合盖，~25 秒/次的延迟和粗糙 3D 精度让它无法进入 30 Hz 闭环，真机 60 次试验全部失败。"
+          cue: "2/3 · 再看右半段 B：视觉运动策略擅长 30 Hz 接触，却缺推理与记忆",
+          text: "反过来切到冻结的视觉运动策略（π0.5 / XR1）：在 5 到 13 小时遥操作后训练后，它恰好擅长右边 B 步的 30 Hz 局部接触（子目标进度 33.4%）。\n但它缺左边 A 步的语义接地与跨阶段工作记忆——面对干扰物会抓偏（0/15），深袋遮挡计数会失忆（1/15），完整任务成功率只有 6.7%。"
         },
         {
-          cue: "3/3 · 核心问题：如何把两者无缝合到同一个 30 Hz 控制环里？",
+          cue: "3/3 · 核心问题：如何把左右两半无缝合到同一个 30 Hz 控制环里？",
           text: "这就引出了全文核心问题：如何把前沿 VLM 的 Agentic Reasoning 与工作记忆注入 30 Hz 闭环控制，同时完整保留冻结策略的 Contact-Rich 灵巧技能？"
         }
       ],
-      notes: "以同一日常任务（定制礼盒打包）拆出 A 步挑件（Agentic Reasoning：干扰物接地、配额与记忆）与 B 步双手合盖（Contact-Rich Control：30 Hz 精细对齐与闭合）。(1) 冻结策略（π0.5 / XR1）擅长接触（33.4% 进度）却缺推理与记忆，完整成功率 6.7%；(2) 前沿 VLM 擅长推理记账，但 ~25 s/步且 3D 粗糙，真机 0/60；(3) 引出核心问题：如何无损桥接两者。"
+      notes: "以同一日常任务（定制礼盒打包）从左到右拆出 A 步挑件（Agentic Reasoning）与 B 步双手合盖（Contact-Rich Control）。(1) 前沿 VLM 擅长 A 步推理记账，但 ~25 s/步且 3D 粗糙，真机 0/60；(2) 冻结策略（π0.5 / XR1）擅长 B 步 30 Hz 接触（33.4% 进度），却缺 A 步接地与记忆，完整成功率 6.7%；(3) 引出核心问题：如何无损桥接两者。"
     },
     {
       id: "03-bridges",
