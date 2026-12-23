@@ -20,23 +20,23 @@ window.DECK_MANIFEST = {
       id: "02-problem",
       file: "slides/02-problem.html",
       section: "1. Introduction",
-      title: "One Everyday Task Needs Both Reasoning and Dexterity",
-      claim: "Even a single everyday task like custom box packing demands both deliberate reasoning/memory and 30 Hz contact skill—capabilities currently split across frozen policies (6.7% SR) and slow VLMs (0% SR).",
+      title: "One Task Needs Agentic Reasoning and Contact-Rich Control",
+      claim: "Even a single everyday task—custom gift-box packing—splits into agentic reasoning (selecting targets in clutter, tracking quotas) and 30 Hz contact-rich manipulation (bimanual lid alignment & closure).",
       stepNotes: [
         {
-          cue: "1/3 · 同一个日常任务里的割裂：策略会“动手”，但缺推理与记忆",
-          text: "看左边这一个大家再熟悉不过的日常动作——按要求挑货打包一个礼盒。这同一件事里天然耦合了两种截然不同的能力：一边是在杂乱干扰物里选对目标、记住配额与排布（推理与记忆）；另一边是严丝合缝塞进窄槽、最后双手对准合上盒盖（30 Hz 精细接触）。\n冻结的 VLA 策略（π0.5 / XR1）在 5 到 13 小时遥操作后，确实掌握了右边这一半的局部接触技巧（子目标进度 33.4%），但因为缺推理与工作记忆，面对干扰物会直接跑偏（0/15）、面对遮挡计数会失忆（1/15），完整任务成功率只有 6.7%。"
+          cue: "1/3 · 同一任务的两半：策略擅长接触，却缺 Agentic Reasoning",
+          text: "看左上角同一个日常任务的两步拆解——定制礼盒打包：A 步要在满桌相似干扰物里挑对目标并记住配额（Agentic Reasoning），B 步要双手精细对准并压紧合上盒盖（Contact-Rich Control）。\n冻结的 VLA 策略（π0.5 / XR1）在 5 到 13 小时遥操作后掌握了 B 步的 30 Hz 局部接触（子目标进度 33.4%），却缺 A 步的语义接地与遮挡记忆——遇到干扰物会抓偏（0/15），深袋计数会失忆（1/15），完整任务成功率仅 6.7%。"
         },
         {
-          cue: "2/3 · 另一极：前沿 VLM 会“动脑”，却做不了精细接触",
-          text: "反过来切到前沿 VLM 智能体：它恰好擅长左边这一半——轻松理解开放指令、在干扰物中挑出目标并显式维护进度与配额。\n但它的短板也同样明显：单次推理约 25 秒、3D 空间精度粗糙，完全无法驱动 30 Hz 的插槽对准与双手合盖，真机 60 次试验全部失败。"
+          cue: "2/3 · 另一极：前沿 VLM 擅长 A 步推理，却做不了 B 步接触",
+          text: "切到前沿 VLM 智能体则恰恰相反：它轻松搞定 A 步的开放指令理解、干扰物分辨和显式记账。\n但面对 B 步的毫米级双手对准合盖，~25 秒/次的延迟和粗糙 3D 精度让它无法进入 30 Hz 闭环，真机 60 次试验全部失败。"
         },
         {
-          cue: "3/3 · 核心问题：如何把两者无缝合到同一个控制环里？",
-          text: "这就引出了贯穿全文的核心问题：既然同一个日常任务同时需要慢思考和快灵巧，我们能否设计一种干净的中间接口，把 VLM 的高层推理与工作记忆注入 30 Hz 闭环控制，同时完整保留冻结策略的接触技能？"
+          cue: "3/3 · 核心问题：如何把两者无缝合到同一个 30 Hz 控制环里？",
+          text: "这就引出了全文核心问题：如何把前沿 VLM 的 Agentic Reasoning 与工作记忆注入 30 Hz 闭环控制，同时完整保留冻结策略的 Contact-Rich 灵巧技能？"
         }
       ],
-      notes: "以单个直观日常任务（定制礼盒装箱）破题：同一任务同时要求推理记忆（杂乱场景选目标、记配额与布局）与 30 Hz 精细接触（紧凑入槽、双手合盖）。(1) 冻结策略（π0.5 / XR1）掌握接触（33.4% 进度）却因缺乏接地与记忆仅 6.7% 成功率；(2) 前沿 VLM 擅长推理记账但 ~25 s/步且粗糙（0/60）；(3) 引出核心问题：如何无损桥接两者。"
+      notes: "以同一日常任务（定制礼盒打包）拆出 A 步挑件（Agentic Reasoning：干扰物接地、配额与记忆）与 B 步双手合盖（Contact-Rich Control：30 Hz 精细对齐与闭合）。(1) 冻结策略（π0.5 / XR1）擅长接触（33.4% 进度）却缺推理与记忆，完整成功率 6.7%；(2) 前沿 VLM 擅长推理记账，但 ~25 s/步且 3D 粗糙，真机 0/60；(3) 引出核心问题：如何无损桥接两者。"
     },
     {
       id: "03-bridges",
