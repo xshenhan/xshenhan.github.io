@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>03 · Real-World Highlights</title>
+  <link rel="stylesheet" href="../assets/slide.css?v=20261223e" />
+  <style>
+    .hd-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      margin-bottom: 18px;
+      flex-shrink: 0;
+    }
+    .hd-tools {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .grid-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 14px 18px;
+      flex: 1;
+      min-height: 0;
+    }
+    .ro-card {
+      background: #FFFFFF;
+      border: 1px solid var(--hairline);
+      border-radius: 13px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      min-height: 0;
+    }
+    .ro-media {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      background: #141416;
+      overflow: hidden;
+    }
+    .ro-media video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .ro-pill {
+      position: absolute;
+      left: 10px;
+      top: 10px;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .ro-pill--ours {
+      background: rgba(0, 113, 227, 0.86);
+      color: #FFFFFF;
+    }
+    .ro-pill--base {
+      background: rgba(201, 42, 42, 0.86);
+      color: #FFFFFF;
+    }
+    .ro-spd {
+      position: absolute;
+      right: 10px;
+      top: 10px;
+      padding: 2.5px 8px;
+      border-radius: 6px;
+      background: rgba(20, 20, 22, 0.72);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .ro-foot {
+      padding: 8px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #FFFFFF;
+      border-top: 1px solid var(--hairline);
+      flex-shrink: 0;
+    }
+    .ro-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .ro-cap {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 650;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+    .ro-card.is-base .ro-cap {
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+  </style>
+</head>
+<body>
+  <div class="slide-viewport">
+    <section class="slide">
+      <div class="hd-row">
+        <div>
+          <div class="hd__kicker">2. Highlights &middot; Real-World Bimanual Hardware</div>
+          <h1 class="hd__title">One Framework, Four Real-World Everyday Tasks</h1>
+        </div>
+        <div class="hd-tools">
+          <div class="seg" id="modeSeg">
+            <button class="is-active" data-m="ours">COMPASS (Ours)</button>
+            <button data-m="base">Base Policy</button>
+          </div>
+          <div class="seg" id="spdSeg">
+            <button data-r="1">1&times;</button>
+            <button class="is-active" data-r="4">4&times;</button>
+            <button data-r="8">8&times;</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2x2" id="roGrid">
+        <div class="ro-card" data-task="box" data-cap-ours="Open-Ended Order" data-cap-base="Grasps distractor">
+          <div class="ro-media">
+            <video muted loop playsinline autoplay preload="auto" poster="../media/box_1_ours.jpg"></video>
+            <span class="ro-pill ro-pill--ours">COMPASS</span>
+            <span class="ro-spd">4&times;</span>
+          </div>
+          <div class="ro-foot">
+            <span class="ro-name">Pack Box</span>
+            <span class="ro-cap">Open-Ended Order</span>
+          </div>
+        </div>
+
+        <div class="ro-card" data-task="earphone" data-cap-ours="Similar Distractors" data-cap-base="Wrong case match">
+          <div class="ro-media">
+            <video muted loop playsinline autoplay preload="auto" poster="../media/earphone_1_ours.jpg"></video>
+            <span class="ro-pill ro-pill--ours">COMPASS</span>
+            <span class="ro-spd">4&times;</span>
+          </div>
+          <div class="ro-foot">
+            <span class="ro-name">Pack Earphone</span>
+            <span class="ro-cap">Similar Distractors</span>
+          </div>
+        </div>
+
+        <div class="ro-card" data-task="fruit" data-cap-ours="Occluded Memory" data-cap-base="Quota miscount">
+          <div class="ro-media">
+            <video muted loop playsinline autoplay preload="auto" poster="../media/fruit_1_ours.jpg"></video>
+            <span class="ro-pill ro-pill--ours">COMPASS</span>
+            <span class="ro-spd">4&times;</span>
+          </div>
+          <div class="ro-foot">
+            <span class="ro-name">Count Fruit</span>
+            <span class="ro-cap">Occluded Memory</span>
+          </div>
+        </div>
+
+        <div class="ro-card" data-task="puzzle" data-cap-ours="Spatial Planning" data-cap-base="Wrong puzzle piece">
+          <div class="ro-media">
+            <video muted loop playsinline autoplay preload="auto" poster="../media/puzzle_1_ours.jpg"></video>
+            <span class="ro-pill ro-pill--ours">COMPASS</span>
+            <span class="ro-spd">4&times;</span>
+          </div>
+          <div class="ro-foot">
+            <span class="ro-name">Jigsaw Puzzle</span>
+            <span class="ro-cap">Spatial Planning</span>
+          </div>
+        </div>
+      </div>
+
+      <span class="cite-foot">Bimanual ARX X5 &middot; RGB-only &middot; Frozen &pi;<sub>0.5</sub> &amp; XR1 &middot; 0 online VLM queries</span>
+      <span class="pg">03 / 11</span>
+    </section>
+  </div>
+  <script src="../assets/slide-runtime.js?v=20261223e"></script>
+  <script>
+    (function () {
+      var CDN = "https://compass-field.github.io/media/rollouts/";
+      var modes = ["ours", "base"];
+      var rate = 4;
+      var curMode = "ours";
+      var cards = document.querySelectorAll(".ro-card");
+      var mBtns = document.querySelectorAll("#modeSeg button");
+      var sBtns = document.querySelectorAll("#spdSeg button");
+
+      function applySpeed() {
+        cards.forEach(function (c) {
+          var v = c.querySelector("video");
+          v.defaultPlaybackRate = rate;
+          v.playbackRate = rate;
+          c.querySelector(".ro-spd").textContent = rate + "\u00d7";
+        });
+      }
+
+      function render(idx) {
+        curMode = modes[idx] || "ours";
+        var isBase = curMode === "base";
+        mBtns.forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-m") === curMode); });
+        cards.forEach(function (c) {
+          var t = c.getAttribute("data-task");
+          var v = c.querySelector("video");
+          var pill = c.querySelector(".ro-pill");
+          var cap = c.querySelector(".ro-cap");
+          c.classList.toggle("is-base", isBase);
+          pill.textContent = isBase ? "Base Policy" : "COMPASS";
+          pill.className = "ro-pill " + (isBase ? "ro-pill--base" : "ro-pill--ours");
+          cap.textContent = c.getAttribute(isBase ? "data-cap-base" : "data-cap-ours");
+          var poster = "../media/" + t + "_1_" + curMode + ".jpg";
+          var src = CDN + t + "_1_" + curMode + ".mp4";
+          if (v.getAttribute("data-loaded") !== src) {
+            v.poster = poster;
+            v.src = src;
+            v.setAttribute("data-loaded", src);
+            v.load();
+          }
+          v.defaultPlaybackRate = rate;
+          v.playbackRate = rate;
+          v.play().catch(function () {});
+        });
+      }
+
+      mBtns.forEach(function (b, i) {
+        b.addEventListener("click", function () { window.SLIDE_STEPS.set(i); });
+      });
+      sBtns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          rate = Number(b.getAttribute("data-r")) || 4;
+          sBtns.forEach(function (x) { x.classList.toggle("is-active", x === b); });
+          applySpeed();
+        });
+      });
+      window.SLIDE_STEPS.register(modes.length, render);
+    })();
+  </script>
+</body>
+</html>

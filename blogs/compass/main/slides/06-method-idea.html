@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>06 · Method: Compile Once, Steer at 30 Hz</title>
+  <link rel="stylesheet" href="../assets/slide.css?v=20261223e" />
+  <style>
+    .overview-fig {
+      background: #FFFFFF;
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.035);
+      margin-bottom: 22px;
+    }
+    .overview-fig img {
+      width: 100%;
+      max-height: 335px;
+      object-fit: contain;
+      display: block;
+    }
+    .pillar-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+    .pillar {
+      background: var(--tint);
+      border-radius: 12px;
+      padding: 16px 18px;
+      border-top: 3px solid var(--hairline-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: opacity 220ms ease, border-top-color 220ms ease, background 220ms ease;
+    }
+    .pillar.is-focus {
+      background: #FFFFFF;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+      border-top-color: var(--accent);
+      opacity: 1;
+    }
+    .pillar.is-focus.p-green { border-top-color: var(--good); }
+    .pillar.is-dim { opacity: 0.42; }
+    .p-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+    }
+    .pillar.p-green .p-tag { color: var(--good); }
+    .p-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+    .p-desc {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="slide-viewport">
+    <section class="slide">
+      <header class="hd" style="margin-bottom: 18px;">
+        <div class="hd__kicker">3. Method &middot; Core Idea (1 / 2)</div>
+        <h1 class="hd__title">Compile High-Level Decisions Once, Steer the Policy at 30 Hz</h1>
+      </header>
+
+      <div class="bd">
+        <div class="overview-fig">
+          <img src="../media/fig2-overview.png" alt="COMPASS overview: offline VLM compilation to 30 Hz closed-loop field steering" />
+        </div>
+
+        <div class="pillar-grid" id="pillars">
+          <div class="pillar" data-idx="0">
+            <span class="p-tag">Phase 1 &middot; Before Moving</span>
+            <div class="p-title">Compile Task Field Once</div>
+            <p class="p-desc">VLM reads the instruction and initial RGB image, mapping targets, distractors, order, and quotas into 3D.</p>
+          </div>
+
+          <div class="pillar" data-idx="1">
+            <span class="p-tag">Phase 2 &middot; 30 Hz Loop (0 VLM)</span>
+            <div class="p-title">Check &amp; Steer Every Chunk</div>
+            <p class="p-desc">Lightweight CPU field keeps good policy actions, detours away from distractors, and tracks progress in memory.</p>
+          </div>
+
+          <div class="pillar p-green" data-idx="2">
+            <span class="p-tag">Near Target &middot; Hands Off</span>
+            <div class="p-title">Policy Owns Fine Contact</div>
+            <p class="p-desc">Inside the target zone, steering turns off&mdash;the frozen policy keeps full 6-DoF contact skill untouched.</p>
+          </div>
+        </div>
+      </div>
+
+      <span class="cite-foot">Key insight: semantic choices depend on the instruction and initial scene; fine contact stays inside the frozen policy</span>
+      <span class="pg">06 / 11</span>
+    </section>
+  </div>
+  <script src="../assets/slide-runtime.js?v=20261223e"></script>
+  <script>
+    (function () {
+      var cards = document.querySelectorAll("#pillars .pillar");
+      function render(idx) {
+        cards.forEach(function (c, i) {
+          c.classList.toggle("is-focus", idx === 3 || i === idx);
+          c.classList.toggle("is-dim", idx !== 3 && i !== idx);
+        });
+      }
+      cards.forEach(function (c, i) {
+        c.style.cursor = "pointer";
+        c.addEventListener("click", function () { window.SLIDE_STEPS.set(i); });
+      });
+      window.SLIDE_STEPS.register(4, render);
+    })();
+  </script>
+</body>
+</html>

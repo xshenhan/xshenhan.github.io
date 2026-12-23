@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>11 · Takeaways &amp; Open Source</title>
+  <link rel="stylesheet" href="../assets/slide.css?v=20261223e" />
+  <style>
+    .hero-nums {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-top: 10px;
+    }
+    .hn-card {
+      background: var(--tint);
+      border-radius: 14px;
+      padding: 20px 22px;
+      border-top: 3px solid var(--accent);
+    }
+    .hn-val {
+      font-family: var(--font-mono);
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+    .hn-lbl {
+      font-size: 13.2px;
+      font-weight: 600;
+      color: var(--ink-2);
+      margin-top: 6px;
+      white-space: nowrap;
+    }
+    .take-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    .os-strip {
+      background: #1D1D1F;
+      color: #F5F5F7;
+      border-radius: 14px;
+      padding: 20px 26px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+    }
+    .os-left h3 {
+      font-size: 17px;
+      font-weight: 700;
+      color: #FFFFFF;
+      margin-bottom: 4px;
+    }
+    .os-left p {
+      font-size: 13.5px;
+      color: #A1A1A6;
+    }
+    .os-links {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .os-pill {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 650;
+      color: #86B7FF;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 7px 13px;
+      border-radius: 8px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="slide-viewport">
+    <section class="slide">
+      <header class="hd" style="margin-bottom: 22px;">
+        <div class="hd__kicker">5. Conclusion &middot; Summary &amp; Open Source</div>
+        <h1 class="hd__title">Compiled Task Fields Unite Agentic Reasoning and 30 Hz Dexterity</h1>
+      </header>
+
+      <div class="bd" style="justify-content: space-between; padding-bottom: 12px;">
+        <div class="hero-nums">
+          <div class="hn-card">
+            <div class="hn-val">6.7% &rarr; 76.7%</div>
+            <div class="hn-lbl">4 real-world bimanual tasks (585 trials)</div>
+          </div>
+          <div class="hn-card">
+            <div class="hn-val">#1 &times; 3</div>
+            <div class="hn-lbl">RoboFollow 92.7% &middot; MME 99.6% &middot; Plus 65.5%</div>
+          </div>
+          <div class="hn-card">
+            <div class="hn-val">0 Online VLM</div>
+            <div class="hn-lbl">Compiled once offline &middot; 87% chunks untouched</div>
+          </div>
+        </div>
+
+        <div class="take-grid">
+          <div class="point point--accent">
+            <div class="point__t">1. Right Interface Matters</div>
+            <p class="point__d">Continuous action-space steering beats language subgoals and one-shot waypoints.</p>
+          </div>
+          <div class="point point--accent">
+            <div class="point__t">2. Complementary Halves</div>
+            <p class="point__d">Strong reasoning guides execution; frozen motor policies preserve contact skill.</p>
+          </div>
+          <div class="point point--accent">
+            <div class="point__t">3. Next: COMPASS 2</div>
+            <p class="point__d">On-demand mid-episode field rebuilds for dynamic scenes &amp; long-horizon memory.</p>
+          </div>
+        </div>
+
+        <div class="os-strip">
+          <div class="os-left">
+            <h3>Open-Source Code &amp; Robot Policy Suite (RPS)</h3>
+            <p>Unified real-robot deployment for 10 policies (DP, ACT, OpenVLA, &pi;<sub>0</sub>/&pi;<sub>0.5</sub>, GR00T, XR1) + zero-PyTorch ZMQ SDK.</p>
+          </div>
+          <div class="os-links">
+            <a class="os-pill" href="https://compass-field.github.io" target="_blank" rel="noopener">compass-field.github.io</a>
+            <a class="os-pill" href="https://github.com/compass-field/compass" target="_blank" rel="noopener">github.com/compass-field</a>
+            <a class="os-pill" href="https://github.com/xshenhan/robot-policy-suite" target="_blank" rel="noopener">robot-policy-suite</a>
+          </div>
+        </div>
+      </div>
+
+      <span class="cite-foot">COMPASS &middot; arXiv:2611.37941 &middot; Shanghai Jiao Tong University &amp; Xiaomi Robotics</span>
+      <span class="pg">11 / 11</span>
+    </section>
+  </div>
+  <script src="../assets/slide-runtime.js?v=20261223e"></script>
+</body>
+</html>

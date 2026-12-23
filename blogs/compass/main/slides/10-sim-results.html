@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>10 · Full Simulation Results</title>
+  <link rel="stylesheet" href="../assets/slide.css?v=20261223e" />
+  <style>
+    .hd-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      margin-bottom: 16px;
+      flex-shrink: 0;
+    }
+    .panel {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .panel[hidden] { display: none; }
+    .sim-split {
+      display: grid;
+      grid-template-columns: 1.28fr 0.92fr;
+      gap: 22px;
+      flex: 1;
+      min-height: 0;
+      align-items: stretch;
+    }
+    .s-card {
+      background: #FFFFFF;
+      border: 1px solid var(--hairline);
+      border-radius: 13px;
+      padding: 14px 16px 12px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .s-card__hd {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+    .s-card__t {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .s-badge {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 750;
+      color: #9A5B00;
+      background: rgba(245, 159, 0, 0.14);
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+    .s-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+    }
+    .s-body svg { width: 100%; height: 100%; display: block; }
+    .right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 0;
+    }
+    .right-stack .s-card { flex: 1; }
+    .takeaway {
+      margin-top: 12px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      background: var(--tint);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13.5px;
+      color: var(--ink-2);
+      flex-shrink: 0;
+    }
+    .takeaway strong { color: var(--ink); }
+  </style>
+</head>
+<body>
+  <div class="slide-viewport">
+    <section class="slide">
+      <div class="hd-row">
+        <div>
+          <div class="hd__kicker">4. Experiments &middot; Full Simulation Benchmarks</div>
+          <h1 class="hd__title" id="simTitle">RoboFollow: 92.7% Avg CR (#1 vs. 9 Baselines)</h1>
+        </div>
+        <div class="seg" id="simSeg">
+          <button class="is-active" data-t="rf">1. RoboFollow</button>
+          <button data-t="mme">2. RoboMME</button>
+          <button data-t="plus">3. RoboMME-Plus</button>
+        </div>
+      </div>
+
+      <!-- Tab 1: RoboFollow -->
+      <div class="panel" id="pRF">
+        <div class="sim-split">
+          <div class="s-card">
+            <div class="s-card__hd">
+              <span class="s-card__t">Avg CR (%) vs. 9 Policy Baselines</span>
+              <span class="s-badge">&#9733; 1st Place &middot; 92.7%</span>
+            </div>
+            <div class="s-body" id="chRFLb"></div>
+          </div>
+          <div class="right-stack">
+            <div class="s-card">
+              <div class="s-card__hd">
+                <span class="s-card__t">5-Arm Interface Ablation (Avg CR)</span>
+                <span class="mono" style="font-size:11px; color:var(--accent); font-weight:700;">+23.3 pp vs Lang</span>
+              </div>
+              <div class="s-body" id="chRFArm"></div>
+            </div>
+            <div class="s-card">
+              <div class="s-card__hd">
+                <span class="s-card__t">Success Rate by Difficulty (L0 &rarr; L3)</span>
+                <span class="mono" style="font-size:11px; color:var(--muted);">Base vs COMPASS</span>
+              </div>
+              <div class="s-body" id="chRFLvl"></div>
+            </div>
+          </div>
+        </div>
+        <div class="takeaway">
+          <span><strong>276 held-out layouts (4 scenes &times; L0&ndash;L3)</strong> &middot; frozen &pi;<sub>0.5</sub> &middot; 0 online VLM queries</span>
+          <span class="mono" style="color:var(--accent); font-weight:700;">Pooled SR: 42.8% &rarr; 93.8%</span>
+        </div>
+      </div>
+
+      <!-- Tab 2: RoboMME -->
+      <div class="panel" id="pMME" hidden>
+        <div class="sim-split">
+          <div class="s-card">
+            <div class="s-card__hd">
+              <span class="s-card__t">Official RoboMME Leaderboard (800 Test Episodes)</span>
+              <span class="s-badge">&#9733; Tied 1st &middot; 99.6%</span>
+            </div>
+            <div class="s-body" id="chMMELb"></div>
+          </div>
+          <div class="s-card">
+            <div class="s-card__hd">
+              <span class="s-card__t">Four Memory Suites</span>
+              <span class="mono" style="font-size:11px; color:var(--good); font-weight:700;">14/16 tasks at 100%</span>
+            </div>
+            <div style="display:flex; gap:12px; font-size:11px; color:var(--muted); font-weight:600; margin-bottom:4px; justify-content:center;">
+              <span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#BC4C3B;margin-right:4px;"></i>&pi;<sub>0.5</sub> Base</span>
+              <span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#98A1AE;margin-right:4px;"></i>Best VLA</span>
+              <span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#4E8FE6;margin-right:4px;"></i>Demo-Only</span>
+              <span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#0071E3;margin-right:4px;"></i>COMPASS-High</span>
+            </div>
+            <div class="s-body" id="chMMESuite"></div>
+          </div>
+        </div>
+        <div class="takeaway">
+          <span><strong>Zero online VLM queries ($0 eval API cost)</strong> &middot; Demo-Only (0 rollouts): 17.9% &rarr; 93.6%</span>
+          <span class="mono" style="color:var(--accent); font-weight:700;">COMPASS-High: 797 / 800 (99.6%)</span>
+        </div>
+      </div>
+
+      <!-- Tab 3: RoboMME-Plus -->
+      <div class="panel" id="pPlus" hidden>
+        <div class="sim-split">
+          <div class="s-card">
+            <div class="s-card__hd">
+              <span class="s-card__t">Official RoboMME-Plus Leaderboard (800 Episodes)</span>
+              <span class="s-badge">&#9733; 1st Place &middot; 65.5%</span>
+            </div>
+            <div class="s-body" id="chPlusLb"></div>
+          </div>
+          <div class="right-stack">
+            <div class="s-card">
+              <div class="s-card__hd">
+                <span class="s-card__t">Memory Suites (ATTEST 2nd vs COMPASS2-High*)</span>
+              </div>
+              <div class="s-body" id="chPlusSuite"></div>
+            </div>
+            <div class="s-card">
+              <div class="s-card__hd">
+                <span class="s-card__t">COMPASS2-High* by Difficulty</span>
+                <span class="mono" style="font-size:11px; color:var(--accent); font-weight:700;">~1.1 rebuilds/ep</span>
+              </div>
+              <div class="s-body" id="chPlusDiff"></div>
+            </div>
+          </div>
+        </div>
+        <div class="takeaway">
+          <span><strong>Hybrid R=10, zero policy weights trained on Plus</strong> &middot; +6.8 pp over 2nd ATTEST &middot; +61.2 pp over best VLA</span>
+          <span class="mono" style="color:var(--accent); font-weight:700;">524 / 800 (65.5%)</span>
+        </div>
+      </div>
+
+      <span class="cite-foot">All simulation results steer the identical frozen &pi;<sub>0.5</sub> checkpoint &middot; Rankings as of Dec 21, 2026 (AoE) &middot; *COMPASS2 adds on-demand rebuilds</span>
+      <span class="pg">10 / 11</span>
+    </section>
+  </div>
+  <script src="../assets/slide-runtime.js?v=20261223e"></script>
+  <script>
+    (function () {
+      var NS = "http://www.w3.org/2000/svg";
+      function el(t, a, p) {
+        var n = document.createElementNS(NS, t);
+        for (var k in a) n.setAttribute(k, a[k]);
+        if (p) p.appendChild(n);
+        return n;
+      }
+
+      function hbars(id, rows, maxV, leftW) {
+        var wrap = document.getElementById(id);
+        wrap.innerHTML = "";
+        var W = 620, rowH = Math.min(34, Math.floor(335 / rows.length));
+        var m = { l: leftW || 172, r: 66, t: 6, b: 22 };
+        var H = m.t + rows.length * rowH + m.b, iw = W - m.l - m.r;
+        var svg = el("svg", { viewBox: "0 0 " + W + " " + H }, wrap);
+        [0, 25, 50, 75, 100].forEach(function (tk) {
+          if (tk > maxV) return;
+          var x = m.l + iw * tk / maxV;
+          el("line", { x1: x, x2: x, y1: m.t, y2: m.t + rows.length * rowH, stroke: tk === 0 ? "#86868B" : "#EFEFF3" }, svg);
+          var t = el("text", { x: x, y: H - 5, "text-anchor": "middle", "font-size": 10.5, fill: "#86868B", "font-family": "SF Mono, monospace" }, svg);
+          t.textContent = tk + "%";
+        });
+        rows.forEach(function (r, i) {
+          var y0 = m.t + i * rowH, cy = y0 + rowH / 2;
+          if (r.ours) el("rect", { x: 2, y: y0 + 2, width: W - 4, height: rowH - 4, rx: 6, fill: "rgba(0,113,227,0.08)" }, svg);
+          var nm = el("text", { x: m.l - 10, y: cy + 4, "text-anchor": "end", "font-size": r.ours ? 12.2 : 11.5, "font-weight": r.ours ? 750 : 500, fill: r.ours ? "#0071E3" : r.base ? "#BC4C3B" : "#1D1D1F" }, svg);
+          nm.textContent = r.n;
+          var bw = Math.max(3, iw * r.v / maxV);
+          var bh = r.ours ? 15 : 11;
+          el("rect", { x: m.l, y: cy - bh / 2, width: bw, height: bh, rx: 3.5, fill: r.c }, svg);
+          var vt = el("text", { x: m.l + bw + 7, y: cy + 4, "font-size": r.ours ? 12.2 : 11, "font-weight": r.ours ? 800 : 600, "font-family": "SF Mono, monospace", fill: r.ours ? "#0071E3" : "#424245" }, svg);
+          vt.textContent = r.v.toFixed(1) + "%";
+        });
+      }
+
+      function vbars(id, groups, series, maxV, H) {
+        var wrap = document.getElementById(id);
+        wrap.innerHTML = "";
+        var W = 440; H = H || 165;
+        var m = { l: 34, r: 8, t: 22, b: 28 };
+        var iw = W - m.l - m.r, ih = H - m.t - m.b;
+        var svg = el("svg", { viewBox: "0 0 " + W + " " + H }, wrap);
+        [0, 50, 100].forEach(function (tk) {
+          if (tk > maxV) return;
+          var y = m.t + ih - ih * tk / maxV;
+          el("line", { x1: m.l, x2: W - m.r, y1: y, y2: y, stroke: tk === 0 ? "#86868B" : "#EFEFF3" }, svg);
+          var t = el("text", { x: m.l - 5, y: y + 3.5, "text-anchor": "end", "font-size": 10, fill: "#86868B", "font-family": "SF Mono, monospace" }, svg);
+          t.textContent = tk + "%";
+        });
+        var gw = iw / groups.length, pad = gw * 0.14, bw = (gw - 2 * pad) / series.length;
+        groups.forEach(function (g, gi) {
+          var gx = m.l + gi * gw;
+          var gl = el("text", { x: gx + gw / 2, y: H - 7, "text-anchor": "middle", "font-size": 11.5, "font-weight": 650, fill: "#1D1D1F" }, svg);
+          gl.textContent = g;
+          series.forEach(function (s, si) {
+            var v = s.d[gi];
+            var x = gx + pad + si * bw + 1.5;
+            var w = Math.max(4, bw - 3);
+            var h = Math.max(2, ih * v / maxV);
+            var y = m.t + ih - h;
+            el("rect", { x: x, y: y, width: w, height: h, rx: 3, fill: s.c }, svg);
+            var vt = el("text", { x: x + w / 2, y: y - 4, "text-anchor": "middle", "font-size": 10.2, "font-weight": s.hi ? 800 : 600, "font-family": "SF Mono, monospace", fill: s.hi ? "#0071E3" : "#424245" }, svg);
+            vt.textContent = Math.round(v) + "%";
+          });
+        });
+      }
+
+      // RoboFollow charts
+      hbars("chRFLb", [
+        { n: "COMPASS (adaptive Wk)", v: 92.7, c: "#0071E3", ours: true },
+        { n: "COMPASS (fixed Wk)",    v: 83.7, c: "#4E8FE6", ours: true },
+        { n: "\u03c00.5 (our base)",  v: 49.5, c: "#BC4C3B", base: true },
+        { n: "\u03c00.5 (paper)",     v: 47.3, c: "#B8BFC9" },
+        { n: "ACoT-VLA",              v: 42.5, c: "#C7CDD6" },
+        { n: "\u03c00",               v: 38.9, c: "#C7CDD6" },
+        { n: "FAST-WAM",              v: 30.3, c: "#C7CDD6" },
+        { n: "LingBot-VLA",           v: 27.4, c: "#C7CDD6" },
+        { n: "GR00T N1.6",            v: 20.5, c: "#C7CDD6" },
+        { n: "OpenVLA-OFT",           v: 3.5,  c: "#C7CDD6" }
+      ], 100, 165);
+
+      vbars("chRFArm", ["Base", "Lang", "Waypt", "Fixed", "Adapt"], [
+        { c: "#0071E3", d: [49.5, 69.4, 64.6, 83.7, 92.7], hi: true }
+      ], 105, 155);
+      // Color individual bars in chRFArm
+      (function () {
+        var cols = ["#BC4C3B", "#D9A441", "#7AAEE8", "#4E8FE6", "#0071E3"];
+        document.querySelectorAll("#chRFArm rect").forEach(function (r, i) { if (cols[i]) r.setAttribute("fill", cols[i]); });
+      })();
+
+      vbars("chRFLvl", ["L0", "L1", "L2", "L3"], [
+        { c: "#BC4C3B", d: [100.0, 46.3, 20.7, 39.1] },
+        { c: "#0071E3", d: [97.4, 97.6, 94.3, 90.9], hi: true }
+      ], 108, 155);
+
+      // RoboMME charts
+      hbars("chMMELb", [
+        { n: "COMPASS-High (val)",   v: 99.62, c: "#0071E3", ours: true },
+        { n: "GigaEvo-Robotics",     v: 99.62, c: "#C2C8D1" },
+        { n: "Code-as-Memory",       v: 99.38, c: "#C2C8D1" },
+        { n: "Astra-Guide",          v: 97.12, c: "#C2C8D1" },
+        { n: "COMPASS (Demo-Only)",  v: 93.62, c: "#4E8FE6", ours: true },
+        { n: "Embodied-Astra",       v: 92.12, c: "#C2C8D1" },
+        { n: "ZoeInside-MemVLA",     v: 88.11, c: "#98A1AE" },
+        { n: "SimpleMemVLA",         v: 79.83, c: "#C2C8D1" },
+        { n: "FrameSamp+Modul",      v: 44.51, c: "#C2C8D1" },
+        { n: "\u03c00.5 baseline",   v: 17.93, c: "#BC4C3B", base: true }
+      ], 105, 165);
+
+      vbars("chMMESuite", ["Count", "Perm", "Ref", "Imit"], [
+        { c: "#BC4C3B", d: [28.8, 17.0, 17.2, 8.8] },
+        { c: "#98A1AE", d: [90.2, 94.9, 82.9, 84.6] },
+        { c: "#4E8FE6", d: [90.0, 96.5, 97.5, 90.5] },
+        { c: "#0071E3", d: [99.0, 100.0, 99.5, 100.0], hi: true }
+      ], 108, 320);
+
+      // RoboMME-Plus charts
+      hbars("chPlusLb", [
+        { n: "COMPASS2-High*",    v: 65.50, c: "#0071E3", ours: true },
+        { n: "ATTEST (2nd)",      v: 58.69, c: "#98A1AE" },
+        { n: "COMPASS2* (3rd)",   v: 55.50, c: "#4E8FE6", ours: true },
+        { n: "PoliAct-CA1",       v: 49.81, c: "#C2C8D1" },
+        { n: "RAX",               v: 46.50, c: "#C2C8D1" },
+        { n: "ASPIRE",            v: 42.75, c: "#C2C8D1" },
+        { n: "One-Shot Astra",    v: 35.12, c: "#C2C8D1" },
+        { n: "Embodied-Astra",    v: 24.25, c: "#C2C8D1" },
+        { n: "GPS-VLA (best VLA)",v: 4.29,  c: "#BC4C3B", base: true }
+      ], 75, 155);
+
+      vbars("chPlusSuite", ["Count", "Perm", "Ref", "Imit"], [
+        { c: "#98A1AE", d: [72.0, 62.5, 56.8, 43.5] },
+        { c: "#0071E3", d: [69.0, 71.5, 79.0, 42.5], hi: true }
+      ], 92, 155);
+
+      vbars("chPlusDiff", ["Easy", "Medium", "Hard", "Overall"], [
+        { c: "#0071E3", d: [88.1, 75.4, 50.5, 65.5], hi: true }
+      ], 102, 155);
+
+      var tabs = ["rf", "mme", "plus"];
+      var titles = {
+        rf: "RoboFollow: 92.7% Avg CR (#1 vs. 9 Baselines)",
+        mme: "RoboMME: 99.6% Tied #1 (797/800, 0 Online VLM)",
+        plus: "RoboMME-Plus: 65.5% #1 (+61.2 pp vs. Best VLA)"
+      };
+      var btns = document.querySelectorAll("#simSeg button");
+      var panels = { rf: document.getElementById("pRF"), mme: document.getElementById("pMME"), plus: document.getElementById("pPlus") };
+      var titleEl = document.getElementById("simTitle");
+
+      function render(idx) {
+        var t = tabs[idx] || "rf";
+        titleEl.textContent = titles[t];
+        btns.forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-t") === t); });
+        tabs.forEach(function (k) { panels[k].hidden = (k !== t); });
+      }
+      btns.forEach(function (b, i) { b.addEventListener("click", function () { window.SLIDE_STEPS.set(i); }); });
+      window.SLIDE_STEPS.register(tabs.length, render);
+    })();
+  </script>
+</body>
+</html>

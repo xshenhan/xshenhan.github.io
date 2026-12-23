@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>07 · Field-Guided Execution &amp; Interactive Field</title>
-  <link rel="stylesheet" href="../assets/slide.css?v=20261220a" />
+  <title>07 · Method: How the Task Field Steers Control</title>
+  <link rel="stylesheet" href="../assets/slide.css?v=20261223e" />
   <style>
     .rt-grid {
       display: grid;
-      grid-template-columns: 1.24fr 0.96fr;
-      gap: 32px;
+      grid-template-columns: 1.26fr 0.94fr;
+      gap: 34px;
       flex: 1;
       min-height: 0;
       align-items: start;
@@ -19,7 +19,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 6px;
+      margin-bottom: 7px;
     }
     .p2d-btns-inline {
       display: flex;
@@ -120,64 +120,28 @@
       font-weight: 500;
       pointer-events: none;
     }
-    .p2d-tip {
-      position: absolute;
-      z-index: 4;
-      min-width: 142px;
-      padding: 6px 9px;
-      border-radius: 8px;
-      pointer-events: none;
-      background: rgba(255,255,255,0.95);
-      box-shadow: 0 4px 14px rgba(0,0,0,0.14);
-      font-size: 11.5px;
-      line-height: 1.4;
-    }
-    .p2d-tip[hidden] { display: none; }
-    .p2d-tip div { display: flex; gap: 6px; }
-    .p2d-tip span { margin-left: auto; font-family: var(--font-mono); font-weight: 700; }
-    .p2d-tip div.ok span { color: var(--good); }
-    .p2d-tip div.bad span { color: var(--danger); }
-    .p2d-tip em { display: block; font-style: normal; font-size: 10px; font-weight: 700; text-transform: uppercase; }
-    .p2d-bar {
-      display: grid;
-      grid-template-columns: 1.35fr 1fr;
-      gap: 8px;
-      margin-top: 8px;
-    }
+    .p2d-tip { display: none !important; }
+    .p2d-bar { margin-top: 8px; }
     .p2d-verdict {
-      padding: 8px 11px;
+      padding: 9px 13px;
       border-radius: 8px;
       background: var(--tint);
       color: var(--ink-2);
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
       line-height: 1.35;
-      min-height: 44px;
+      min-height: 40px;
       display: flex;
       align-items: center;
     }
     .p2d-verdict.ok { background: rgba(22,121,74,0.10); color: var(--good); }
     .p2d-verdict.bad { background: rgba(201,42,42,0.10); color: var(--danger); }
     .p2d-verdict.contact { background: var(--accent-soft); color: var(--accent); }
-    .p2d-checks {
-      border: 1px solid var(--hairline);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 3px;
-    }
-    .p2d-checks .row { display: flex; justify-content: space-between; gap: 6px; color: var(--muted); }
-    .p2d-checks .row.ok .v { color: var(--good); font-weight: 700; }
-    .p2d-checks .row.bad .v { color: var(--danger); font-weight: 700; }
-    #p2d-stages { display: none; }
+    .p2d-checks, #p2d-stages { display: none; }
     .p2d-legend {
       display: flex;
-      gap: 12px;
-      margin-top: 6px;
+      gap: 14px;
+      margin-top: 7px;
       font-size: 11.5px;
       color: var(--muted);
     }
@@ -188,17 +152,48 @@
     .ln.ok { border-color: #2f8a4a; }
     .ln.rej { border-color: #c8553a; border-top-style: dashed; }
     .ln.cor { border-color: #2f6fd0; }
-    .point { transition: border-left-color 220ms ease, opacity 220ms ease; cursor: pointer; }
-    .point.is-dim { opacity: 0.4; }
-    .point.is-focus { border-left-color: var(--accent); opacity: 1; }
+    .rule-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding-top: 26px;
+    }
+    .rule {
+      padding: 12px 15px;
+      border-radius: 11px;
+      border-left: 3.5px solid var(--hairline-strong);
+      background: var(--tint);
+      cursor: pointer;
+      transition: opacity 220ms ease, background 220ms ease, border-left-color 220ms ease;
+    }
+    .rule.is-focus {
+      background: #FFFFFF;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+      border-left-color: var(--accent);
+      opacity: 1;
+    }
+    .rule.r-good.is-focus { border-left-color: var(--good); }
+    .rule.r-bad.is-focus { border-left-color: var(--danger); }
+    .rule.is-dim { opacity: 0.38; }
+    .rule__t {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 3px;
+    }
+    .rule__d {
+      font-size: 13.8px;
+      color: var(--muted);
+      line-height: 1.42;
+    }
   </style>
 </head>
 <body>
   <div class="slide-viewport">
     <section class="slide">
-      <header class="hd" style="margin-bottom: 12px;">
-        <div class="hd__kicker">3.4 &amp; Sec. 8 Field-Guided Execution (Algorithm 1)</div>
-        <h1 class="hd__title">Chunk Selection, Gradient Correction, and Interactive Field</h1>
+      <header class="hd" style="margin-bottom: 14px;">
+        <div class="hd__kicker">3. Method &middot; Intuition in Action (2 / 2)</div>
+        <h1 class="hd__title">How a Task Field Guides a Frozen Policy</h1>
       </header>
 
       <div class="bd">
@@ -226,50 +221,50 @@
             <div class="p2d-bar">
               <div class="p2d-verdict" id="p2d-verdict"></div>
               <div class="p2d-checks">
-                <div class="row" id="p2d-c1"><span>&Delta;V &le; &tau;</span><span class="v" id="p2d-c1v">&ndash;</span></div>
-                <div class="row" id="p2d-c2"><span>max &Phi;<sub>z</sub></span><span class="v" id="p2d-c2v">&ndash;</span></div>
+                <div class="row" id="p2d-c1"><span>Progress</span><span class="v" id="p2d-c1v">&ndash;</span></div>
+                <div class="row" id="p2d-c2"><span>Clear</span><span class="v" id="p2d-c2v">&ndash;</span></div>
               </div>
             </div>
             <div id="p2d-stages"></div>
             <div class="p2d-legend">
-              <span><i class="lg-goal"></i>goal &amp; W<sub>k</sub></span>
-              <span><i class="lg-bad"></i>non-target &Phi;<sub>z</sub></span>
-              <span><i class="ln ok"></i>accepted</span>
-              <span><i class="ln rej"></i>rejected</span>
-              <span><i class="ln cor"></i>field correction</span>
+              <span><i class="lg-goal"></i>target zone</span>
+              <span><i class="lg-bad"></i>distractor repeller</span>
+              <span><i class="ln ok"></i>keep</span>
+              <span><i class="ln rej"></i>reject</span>
+              <span><i class="ln cor"></i>steer</span>
             </div>
           </div>
 
-          <div class="stack" style="gap: 15px;" id="rtSteps">
-            <div class="point" data-idx="0">
-              <div class="point__t">1. Chunk Selection Outside W<sub>k</sub> (Eq. 3)</div>
-              <p class="point__d">Accept <span class="mono">A<sub>t</sub></span> iff endpoint potential decreases (<span class="mono">V<sub>z</sub>(a<sub>t+H</sub>) &minus; V<sub>z</sub>(s<sub>t</sub>) &le; &tau;</span>, <span class="mono">&tau; &le; 0.02</span>) and interpolated path <span class="mono">&atilde;<sub>0:N</sub></span> stays clear of barriers (<span class="mono">max<sub>n</sub> &Phi;<sub>z</sub>(&atilde;<sub>n</sub>) &le; max(&epsilon;, &Phi;<sub>z</sub>(s<sub>t</sub>))</span>).</p>
+          <div class="rule-stack" id="rtSteps">
+            <div class="rule r-good" data-idx="0">
+              <div class="rule__t">1. On Track &rarr; Keep Policy Action</div>
+              <p class="rule__d">Moves toward the blue valley and avoids distractors? Execute untouched.</p>
             </div>
-            <div class="point" data-idx="1">
-              <div class="point__t">2. Bounded Gradient Correction &amp; Detours (Eq. 4)</div>
-              <p class="point__d">Rejected chunks are replaced by backtracking descent on <span class="mono">&Ropf;<sup>3</sup> &times; SO(3) &times; &Ropf;</span> (5–20 cm, 10&deg;–20&deg; budgets), inserting a temporary detour goal outside <span class="mono">&kappa;<sub>i</sub></span> if a bump blocks line-of-sight.</p>
+            <div class="rule r-bad" data-idx="1">
+              <div class="rule__t">2. Drifts to Distractor &rarr; Steer Around</div>
+              <p class="rule__d">Warm hills push the gripper away from wrong pieces and guide it back.</p>
             </div>
-            <div class="point" data-idx="2">
-              <div class="point__t">3. Unconstrained Contact Inside W<sub>k</sub></div>
-              <p class="point__d">Once <span class="mono">s<sub>t</sub> &isin; W<sub>k</sub></span>, field correction stops at the boundary: the policy controls all 6-DoF for grasping and fitting (minor exits shifted back; larger exits re-query &pi;).</p>
+            <div class="rule" data-idx="2">
+              <div class="rule__t">3. Inside Target Zone &rarr; Hands Off</div>
+              <p class="rule__d">Field steps back at the dashed circle so the policy handles fine contact.</p>
             </div>
-            <div class="point" data-idx="3">
-              <div class="point__t">4. Evidence Transitions E<sub>k</sub> &amp; Recovery</div>
-              <p class="point__d">Proprioceptive + cropped-image predicates update <span class="mono">z &larr; &delta;(z, E<sub>k</sub>)</span> at 30 Hz; empty or mismatched grasps enter an automatic pre-grasp recovery stage.</p>
+            <div class="rule" data-idx="3">
+              <div class="rule__t">4. Memory Reshapes the Map</div>
+              <p class="rule__d">Completed items flip into repellers automatically&mdash;no VLM in the loop.</p>
             </div>
           </div>
         </div>
       </div>
 
-      <span class="cite-foot">Sec. 3.4 (Eq. 3–4) &amp; Sec. 8 (Algorithm 1, Table 4) &middot; Drag from the gripper or click &ldquo;Simulate policy&rdquo; to test live chunk arbitration</span>
-      <span class="pg">07 / 15</span>
+      <span class="cite-foot">Interactive live demo &middot; Drag from the gripper or click &ldquo;Simulate policy&rdquo; &middot; COMPASS2 adds on-demand rebuilds for dynamic scenes</span>
+      <span class="pg">07 / 11</span>
     </section>
   </div>
-  <script src="../assets/slide-runtime.js?v=20261220a"></script>
+  <script src="../assets/slide-runtime.js?v=20261223e"></script>
   <script src="../assets/puzzle2d.js?v=20261220a"></script>
   <script>
     (function () {
-      var pts = document.querySelectorAll("#rtSteps .point");
+      var pts = document.querySelectorAll("#rtSteps .rule");
       var lastStep = -1;
       function runCanvasDemo(idx) {
         var root = document.getElementById("p2d");
@@ -279,17 +274,12 @@
         if (idx === 0 && lastStep === -1) return;
         if (idx === 0) {
           document.getElementById("p2d-reset").click();
-          setTimeout(function () {
-            root._chunk([{ x: 62, y: 34 }]);
-          }, 80);
+          setTimeout(function () { root._chunk([{ x: 62, y: 34 }]); }, 80);
         } else if (idx === 1) {
-          // Propose a chunk drifting toward the nearby panda/lion distractor to trigger Eq. 3 rejection + Eq. 4 correction
           var lure = st.pegs.panda || { x: 55, y: 35 };
           root._chunk([lure]);
         } else if (idx === 2) {
-          // Move near mouth piece handle inside W_k
-          var g = st.pegs.mouth;
-          root._chunk([g]);
+          root._chunk([st.pegs.mouth]);
         }
       }
       function render(idx) {
@@ -303,6 +293,18 @@
       pts.forEach(function (p, i) {
         p.addEventListener("click", function () { window.SLIDE_STEPS.set(i); });
       });
+      var vEl = document.getElementById("p2d-verdict");
+      function cleanVerdict() {
+        if (!vEl) return;
+        var s = vEl.textContent || "";
+        if (s.indexOf("Eq.") !== -1) {
+          vEl.textContent = s.replace(/\s*under Eq\.\s*\d+\.?/gi, ".").replace(/\(Eq\.\s*[\d\-–]+\)/gi, "");
+        }
+      }
+      if (vEl) {
+        new MutationObserver(cleanVerdict).observe(vEl, { childList: true, characterData: true, subtree: true });
+        setTimeout(cleanVerdict, 120);
+      }
       window.SLIDE_STEPS.register(4, render);
     })();
   </script>

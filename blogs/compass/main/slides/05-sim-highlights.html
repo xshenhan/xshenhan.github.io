@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>05 · Simulation Highlights: #1 Across 3 Benchmarks</title>
+  <link rel="stylesheet" href="../assets/slide.css?v=20261223e" />
+  <style>
+    .bench-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+      flex: 1;
+      min-height: 0;
+      align-items: stretch;
+    }
+    .bench-card {
+      background: #FFFFFF;
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 18px 18px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 3px 14px rgba(0, 0, 0, 0.04);
+    }
+    .bc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .bc-name {
+      font-size: 17px;
+      font-weight: 750;
+      color: var(--ink);
+      letter-spacing: -0.015em;
+    }
+    .rank-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 750;
+      color: #9A5B00;
+      background: rgba(245, 159, 0, 0.14);
+      padding: 3px 9px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+    .bc-hero {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+    .bc-num {
+      font-family: var(--font-mono);
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--accent);
+      line-height: 1.05;
+    }
+    .bc-delta {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--good);
+      background: rgba(22, 121, 74, 0.10);
+      padding: 2px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .bc-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .bc-chart {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: flex-end;
+    }
+    .bc-chart svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .strip-foot {
+      margin-top: 16px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      background: var(--tint);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13.5px;
+      color: var(--ink-2);
+      flex-shrink: 0;
+    }
+    .strip-foot strong { color: var(--ink); }
+  </style>
+</head>
+<body>
+  <div class="slide-viewport">
+    <section class="slide">
+      <header class="hd" style="margin-bottom: 20px;">
+        <div class="hd__kicker">2. Highlights &middot; Public Simulation Leaderboards</div>
+        <h1 class="hd__title">#1 Across Three Public Manipulation &amp; Memory Benchmarks</h1>
+      </header>
+
+      <div class="bd">
+        <div class="bench-grid">
+          <div class="bench-card">
+            <div>
+              <div class="bc-top">
+                <span class="bc-name">RoboFollow</span>
+                <span class="rank-badge">&#9733; 1st Place</span>
+              </div>
+              <div class="bc-hero">
+                <span class="bc-num">92.7%</span>
+                <span class="bc-delta">+45.4 pp vs VLA</span>
+              </div>
+              <div class="bc-meta">Instruction following &middot; 0 online VLM</div>
+            </div>
+            <div class="bc-chart" id="chRF"></div>
+          </div>
+
+          <div class="bench-card">
+            <div>
+              <div class="bc-top">
+                <span class="bc-name">RoboMME</span>
+                <span class="rank-badge">&#9733; Tied 1st</span>
+              </div>
+              <div class="bc-hero">
+                <span class="bc-num">99.6%</span>
+                <span class="bc-delta">797 / 800</span>
+              </div>
+              <div class="bc-meta">16 memory tasks &middot; 0 online VLM &middot; $0 eval</div>
+            </div>
+            <div class="bc-chart" id="chMME"></div>
+          </div>
+
+          <div class="bench-card">
+            <div>
+              <div class="bc-top">
+                <span class="bc-name">RoboMME-Plus</span>
+                <span class="rank-badge">&#9733; 1st Place</span>
+              </div>
+              <div class="bc-hero">
+                <span class="bc-num">65.5%</span>
+                <span class="bc-delta">+61.2 pp vs VLA</span>
+              </div>
+              <div class="bc-meta">Dynamic &amp; hard memory &middot; COMPASS2-High*</div>
+            </div>
+            <div class="bc-chart" id="chPlus"></div>
+          </div>
+        </div>
+
+        <div class="strip-foot">
+          <span><strong>Same frozen &pi;<sub>0.5</sub> policy</strong> &mdash; zero policy weights fine-tuned</span>
+          <span class="mono" style="font-size:12.5px; color:var(--accent); font-weight:700;">Rankings as of Dec 21, 2026 (AoE)</span>
+        </div>
+      </div>
+
+      <span class="cite-foot">*COMPASS2 extends COMPASS with on-demand mid-episode field rebuilds for dynamic / occluded RoboMME-Plus scenes</span>
+      <span class="pg">05 / 11</span>
+    </section>
+  </div>
+  <script src="../assets/slide-runtime.js?v=20261223e"></script>
+  <script>
+    (function () {
+      var NS = "http://www.w3.org/2000/svg";
+      function el(t, a, p) {
+        var n = document.createElementNS(NS, t);
+        for (var k in a) n.setAttribute(k, a[k]);
+        if (p) p.appendChild(n);
+        return n;
+      }
+      function drawMiniBars(id, items, maxV) {
+        var wrap = document.getElementById(id);
+        var W = 330, H = 305, m = { l: 10, r: 10, t: 28, b: 44 };
+        var iw = W - m.l - m.r, ih = H - m.t - m.b;
+        var svg = el("svg", { viewBox: "0 0 " + W + " " + H }, wrap);
+        [0, 50, 100].forEach(function (tk) {
+          if (tk > maxV) return;
+          var y = m.t + ih - (ih * tk / maxV);
+          el("line", { x1: m.l, x2: W - m.r, y1: y, y2: y, stroke: tk === 0 ? "#86868B" : "#EBEBEF", "stroke-width": 1 }, svg);
+        });
+        var step = iw / items.length;
+        var bw = Math.min(46, step * 0.56);
+        items.forEach(function (it, i) {
+          var cx = m.l + step * i + step / 2;
+          var h = Math.max(3, ih * it.v / maxV);
+          var y = m.t + ih - h;
+          el("rect", {
+            x: cx - bw / 2, y: y, width: bw, height: h, rx: 5,
+            fill: it.ours ? "#0071E3" : it.mid ? "#5AA3F0" : it.base ? "#D66853" : "#CFD4DC"
+          }, svg);
+          var vt = el("text", {
+            x: cx, y: y - 7, "text-anchor": "middle",
+            "font-size": it.ours ? 13 : 11.5,
+            "font-weight": it.ours ? 800 : 650,
+            "font-family": "SF Mono, ui-monospace, monospace",
+            fill: it.ours ? "#0071E3" : "#424245"
+          }, svg);
+          vt.textContent = it.v.toFixed(1) + "%";
+
+          var lines = it.l.split("\n");
+          lines.forEach(function (ln, li) {
+            var lt = el("text", {
+              x: cx, y: m.t + ih + 17 + li * 13, "text-anchor": "middle",
+              "font-size": 11,
+              "font-weight": it.ours ? 750 : 500,
+              fill: it.ours ? "#1D1D1F" : "#6E6E73"
+            }, svg);
+            lt.textContent = ln;
+          });
+        });
+      }
+
+      drawMiniBars("chRF", [
+        { l: "GR00T\nN1.6", v: 20.5 },
+        { l: "ACoT\nVLA", v: 42.5 },
+        { l: "Base\n\u03c00.5", v: 49.5, base: true },
+        { l: "COMPASS\n(Ours)", v: 92.7, ours: true }
+      ], 105);
+
+      drawMiniBars("chMME", [
+        { l: "Base\n\u03c00.5", v: 17.9, base: true },
+        { l: "Best\nVLA", v: 88.1 },
+        { l: "Demo\nOnly", v: 93.6, mid: true },
+        { l: "COMPASS\n(Ours)", v: 99.6, ours: true }
+      ], 105);
+
+      drawMiniBars("chPlus", [
+        { l: "Best\nVLA", v: 4.3, base: true },
+        { l: "RAX", v: 46.5 },
+        { l: "ATTEST\n(2nd)", v: 58.7 },
+        { l: "COMPASS2\nHigh*", v: 65.5, ours: true }
+      ], 78);
+    })();
+  </script>
+</body>
+</html>

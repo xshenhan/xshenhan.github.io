@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>08 · Real-Robot Benchmark Results</title>
+  <link rel="stylesheet" href="../assets/slide.css?v=20261223e" />
+  <style>
+    .hd-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      margin-bottom: 16px;
+      flex-shrink: 0;
+    }
+    .panel {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .panel[hidden] { display: none; }
+    .legend {
+      display: flex;
+      gap: 18px;
+      justify-content: center;
+      font-size: 12.5px;
+      color: var(--ink-2);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+    .chart-box {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .chart-box svg {
+      width: 100%;
+      height: 100%;
+      max-height: 365px;
+      display: block;
+    }
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 12px;
+      flex-shrink: 0;
+    }
+    .kpi {
+      background: var(--tint);
+      border-radius: 10px;
+      padding: 11px 15px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .kpi__num {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .kpi__num.bad { color: var(--danger); }
+    .kpi__lbl {
+      font-size: 13px;
+      color: var(--ink-2);
+      font-weight: 600;
+    }
+    .eff-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 1fr;
+      gap: 28px;
+      flex: 1;
+      min-height: 0;
+      align-items: stretch;
+    }
+    .eff-card {
+      background: #FFFFFF;
+      border: 1px solid var(--hairline);
+      border-radius: 13px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .eff-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .eff-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .hbar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+      justify-content: center;
+    }
+    .hb-row {
+      display: grid;
+      grid-template-columns: 136px 1fr 94px;
+      align-items: center;
+      gap: 12px;
+      font-size: 13.5px;
+    }
+    .hb-name { font-weight: 650; color: var(--ink-2); }
+    .hb-name.ours { color: var(--accent); font-weight: 750; }
+    .hb-track {
+      height: 16px;
+      background: var(--tint);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .hb-fill { height: 100%; border-radius: 6px; }
+    .hb-val {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 750;
+      text-align: right;
+      white-space: nowrap;
+    }
+    .share-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      flex: 1;
+      justify-content: center;
+    }
+    .sh-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13.5px;
+      font-weight: 650;
+      margin-bottom: 6px;
+    }
+    .sh-bar {
+      height: 24px;
+      border-radius: 7px;
+      overflow: hidden;
+      display: flex;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 750;
+      color: #FFFFFF;
+    }
+    .sh-bar > div {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .pill-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .mini-stat {
+      background: var(--tint);
+      border-radius: 9px;
+      padding: 10px 13px;
+    }
+    .mini-stat__v {
+      font-family: var(--font-mono);
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .mini-stat__l {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="slide-viewport">
+    <section class="slide">
+      <div class="hd-row">
+        <div>
+          <div class="hd__kicker">4. Experiments &middot; Real-World Bimanual Benchmark</div>
+          <h1 class="hd__title">Real-Robot Success, Progress, and Runtime Speed</h1>
+        </div>
+        <div class="seg" id="tabSeg">
+          <button class="is-active" data-t="sr">Success (of 15)</button>
+          <button data-t="prog">Progress (%)</button>
+          <button data-t="eff">Speed &amp; Control</button>
+        </div>
+      </div>
+
+      <div class="panel" id="pBars">
+        <div class="legend">
+          <span><i style="background:#BC4C3B;"></i>Base Policy (6.7%)</span>
+          <span><i style="background:#C2C8D1;"></i>VoxPoser (0%)</span>
+          <span><i style="background:#98A1AE;"></i>Online VLM (0%)</span>
+          <span><i style="background:#7AAEE8;"></i>COMPASS-waypoint (28.3%)</span>
+          <span><i style="background:#0071E3;"></i>COMPASS (76.7%)</span>
+        </div>
+        <div class="chart-box" id="mainChart"></div>
+        <div class="kpi-strip">
+          <div class="kpi"><span class="kpi__lbl">Mean Success</span><span class="kpi__num">6.7% &rarr; 76.7%</span></div>
+          <div class="kpi"><span class="kpi__lbl">Mean Progress</span><span class="kpi__num">33.4% &rarr; 84.5%</span></div>
+          <div class="kpi"><span class="kpi__lbl">VoxPoser / Online VLM</span><span class="kpi__num bad">0 / 60</span></div>
+        </div>
+      </div>
+
+      <div class="panel" id="pEff" hidden>
+        <div class="eff-grid">
+          <div class="eff-card">
+            <div>
+              <div class="eff-title">Execution Speed per Sub-Goal (Count Fruit)</div>
+              <div class="eff-sub">CPU field evaluation adds zero perceptible latency at 30 Hz</div>
+            </div>
+            <div class="hbar-list">
+              <div class="hb-row">
+                <span class="hb-name ours">COMPASS (Ours)</span>
+                <div class="hb-track"><div class="hb-fill" style="width:4%; background:#0071E3;"></div></div>
+                <span class="hb-val" style="color:var(--accent);">17.7 s</span>
+              </div>
+              <div class="hb-row">
+                <span class="hb-name">Base Policy</span>
+                <div class="hb-track"><div class="hb-fill" style="width:4.2%; background:#16794A;"></div></div>
+                <span class="hb-val">18.3 s</span>
+              </div>
+              <div class="hb-row">
+                <span class="hb-name">VoxPoser</span>
+                <div class="hb-track"><div class="hb-fill" style="width:24%; background:#98A1AE;"></div></div>
+                <span class="hb-val">197.7 s</span>
+              </div>
+              <div class="hb-row">
+                <span class="hb-name">Online VLM</span>
+                <div class="hb-track"><div class="hb-fill" style="width:100%; background:#C92A2A;"></div></div>
+                <span class="hb-val" style="color:var(--danger);">1733 s</span>
+              </div>
+            </div>
+            <div class="mini-stat" style="margin-top:14px;">
+              <div class="mini-stat__v">~98&times; faster than online VLM</div>
+              <div class="mini-stat__l">Even with 30 min timeout on Pack box, Online VLM reaches only 1/15 (948 s/sub-goal)</div>
+            </div>
+          </div>
+
+          <div class="eff-card">
+            <div>
+              <div class="eff-title">Control Sharing: Policy Runs Almost Untouched</div>
+              <div class="eff-sub">Share of 30 Hz chunks executed verbatim vs. steered by the field</div>
+            </div>
+            <div class="share-rows">
+              <div>
+                <div class="sh-head"><span>Pack Earphone (10,809 chunks)</span><span class="mono" style="color:var(--good);">87.0% untouched</span></div>
+                <div class="sh-bar">
+                  <div style="width:19.1%; background:#16794A;">19% zone</div>
+                  <div style="width:67.9%; background:#52A675;">68% kept</div>
+                  <div style="width:13.0%; background:#0071E3;">13%</div>
+                </div>
+              </div>
+              <div>
+                <div class="sh-head"><span>Count Fruit (1,656 chunks)</span><span class="mono" style="color:var(--good);">77.7% untouched</span></div>
+                <div class="sh-bar">
+                  <div style="width:45.9%; background:#16794A;">46% zone</div>
+                  <div style="width:31.8%; background:#52A675;">32% kept</div>
+                  <div style="width:22.3%; background:#0071E3;">22%</div>
+                </div>
+              </div>
+            </div>
+            <div class="pill-row">
+              <div class="mini-stat">
+                <div class="mini-stat__v">0 / 5,030</div>
+                <div class="mini-stat__l">Contact insertion chunks modified</div>
+              </div>
+              <div class="mini-stat">
+                <div class="mini-stat__v">3&ndash;7 s</div>
+                <div class="mini-stat__l">Offline SAM + Depth + Field tools</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <span class="cite-foot">15 fixed random layouts per task (60 main trials, 585 total hardware trials) &middot; Identical frozen &pi;<sub>0.5</sub> &amp; XR1 policies</span>
+      <span class="pg">08 / 11</span>
+    </section>
+  </div>
+  <script src="../assets/slide-runtime.js?v=20261223e"></script>
+  <script>
+    (function () {
+      var NS = "http://www.w3.org/2000/svg";
+      function el(t, a, p) {
+        var n = document.createElementNS(NS, t);
+        for (var k in a) n.setAttribute(k, a[k]);
+        if (p) p.appendChild(n);
+        return n;
+      }
+      var tasks = ["Pack Box", "Pack Earphone", "Count Fruit", "Jigsaw Puzzle"];
+      var series = [
+        { k: "base", c: "#BC4C3B", sr: [0, 3, 1, 0], prog: [16.3, 40.6, 61.5, 15.0] },
+        { k: "vox",  c: "#C2C8D1", sr: [0, 0, 0, 0], prog: [27.6, 0.0, 28.3, 0.0] },
+        { k: "onl",  c: "#98A1AE", sr: [0, 0, 0, 0], prog: [28.4, 0.0, 4.0, 0.0] },
+        { k: "way",  c: "#7AAEE8", sr: [10, 1, 4, 2], prog: [75.4, 30.3, 63.9, 21.0] },
+        { k: "ours", c: "#0071E3", sr: [12, 11, 12, 11], prog: [83.3, 82.8, 95.2, 77.0], hi: true }
+      ];
+
+      function drawMain(mode) {
+        var wrap = document.getElementById("mainChart");
+        wrap.innerHTML = "";
+        var W = 1120, H = 355, m = { l: 48, r: 16, t: 28, b: 40 };
+        var iw = W - m.l - m.r, ih = H - m.t - m.b;
+        var maxV = mode === "sr" ? 15 : 100;
+        var ticks = mode === "sr" ? [0, 5, 10, 15] : [0, 25, 50, 75, 100];
+        var svg = el("svg", { viewBox: "0 0 " + W + " " + H }, wrap);
+
+        ticks.forEach(function (tk) {
+          var y = m.t + ih - (ih * tk / maxV);
+          el("line", { x1: m.l, x2: W - m.r, y1: y, y2: y, stroke: tk === 0 ? "#86868B" : "#ECECF0", "stroke-width": 1 }, svg);
+          var t = el("text", { x: m.l - 10, y: y + 4, "text-anchor": "end", "font-size": 12, fill: "#6E6E73", "font-family": "SF Mono, ui-monospace, monospace" }, svg);
+          t.textContent = mode === "sr" ? String(tk) : tk + "%";
+        });
+
+        var gw = iw / tasks.length;
+        var pad = gw * 0.14;
+        var bw = (gw - 2 * pad) / series.length;
+        tasks.forEach(function (name, gi) {
+          var gx = m.l + gi * gw;
+          var gl = el("text", { x: gx + gw / 2, y: H - 12, "text-anchor": "middle", "font-size": 14.5, "font-weight": 700, fill: "#1D1D1F" }, svg);
+          gl.textContent = name;
+          series.forEach(function (s, si) {
+            var val = s[mode][gi];
+            var x = gx + pad + si * bw + 2.5;
+            var w = bw - 5;
+            var h = Math.max(val > 0 ? 4 : 2, ih * val / maxV);
+            var y = m.t + ih - h;
+            el("rect", { x: x, y: y, width: w, height: h, rx: 4, fill: s.c }, svg);
+            var vt = el("text", {
+              x: x + w / 2, y: y - 7, "text-anchor": "middle",
+              "font-size": s.hi ? 13.5 : 11.5,
+              "font-weight": s.hi ? 800 : 600,
+              "font-family": "SF Mono, ui-monospace, monospace",
+              fill: s.hi ? "#0071E3" : "#6E6E73"
+            }, svg);
+            vt.textContent = mode === "sr" ? String(val) : Math.round(val) + "%";
+          });
+        });
+      }
+
+      var tabs = ["sr", "prog", "eff"];
+      var btns = document.querySelectorAll("#tabSeg button");
+      var pBars = document.getElementById("pBars");
+      var pEff = document.getElementById("pEff");
+
+      function render(idx) {
+        var t = tabs[idx] || "sr";
+        btns.forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-t") === t); });
+        if (t === "eff") {
+          pBars.hidden = true;
+          pEff.hidden = false;
+        } else {
+          pBars.hidden = false;
+          pEff.hidden = true;
+          drawMain(t);
+        }
+      }
+      btns.forEach(function (b, i) {
+        b.addEventListener("click", function () { window.SLIDE_STEPS.set(i); });
+      });
+      window.SLIDE_STEPS.register(tabs.length, render);
+    })();
+  </script>
+</body>
+</html>
