@@ -2,120 +2,128 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>02 · Everyday Tasks Demand Both</title>
-  <link rel="stylesheet" href="../assets/slide.css?v=20261223a" />
+  <title>02 · One Task, Two Opposite Skills</title>
+  <link rel="stylesheet" href="../assets/slide.css?v=20261223b" />
   <style>
     .prob-left {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
-    .everyday-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-    .ex-card {
+    .hero-task {
       background: #FFFFFF;
       border: 1px solid var(--hairline);
-      border-radius: 12px;
+      border-radius: 14px;
       overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.035);
+      box-shadow: 0 3px 14px rgba(0, 0, 0, 0.045);
     }
-    .ex-media {
+    .hero-media {
       position: relative;
       width: 100%;
-      aspect-ratio: 16 / 9;
+      height: 282px;
       background: #141416;
       overflow: hidden;
     }
-    .ex-media video {
+    .hero-media video {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: center 48%;
       display: block;
     }
-    .ex-badge {
+    .hero-badge {
       position: absolute;
-      left: 9px;
-      top: 9px;
-      padding: 3px 9px;
+      left: 12px;
+      top: 12px;
+      padding: 4px 11px;
       border-radius: 99px;
       background: rgba(20, 20, 22, 0.72);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       color: #FFFFFF;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 650;
       letter-spacing: 0.01em;
     }
-    .ex-meta {
-      padding: 9px 11px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+    .dual-caps {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       background: #FFFFFF;
     }
-    .cap-row {
+    .cap-col {
+      padding: 10px 13px 11px;
       display: flex;
-      align-items: baseline;
-      gap: 7px;
-      font-size: 11.8px;
-      line-height: 1.32;
-      color: var(--ink-2);
-      transition: opacity 220ms ease, transform 220ms ease;
+      flex-direction: column;
+      gap: 4px;
+      transition: opacity 220ms ease, background 220ms ease;
     }
-    .cap-row.is-dim {
-      opacity: 0.34;
+    .cap-col + .cap-col {
+      border-left: 1px solid var(--hairline);
+    }
+    .cap-col.is-dim {
+      opacity: 0.36;
+      background: #FAFAFB;
+    }
+    .cap-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
     }
     .cap-pill {
-      flex-shrink: 0;
-      min-width: 68px;
-      text-align: center;
       font-family: var(--font-mono);
-      font-size: 9.8px;
-      font-weight: 700;
+      font-size: 10px;
+      font-weight: 750;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      padding: 1.5px 6px;
+      padding: 2px 7px;
       border-radius: 5px;
-      transition: background 220ms ease, color 220ms ease;
     }
     .cap-pill--think {
-      background: rgba(0, 113, 227, 0.10);
+      background: rgba(0, 113, 227, 0.11);
       color: var(--accent);
     }
     .cap-pill--act {
       background: rgba(22, 121, 74, 0.11);
       color: var(--good);
     }
-    .cap-row.is-missing .cap-pill {
+    .cap-col.is-missing .cap-pill {
       background: rgba(201, 42, 42, 0.10);
       color: var(--danger);
+    }
+    .cap-status {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .cap-desc {
+      font-size: 12.2px;
+      color: var(--ink-2);
+      line-height: 1.3;
+      white-space: nowrap;
     }
     .profile-card {
       background: var(--tint);
       border-radius: 10px;
-      padding: 14px 17px;
+      padding: 12px 16px;
     }
     .bars-mini {
       display: flex;
       flex-direction: column;
-      gap: 9px;
-      margin-top: 10px;
+      gap: 7px;
+      margin-top: 8px;
     }
     .b-row {
       display: grid;
-      grid-template-columns: 142px 1fr 84px;
+      grid-template-columns: 136px 1fr 78px;
       align-items: center;
       gap: 10px;
-      font-size: 13px;
+      font-size: 12.8px;
     }
     .b-lbl { color: var(--ink-2); font-weight: 600; }
     .b-track {
-      height: 8px;
+      height: 7px;
       background: rgba(0, 0, 0, 0.07);
       border-radius: 99px;
       overflow: hidden;
@@ -127,78 +135,89 @@
     }
     .b-val {
       font-family: var(--font-mono);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       text-align: right;
       color: var(--ink);
       white-space: nowrap;
     }
     .point {
+      padding-left: 18px;
       transition: border-left-color 220ms ease, opacity 220ms ease;
     }
-    .point.is-dim { opacity: 0.38; }
+    .point.is-dim { opacity: 0.34; }
     .point.is-focus { border-left-color: var(--accent); opacity: 1; }
+    .pt-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 5px;
+    }
+    .pt-head .point__t { margin-bottom: 0; font-size: 18px; }
+    .pt-stat {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .pt-stat--bad { background: rgba(201, 42, 42, 0.09); color: var(--danger); }
+    .pt-stat--warn { background: rgba(178, 94, 9, 0.10); color: var(--warn); }
+    .pt-stat--hi { background: var(--accent-soft); color: var(--accent); }
+    .point__d {
+      font-size: 15px;
+      line-height: 1.5;
+    }
   </style>
 </head>
 <body>
   <div class="slide-viewport">
     <section class="slide">
-      <header class="hd" style="margin-bottom: 18px;">
-        <div class="hd__kicker">1. Introduction &middot; What Everyday Manipulation Demands</div>
-        <h1 class="hd__title">Everyday Tasks Demand Slow Reasoning and Fast Dexterity at Once</h1>
-        <p class="hd__sub">Packing a custom box or repairing electronics pairs deliberate planning &amp; memory with 30 Hz contact skill&mdash;split across today&rsquo;s policies and VLMs.</p>
+      <header class="hd" style="margin-bottom: 20px;">
+        <div class="hd__kicker">1. Introduction &middot; The Core Split</div>
+        <h1 class="hd__title">One Everyday Task Needs Both Reasoning and Dexterity</h1>
       </header>
 
       <div class="bd">
-        <div class="cols-wide-l" style="gap: 40px;">
+        <div class="cols-wide-l" style="grid-template-columns: 1.28fr 1fr; gap: 44px;">
           <div class="prob-left">
-            <div class="everyday-grid">
-              <div class="ex-card">
-                <div class="ex-media">
-                  <video src="../media/everyday-packing.mp4" poster="../media/everyday-packing.jpg" autoplay muted loop playsinline preload="auto"></video>
-                  <span class="ex-badge">Order &amp; Gift Packing</span>
-                </div>
-                <div class="ex-meta">
-                  <div class="cap-row" data-cap="think">
-                    <span class="cap-pill cap-pill--think">Reason</span>
-                    <span>Select in clutter, track quota &amp; layout</span>
-                  </div>
-                  <div class="cap-row" data-cap="act">
-                    <span class="cap-pill cap-pill--act">Dexterity</span>
-                    <span>Snug slot fit &amp; two-hand lid closure</span>
-                  </div>
-                </div>
+            <div class="hero-task">
+              <div class="hero-media">
+                <video src="../media/everyday-packing.mp4" poster="../media/everyday-packing.jpg" autoplay muted loop playsinline preload="auto"></video>
+                <span class="hero-badge">Everyday Task &middot; Custom Box Packing</span>
               </div>
-
-              <div class="ex-card">
-                <div class="ex-media">
-                  <video src="../media/everyday-electronics.mp4" poster="../media/everyday-electronics.jpg" autoplay muted loop playsinline preload="auto"></video>
-                  <span class="ex-badge">Electronics Repair</span>
+              <div class="dual-caps">
+                <div class="cap-col" data-cap="think">
+                  <div class="cap-head">
+                    <span class="cap-pill cap-pill--think">Reason &amp; Memory</span>
+                    <span class="cap-status" id="stThink">&times; Brittle</span>
+                  </div>
+                  <div class="cap-desc">Select in clutter &middot; track quota &amp; layout</div>
                 </div>
-                <div class="ex-meta">
-                  <div class="cap-row" data-cap="think">
-                    <span class="cap-pill cap-pill--think">Reason</span>
-                    <span>Locate pins &amp; track completed steps</span>
+                <div class="cap-col" data-cap="act">
+                  <div class="cap-head">
+                    <span class="cap-pill cap-pill--act">30 Hz Dexterity</span>
+                    <span class="cap-status" id="stAct">&check; 30 Hz</span>
                   </div>
-                  <div class="cap-row" data-cap="act">
-                    <span class="cap-pill cap-pill--act">Dexterity</span>
-                    <span>Sub-mm dual-hand contact &amp; control</span>
-                  </div>
+                  <div class="cap-desc">Snug slot fit &middot; two-hand lid closure</div>
                 </div>
               </div>
             </div>
 
             <div>
-              <div class="seg" id="roleSeg" style="margin-bottom: 10px;">
+              <div class="seg" id="roleSeg" style="margin-bottom: 9px;">
                 <button class="is-active" data-k="policy">Visuomotor Policy</button>
                 <button data-k="vlm">Frontier VLM Agent</button>
-                <button data-k="compass">Ideal Bridge (COMPASS)</button>
+                <button data-k="compass">COMPASS Bridge</button>
               </div>
 
               <div class="profile-card">
                 <div style="display:flex; justify-content:space-between; align-items:baseline;">
-                  <span class="eyebrow" id="roleTag" style="margin:0; text-transform:none;">FROZEN VISUOMOTOR POLICY (&pi;<sub>0.5</sub> / XR1)</span>
-                  <span class="mono" id="roleMetric" style="font-size:13px; font-weight:700; color:var(--danger);">6.7% Success &middot; 30 Hz</span>
+                  <span class="eyebrow" id="roleTag" style="margin:0; text-transform:none;">FROZEN POLICY (&pi;0.5 / XR1)</span>
+                  <span class="mono" id="roleMetric" style="font-size:12.5px; font-weight:700; color:var(--danger);">6.7% SR &middot; 30 Hz</span>
                 </div>
                 <div class="bars-mini">
                   <div class="b-row">
@@ -221,49 +240,62 @@
             </div>
           </div>
 
-          <div class="stack" style="gap: 24px;" id="gapPoints">
+          <div class="stack" style="gap: 30px;" id="gapPoints">
             <div class="point" data-idx="0">
-              <div class="point__t">1. Policies Master Contact&mdash;Not Grounding or Memory</div>
-              <p class="point__d">Post-trained on 4.6&ndash;13.3 h of demos, frozen &pi;<sub>0.5</sub> &amp; XR1 achieve <span class="mono">33.4%</span> sub-goal progress yet only <span class="mono">6.7%</span> full success&mdash;drifting to distractors (<span class="mono">0/15</span> Pack box, <span class="mono">0/15</span> Puzzle) and losing count under occlusion (<span class="mono">1/15</span> Count fruit).</p>
+              <div class="pt-head">
+                <div class="point__t">1. Visuomotor Policies</div>
+                <span class="pt-stat pt-stat--bad">6.7% SR &middot; 30 Hz</span>
+              </div>
+              <p class="point__d">Master local contact (<span class="mono">33.4%</span> progress), but drift to distractors (<span class="mono">0/15</span>) and lose count under occlusion (<span class="mono">1/15</span>).</p>
             </div>
 
             <div class="point" data-idx="1">
-              <div class="point__t">2. Frontier VLMs Reason &amp; Remember&mdash;Too Slow to Act</div>
-              <p class="point__d">VLMs effortlessly parse open instructions, match dense layouts, and track quotas&mdash;but at <span class="mono">~25 s/query</span> and coarse 3D precision, they cannot drive 30 Hz contact-rich alignment or lid closure (<span class="mono">0/60</span> on hardware).</p>
+              <div class="pt-head">
+                <div class="point__t">2. Frontier VLM Agents</div>
+                <span class="pt-stat pt-stat--warn">0% SR &middot; ~25 s/step</span>
+              </div>
+              <p class="point__d">Parse open instructions and track state, but are too slow and spatially coarse for contact-rich control.</p>
             </div>
 
             <div class="point" data-idx="2">
-              <div class="point__t">3. Core Question: How Do We Unite Both Halves?</div>
-              <p class="point__d">Like human deliberation guiding fast motor reflexes, we need an interface that injects VLM reasoning and episodic memory into 30 Hz closed-loop control while keeping frozen contact skills completely intact.</p>
+              <div class="pt-head">
+                <div class="point__t">3. Our Question</div>
+                <span class="pt-stat pt-stat--hi">6.7% &rarr; 76.7%</span>
+              </div>
+              <p class="point__d">How do we inject VLM reasoning and memory into <span class="mono">30 Hz</span> control while keeping frozen contact skills intact?</p>
             </div>
           </div>
         </div>
       </div>
 
-      <span class="cite-foot">Sec. 1 &amp; Fig. 1 &middot; Base policies: &pi;<sub>0.5</sub> (Pack box, Count fruit) and XR1 (Pack earphone, Puzzle) on bimanual ARX X5 &middot; Everyday clips: Mixkit</span>
+      <span class="cite-foot">Sec. 1 &amp; Fig. 1 &middot; Base policies: &pi;<sub>0.5</sub> &amp; XR1 on bimanual ARX X5 (4.6&ndash;13.3 h demos) &middot; Clip: Mixkit</span>
       <span class="pg">02 / 15</span>
     </section>
   </div>
-  <script src="../assets/slide-runtime.js?v=20261223a"></script>
+  <script src="../assets/slide-runtime.js?v=20261223b"></script>
   <script>
     (function () {
       var order = ["policy", "vlm", "compass"];
       var cfg = {
         policy: {
-          tag: "FROZEN VISUOMOTOR POLICY (\u03c00.5 / XR1)",
-          metric: "6.7% Success \u00b7 30 Hz Control",
+          tag: "FROZEN POLICY (\u03c00.5 / XR1)",
+          metric: "6.7% SR \u00b7 30 Hz",
           mCol: "var(--danger)",
           bars: [[18, "#C92A2A", "Brittle"], [12, "#C92A2A", "1-Frame"], [92, "#16794A", "30 Hz"]],
           focus: 0,
-          capMode: "act-only"
+          capMode: "act-only",
+          thinkSt: ["\u00d7 Missing", "#C92A2A"],
+          actSt: ["\u2713 30 Hz", "#16794A"]
         },
         vlm: {
           tag: "FRONTIER VLM AGENT + PLANNER",
-          metric: "0.0% Success \u00b7 ~25 s / Query",
+          metric: "0.0% SR \u00b7 ~25 s / Query",
           mCol: "var(--warn)",
           bars: [[90, "#16794A", "Strong"], [88, "#16794A", "Explicit"], [10, "#C92A2A", "Coarse"]],
           focus: 1,
-          capMode: "think-only"
+          capMode: "think-only",
+          thinkSt: ["\u2713 Strong", "#0071E3"],
+          actSt: ["\u00d7 Coarse", "#C92A2A"]
         },
         compass: {
           tag: "COMPASS: FIELD + FROZEN POLICY",
@@ -271,12 +303,16 @@
           mCol: "var(--accent)",
           bars: [[90, "#0071E3", "Compiled"], [92, "#0071E3", "Ledger z"], [92, "#0071E3", "Inside W_k"]],
           focus: 2,
-          capMode: "both"
+          capMode: "both",
+          thinkSt: ["\u2713 Compiled", "#0071E3"],
+          actSt: ["\u2713 30 Hz", "#16794A"]
         }
       };
       var btns = document.querySelectorAll("#roleSeg button");
       var pts = document.querySelectorAll("#gapPoints .point");
-      var caps = document.querySelectorAll(".cap-row");
+      var caps = document.querySelectorAll(".cap-col");
+      var stThink = document.getElementById("stThink");
+      var stAct = document.getElementById("stAct");
       function render(idx) {
         var k = order[idx] || "policy";
         var d = cfg[k];
@@ -295,11 +331,15 @@
           p.classList.toggle("is-focus", idx === 2 || d.focus === i);
           p.classList.toggle("is-dim", idx !== 2 && d.focus !== i);
         });
-        caps.forEach(function (row) {
-          var kind = row.getAttribute("data-cap");
+        stThink.textContent = d.thinkSt[0];
+        stThink.style.color = d.thinkSt[1];
+        stAct.textContent = d.actSt[0];
+        stAct.style.color = d.actSt[1];
+        caps.forEach(function (col) {
+          var kind = col.getAttribute("data-cap");
           var dim = (d.capMode === "act-only" && kind === "think") || (d.capMode === "think-only" && kind === "act");
-          row.classList.toggle("is-dim", dim);
-          row.classList.toggle("is-missing", dim);
+          col.classList.toggle("is-dim", dim);
+          col.classList.toggle("is-missing", dim);
         });
       }
       btns.forEach(function (b) {
